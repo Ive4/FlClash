@@ -1645,5 +1645,8 @@
   "appProxyMatchingSection": "アプリ一致条件",
   "appProxyRefreshList": "リストを更新",
   "appProxyEnableRulesMode": "ルールモードを有効にする",
+  "apps": "アプリ",
+  "appProxyCustomRuleCount": "{count, plural, other{専用ルール {count} 件}}",
+  "appProxyUdpDisabled": "UDP 無効",
   "updateAllProfiles": "すべてのプロファイルを更新"
 }

@@ -2,7 +2,7 @@ import 'package:fl_clash/common/app_proxy/app_proxy_path.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/models/app_proxy.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -35,6 +35,7 @@ class AppProxyDiagnostics extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
+    final isStart = ref.watch(isStartProvider);
     final clashMode = ref.watch(patchClashConfigProvider.select((s) => s.mode));
     final tunOn = ref.watch(
       patchClashConfigProvider.select((s) => s.tun.enable),
@@ -88,7 +89,7 @@ class AppProxyDiagnostics extends ConsumerWidget {
             warning: true,
             onPressed: onFilterMissing,
           ),
-        if (!isAndroid && !tunOn && !sysProxy)
+        if (!isAndroid && isStart && !tunOn && !sysProxy)
           appProxyInlineNotice(
             context,
             glyph: AppGlyphs.info,
@@ -105,7 +106,7 @@ class AppProxyDiagnostics extends ConsumerWidget {
   }
 }
 
-class AppProxyRuleRow extends StatelessWidget {
+class AppProxyRuleRow extends ConsumerWidget {
   const AppProxyRuleRow({
     super.key,
     required this.rule,
@@ -113,6 +114,7 @@ class AppProxyRuleRow extends StatelessWidget {
     required this.isAndroid,
     required this.activeProfileId,
     required this.catalogs,
+    this.runtimeName,
     required this.onToggle,
     required this.onQuickTarget,
     required this.onPickTarget,
@@ -126,6 +128,7 @@ class AppProxyRuleRow extends StatelessWidget {
   final bool isAndroid;
   final int? activeProfileId;
   final List<ProfileTargetCatalog> catalogs;
+  final String? runtimeName;
   final ValueChanged<bool> onToggle;
   final ValueChanged<AppProxyTarget> onQuickTarget;
   final VoidCallback onPickTarget;
@@ -133,15 +136,101 @@ class AppProxyRuleRow extends StatelessWidget {
   final VoidCallback onDelete;
   final VoidCallback onTap;
 
-  String _subtitleText(AppLocalizations l, String title, bool missing) {
-    if (missing) return l.appProxyMissingBadge;
+  String _primaryDetail(String title) {
     if (rule.matchMode == AppProxyMatchMode.directoryImage &&
         (rule.matchDirectory?.isNotEmpty ?? false)) {
+      final exe = imageNameOf(rule.appKey);
+      if (exe.isNotEmpty && exe.toLowerCase() != title.toLowerCase()) {
+        return '$exe · ${rule.matchDirectory}';
+      }
       return rule.matchDirectory!;
     }
-    return rule.appKey != title
-        ? rule.appKey
-        : appProxyMatchModeLabel(l, rule.matchMode);
+    if (rule.matchMode == AppProxyMatchMode.exactPath ||
+        rule.matchMode == AppProxyMatchMode.packageName) {
+      return rule.appKey;
+    }
+    return rule.appKey.toLowerCase() != title.toLowerCase() ? rule.appKey : '';
+  }
+
+  Widget _metaChip(
+    BuildContext context,
+    String label, {
+    Color? bg,
+    Color? fg,
+    double? maxWidth,
+  }) {
+    final colors = context.colorScheme;
+    final chip = TonalChip(
+      label: label,
+      color: bg ?? context.raisedSurfaceLevel.colorOf(colors),
+      foregroundColor: fg ?? colors.onSurfaceVariant,
+    );
+    if (maxWidth == null) return chip;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: chip,
+    );
+  }
+
+  Widget _buildMetadataTags(
+    BuildContext context, {
+    required AppLocalizations l,
+    required bool isBlacklist,
+    required bool isMobile,
+    required bool missing,
+    required String groupNow,
+  }) {
+    final colors = context.colorScheme;
+    final enabledCustom = rule.customRules.where((c) => c.enabled).length;
+    return Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (!isBlacklist && missing)
+          _metaChip(
+            context,
+            l.appProxyMissingBadge,
+            bg: colors.error.opacity15,
+            fg: colors.error,
+          ),
+        _metaChip(context, appProxyMatchModeLabel(l, rule.matchMode)),
+        if (!isBlacklist && groupNow.isNotEmpty)
+          _metaChip(
+            context,
+            '→ $groupNow',
+            bg: colors.primary.opacity10,
+            fg: colors.primary,
+            maxWidth: 160,
+          ),
+        if (!isBlacklist && isAppProxyProfileTarget(rule.target))
+          rule.routeMode == AppProxyRouteMode.forceOutbound
+              ? _metaChip(
+                  context,
+                  l.appProxyForceOutbound,
+                  bg: colors.primary.opacity15,
+                  fg: colors.primary,
+                )
+              : _metaChip(context, l.appProxyFollowRules),
+        if (!isBlacklist && enabledCustom > 0)
+          _metaChip(
+            context,
+            l.appProxyCustomRuleCount(enabledCustom),
+            bg: colors.tertiary.opacity15,
+            fg: colors.tertiary,
+          ),
+        if (isBlacklist) _metaChip(context, l.direct),
+        if (!rule.udp)
+          _metaChip(
+            context,
+            l.appProxyUdpDisabled,
+            bg: colors.warningContainer,
+            fg: colors.onWarningContainer,
+          ),
+        if (!isBlacklist && isMobile && runtimeName != null)
+          AppProxyDelayBadge(proxyName: runtimeName!),
+      ],
+    );
   }
 
   List<PopupMenuItem> _menuItems(AppLocalizations l, bool isBlacklist) => [
@@ -191,9 +280,9 @@ class AppProxyRuleRow extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
-    final colors = context.colorScheme;
+    final isMobile = ref.watch(isMobileViewProvider);
     final title = rule.label.isNotEmpty
         ? rule.label
         : (rule.matchMode == AppProxyMatchMode.exactPath
@@ -215,6 +304,16 @@ class AppProxyRuleRow extends StatelessWidget {
       activeProfileId: activeProfileId,
       catalogs: catalogs,
     );
+    final groupNow =
+        !isBlacklist &&
+            runtimeName != null &&
+            rule.target.kind == AppProxyTargetKind.group
+        ? ref.watch(
+            groupsProvider.select(
+              (groups) => groups.getGroup(runtimeName!)?.realNow ?? '',
+            ),
+          )
+        : '';
     final glyph = switch (rule.matchMode) {
       AppProxyMatchMode.exactPath => AppGlyphs.computer,
       AppProxyMatchMode.directoryImage => AppGlyphs.layers,
@@ -222,7 +321,15 @@ class AppProxyRuleRow extends StatelessWidget {
       AppProxyMatchMode.packageName => AppGlyphs.appsList,
     };
     final contentOpacity = rule.enabled ? 1.0 : 0.55;
-    final subtitleText = _subtitleText(l, title, missing);
+    final detail = _primaryDetail(title);
+    final tags = _buildMetadataTags(
+      context,
+      l: l,
+      isBlacklist: isBlacklist,
+      isMobile: isMobile,
+      missing: missing,
+      groupNow: groupNow,
+    );
     return ContextMenuRegion(
       menuItems: _menuItems(l, isBlacklist),
       child: DecorationListItem(
@@ -242,19 +349,31 @@ class AppProxyRuleRow extends StatelessWidget {
         ),
         subtitle: Opacity(
           opacity: contentOpacity,
-          child: Text(
-            subtitleText,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: missing
-                ? context.listSubtitleStyle.copyWith(color: colors.error)
-                : context.listSubtitleStyle,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              if (detail.isNotEmpty)
+                Text(
+                  detail,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.listSubtitleStyle,
+                ),
+              tags,
+            ],
           ),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 8,
           children: [
+            if (!isBlacklist && !isMobile && runtimeName != null)
+              Opacity(
+                opacity: contentOpacity,
+                child: AppProxyDelayBadge(proxyName: runtimeName!),
+              ),
             if (!isBlacklist)
               Opacity(
                 opacity: contentOpacity,

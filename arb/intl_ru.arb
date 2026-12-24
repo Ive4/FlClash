@@ -1645,5 +1645,8 @@
   "appProxyMatchingSection": "Сопоставление приложения",
   "appProxyRefreshList": "Обновить список",
   "appProxyEnableRulesMode": "Включить режим правил",
+  "apps": "Приложения",
+  "appProxyCustomRuleCount": "{count, plural, one{{count} правило} few{{count} правила} many{{count} правил} other{{count} правил}}",
+  "appProxyUdpDisabled": "Без UDP",
   "updateAllProfiles": "Обновить все профили"
 }

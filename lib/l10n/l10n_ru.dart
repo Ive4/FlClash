@@ -5702,5 +5702,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appProxyEnableRulesMode => 'Включить режим правил';
 
   @override
+  String get apps => 'Приложения';
+
+  @override
+  String appProxyCustomRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count правил',
+      many: '$count правил',
+      few: '$count правила',
+      one: '$count правило',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyUdpDisabled => 'Без UDP';
+
+  @override
   String get updateAllProfiles => 'Обновить все профили';
 }

@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app_proxy_pickers.dart';
 import 'app_proxy_rule_row.dart';
 import 'app_proxy_rule_sheet.dart';
+import 'app_proxy_settings_sheet.dart';
 import 'app_proxy_target_picker.dart';
 import 'app_proxy_widgets.dart';
 
@@ -393,86 +394,95 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
     ),
   );
 
-  Widget _buildSettingsSection(
+  Future<void> _openSettings(_ViewCtx ctx) => showAppProxySettingsSheet(
+    context: context,
+    mode: ctx.props.mode,
+    activeProfileId: ctx.activeProfileId,
+    initialScopeId: ctx.scopeId,
+    globalDefaultOutbound: ctx.props.globalScope.defaultOutbound,
+    profileDefaultOutbound: ctx.activeProfileId == null
+        ? null
+        : ctx.props.scopeOf(ctx.activeProfileId).defaultOutbound,
+    catalogs: ctx.catalogs,
+    hasUnsavedChanges: _saving,
+    onScopeChanged: (id) => setState(() => _scopeProfileId = id),
+    onDefaultOutboundChanged: (scopeId, next) {
+      final saved = ref.read(appProxySettingProvider);
+      final base = _optimistic ?? saved;
+      _commit(
+        base.withScope(
+          scopeId,
+          base.scopeOf(scopeId).copyWith(defaultOutbound: next),
+        ),
+      );
+    },
+  );
+
+  Widget _buildActiveSettingsSummary(
     AppLocalizations l,
     _ViewCtx ctx,
     AppProxyDefaultOutbound current,
   ) {
-    final modeDesc = switch (ctx.props.mode) {
-      AppProxyMode.off => l.appProxyOffDesc,
-      AppProxyMode.rules => l.appProxyRulesDesc,
-      AppProxyMode.whitelist => l.appProxyWhitelistDesc,
-      AppProxyMode.blacklist => l.appProxyBlacklistDesc,
-    };
-    final footer = ctx.scopeId != null
-        ? l.appProxyGlobalTakesPrecedence
-        : modeDesc;
-    final items = <Widget>[
-      if (ctx.activeProfileId != null)
-        ListItem<int?>.options(
-          title: Text(l.appProxyScope),
-          options: [null, ctx.activeProfileId],
-          value: ctx.scopeId,
-          textBuilder: (id) =>
-              id == null ? l.appProxyGlobalScope : l.appProxySubscriptionScope,
-          onChanged: (id) => setState(() => _scopeProfileId = id),
-        ),
-      if (ctx.props.mode == AppProxyMode.rules) ...[
-        DecorationListItem(
-          title: Text(l.appProxyDefaultOutbound),
-          trailing: appProxyChevronValue(
+    final hasCustomScope = ctx.scopeId != null;
+    final hasCustomDefault =
+        ctx.props.mode == AppProxyMode.rules &&
+        current.target.kind != AppProxyTargetKind.follow;
+    if (!hasCustomScope && !hasCustomDefault) return const SizedBox.shrink();
+    final colors = context.colorScheme;
+    final defaultMissing =
+        hasCustomDefault &&
+        isAppProxyTargetMissing(
+          current.target,
+          activeProfileId: ctx.activeProfileId,
+          catalogs: ctx.catalogs,
+        );
+    final parts = <String>[
+      if (hasCustomScope) l.appProxySubscriptionScope,
+      if (hasCustomDefault) ...[
+        () {
+          final targetText = appProxyTargetDisplayLabel(
             context,
-            appProxyTargetDisplayLabel(
-              context,
-              current.target,
-              activeProfileId: ctx.activeProfileId,
-              catalogs: ctx.catalogs,
-            ),
-            color:
-                isAppProxyTargetMissing(
-                  current.target,
-                  activeProfileId: ctx.activeProfileId,
-                  catalogs: ctx.catalogs,
-                )
-                ? context.colorScheme.error
-                : null,
-          ),
-          onPressed: () async {
-            final picked = await showAppProxyTargetPicker(
-              context: context,
-              current: current.target,
-              activeProfileId: ctx.activeProfileId,
-              hasUnsavedChanges: _saving,
-            );
-            if (picked == null || !mounted) return;
-            _updateScope(
-              ctx,
-              (s) =>
-                  s.copyWith(defaultOutbound: current.copyWith(target: picked)),
-            );
-          },
-        ),
-        if (isAppProxyProfileTarget(current.target))
-          ...appProxyRouteOptionRows(
-            l,
-            routeMode: current.routeMode,
-            rejectMissing: current.rejectMissing,
-            onRouteModeChanged: (v) => _updateScope(
-              ctx,
-              (s) =>
-                  s.copyWith(defaultOutbound: current.copyWith(routeMode: v)),
-            ),
-            onRejectMissingChanged: (v) => _updateScope(
-              ctx,
-              (s) => s.copyWith(
-                defaultOutbound: current.copyWith(rejectMissing: v),
-              ),
-            ),
-          ),
+            current.target,
+            activeProfileId: ctx.activeProfileId,
+            catalogs: ctx.catalogs,
+          );
+          return '${l.appProxyDefaultOutbound}: $targetText';
+        }(),
+        if (isAppProxyProfileTarget(current.target) &&
+            current.routeMode == AppProxyRouteMode.forceOutbound)
+          l.appProxyForceOutbound,
       ],
     ];
-    if (items.isEmpty) return ListFooter(text: footer, last: false);
-    return generateSection(items: items, footer: footer);
+    final fg = defaultMissing ? colors.error : colors.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: PressSurface(
+        fill: colors.surfaceContainerHigh,
+        shape: AppShape.xl,
+        inkColor: fg,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        onPressed: () => _openSettings(ctx),
+        child: Row(
+          spacing: 8,
+          children: [
+            GlyphIcon(AppGlyphs.settings, size: 16, color: fg),
+            Expanded(
+              child: Text(
+                parts.join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.footnote.of(context).copyWith(color: fg),
+              ),
+            ),
+            GlyphIcon(
+              AppGlyphs.chevronForward,
+              size: 16,
+              color: colors.onSurfaceVariant,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildRulesHeader(
@@ -586,6 +596,7 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
               isAndroid: _isAndroid,
               activeProfileId: ctx.activeProfileId,
               catalogs: ctx.catalogs,
+              runtimeName: runtimeName,
               onToggle: (v) =>
                   _updateRule(ctx, rule.id, (r) => r.copyWith(enabled: v)),
               onQuickTarget: (t) =>
@@ -669,6 +680,20 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
         onSearch: (query) => setState(() => _query = query),
       ),
       primaryAction: _buildPrimaryAction(l, ctx),
+      iconActions: [
+        if (props.mode != AppProxyMode.off &&
+            (ctx.activeProfileId != null || props.mode == AppProxyMode.rules))
+          IconButtonData(
+            glyph: AppGlyphs.settings,
+            tooltip: l.settings,
+            isSelected:
+                ctx.scopeId != null ||
+                (props.mode == AppProxyMode.rules &&
+                    scope.defaultOutbound.target.kind !=
+                        AppProxyTargetKind.follow),
+            onPressed: () => _openSettings(ctx),
+          ),
+      ],
       menuItems: _isAndroid
           ? [
               PopupMenuItem(
@@ -712,7 +737,11 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
                             onFilterMissing: () =>
                                 setState(() => _filter = _RuleFilter.missing),
                           ),
-                          _buildSettingsSection(l, ctx, scope.defaultOutbound),
+                          _buildActiveSettingsSummary(
+                            l,
+                            ctx,
+                            scope.defaultOutbound,
+                          ),
                           _buildRulesHeader(
                             l,
                             props,

@@ -426,4 +426,107 @@ void main() {
     expect(failing.calls, 2);
     expect(find.text(l.appProxySaveFailed), findsOneWidget);
   });
+
+  testWidgets(
+    'settings sheet updates default outbound and shows non-default summary',
+    (tester) async {
+      final container = await pumpView(
+        tester,
+        initial: const AppProxyProps(mode: AppProxyMode.rules),
+      );
+      final l = currentAppLocalizations;
+
+      expect(find.text(l.appProxyScope), findsNothing);
+      expect(find.text(l.appProxyDefaultOutbound), findsNothing);
+
+      await tester.tap(find.byTooltip(l.settings));
+      await tester.pumpAndSettle();
+      expect(find.text(l.appProxyScope), findsOneWidget);
+      expect(find.text(l.appProxyDefaultOutbound), findsOneWidget);
+
+      await tester.tap(find.text(l.appProxyDefaultOutbound));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.direct).last);
+      await tester.pumpAndSettle();
+      expect(
+        container
+            .read(appProxySettingProvider)
+            .globalScope
+            .defaultOutbound
+            .target,
+        AppProxyTarget.directTarget,
+      );
+
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('${l.appProxyDefaultOutbound}: ${l.direct}'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('rule row shows rich metadata and preserves path when missing', (
+    tester,
+  ) async {
+    final initial = AppProxyProps(
+      mode: AppProxyMode.rules,
+      globalScope: AppProxyScope(
+        rules: [
+          AppProxyRule(
+            id: 'rich',
+            appKey: r'C:\Apps\Chat\v2\chat.exe',
+            label: 'Chat',
+            matchMode: AppProxyMatchMode.directoryImage,
+            matchDirectory: r'C:\Apps\Chat',
+            target: AppProxyTarget.group('Proxy'),
+            routeMode: AppProxyRouteMode.forceOutbound,
+            udp: false,
+            customRules: const [
+              AppProxyCustomRule(
+                kind: AppProxyCustomRuleKind.domainSuffix,
+                value: 'example.com',
+              ),
+              AppProxyCustomRule(
+                kind: AppProxyCustomRuleKind.dstPort,
+                value: '443',
+              ),
+              AppProxyCustomRule(
+                kind: AppProxyCustomRuleKind.domainKeyword,
+                value: 'ignored',
+                enabled: false,
+              ),
+            ],
+          ),
+          AppProxyRule(
+            id: 'missing',
+            appKey: 'lost.exe',
+            label: 'LostApp',
+            target: AppProxyTarget.node('MissingNode', profileId: 1),
+          ),
+        ],
+      ),
+    );
+    await pumpView(
+      tester,
+      initial: initial,
+      extraOverrides: [
+        groupsProvider.overrideWithBuild(
+          (_, _) => const [
+            Group(name: 'Proxy', type: GroupType.Selector, now: 'HK-01'),
+          ],
+        ),
+      ],
+    );
+    final l = currentAppLocalizations;
+
+    expect(find.text(r'chat.exe · C:\Apps\Chat'), findsOneWidget);
+    expect(find.text(l.appProxyDirectoryImage), findsOneWidget);
+    expect(find.text('→ HK-01'), findsOneWidget);
+    expect(find.text(l.appProxyForceOutbound), findsOneWidget);
+    expect(find.text(l.appProxyCustomRuleCount(2)), findsOneWidget);
+    expect(find.text(l.appProxyUdpDisabled), findsOneWidget);
+    expect(find.text(l.appProxyMissingBadge), findsOneWidget);
+    expect(find.text('lost.exe'), findsOneWidget);
+  });
 }

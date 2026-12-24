@@ -44,6 +44,7 @@ void main() {
       PageLabel.dashboard,
       PageLabel.proxies,
       PageLabel.profiles,
+      PageLabel.appProxy,
       PageLabel.requests,
       PageLabel.logs,
       PageLabel.usage,
@@ -54,10 +55,21 @@ void main() {
       PageLabel.requests,
       PageLabel.proxies,
       PageLabel.profiles,
+      PageLabel.appProxy,
       PageLabel.logs,
       PageLabel.usage,
       PageLabel.tools,
     ]);
+  });
+
+  test('app proxy appears only in the desktop sidebar', () {
+    for (final mode in NavigationItemMode.values) {
+      expect(
+        labelsFor(mode).contains(PageLabel.appProxy),
+        mode == NavigationItemMode.desktop,
+        reason: '$mode',
+      );
+    }
   });
 
   test('logs sit in the desktop sidebar and the mobile tools list', () {

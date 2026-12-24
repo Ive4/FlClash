@@ -1645,5 +1645,8 @@
   "appProxyMatchingSection": "应用匹配",
   "appProxyRefreshList": "刷新列表",
   "appProxyEnableRulesMode": "开启规则模式",
+  "apps": "应用",
+  "appProxyCustomRuleCount": "{count, plural, other{{count} 条专属规则}}",
+  "appProxyUdpDisabled": "禁用 UDP",
   "updateAllProfiles": "更新全部配置"
 }

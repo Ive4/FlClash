@@ -1645,5 +1645,8 @@
   "appProxyMatchingSection": "앱 일치 조건",
   "appProxyRefreshList": "목록 새로고침",
   "appProxyEnableRulesMode": "규칙 모드 켜기",
+  "apps": "앱",
+  "appProxyCustomRuleCount": "{count, plural, other{전용 규칙 {count}개}}",
+  "appProxyUdpDisabled": "UDP 꺼짐",
   "updateAllProfiles": "모든 프로필 업데이트"
 }

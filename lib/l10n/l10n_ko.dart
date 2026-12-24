@@ -5524,5 +5524,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appProxyEnableRulesMode => '규칙 모드 켜기';
 
   @override
+  String get apps => '앱';
+
+  @override
+  String appProxyCustomRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '전용 규칙 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyUdpDisabled => 'UDP 꺼짐';
+
+  @override
   String get updateAllProfiles => '모든 프로필 업데이트';
 }

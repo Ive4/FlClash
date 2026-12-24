@@ -5752,5 +5752,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appProxyEnableRulesMode => 'Activer le mode règles';
 
   @override
+  String get apps => 'Applis';
+
+  @override
+  String appProxyCustomRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count règles personnalisées',
+      one: '1 règle personnalisée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyUdpDisabled => 'Sans UDP';
+
+  @override
   String get updateAllProfiles => 'Mettre à jour tous les profils';
 }

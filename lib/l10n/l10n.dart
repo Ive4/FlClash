@@ -9981,6 +9981,24 @@ abstract class AppLocalizations {
   /// **'Enable rules mode'**
   String get appProxyEnableRulesMode;
 
+  /// No description provided for @apps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get apps;
+
+  /// No description provided for @appProxyCustomRuleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 custom rule} other{{count} custom rules}}'**
+  String appProxyCustomRuleCount(int count);
+
+  /// No description provided for @appProxyUdpDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'No UDP'**
+  String get appProxyUdpDisabled;
+
   /// No description provided for @updateAllProfiles.
   ///
   /// In en, this message translates to:

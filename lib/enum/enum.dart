@@ -553,6 +553,7 @@ enum PageLabel {
   dashboard,
   proxies,
   profiles,
+  appProxy,
   tools,
   logs,
   requests,

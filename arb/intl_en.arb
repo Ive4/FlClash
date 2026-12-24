@@ -1871,5 +1871,15 @@
   "appProxyMatchingSection": "App matching",
   "appProxyRefreshList": "Refresh list",
   "appProxyEnableRulesMode": "Enable rules mode",
+  "apps": "Apps",
+  "appProxyCustomRuleCount": "{count, plural, =1{1 custom rule} other{{count} custom rules}}",
+  "@appProxyCustomRuleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appProxyUdpDisabled": "No UDP",
   "updateAllProfiles": "Update all profiles"
 }

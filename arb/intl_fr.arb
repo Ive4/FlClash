@@ -1645,5 +1645,8 @@
   "appProxyMatchingSection": "Correspondance de l'appli",
   "appProxyRefreshList": "Actualiser la liste",
   "appProxyEnableRulesMode": "Activer le mode règles",
+  "apps": "Applis",
+  "appProxyCustomRuleCount": "{count, plural, =1{1 règle personnalisée} other{{count} règles personnalisées}}",
+  "appProxyUdpDisabled": "Sans UDP",
   "updateAllProfiles": "Mettre à jour tous les profils"
 }

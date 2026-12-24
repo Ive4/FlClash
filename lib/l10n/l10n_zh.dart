@@ -5385,5 +5385,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appProxyEnableRulesMode => '开启规则模式';
 
   @override
+  String get apps => '应用';
+
+  @override
+  String appProxyCustomRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条专属规则',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyUdpDisabled => '禁用 UDP';
+
+  @override
   String get updateAllProfiles => '更新全部配置';
 }

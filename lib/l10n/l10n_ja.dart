@@ -5438,5 +5438,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appProxyEnableRulesMode => 'ルールモードを有効にする';
 
   @override
+  String get apps => 'アプリ';
+
+  @override
+  String appProxyCustomRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '専用ルール $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyUdpDisabled => 'UDP 無効';
+
+  @override
   String get updateAllProfiles => 'すべてのプロファイルを更新';
 }

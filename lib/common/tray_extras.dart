@@ -94,11 +94,13 @@ extension _AppTrayExtras on AppTray {
             ),
           const TrayMenuSeparator(),
           TrayMenuAction(
-            label: l.tools,
+            label: l.appProxy,
             onSelected: () {
               systemAction.restoreWindow();
               (windowPort ?? window)?.show();
-              read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
+              read(
+                currentPageLabelProvider.notifier,
+              ).toPage(PageLabel.appProxy);
             },
           ),
         ],

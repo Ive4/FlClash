@@ -342,9 +342,9 @@ void main() {
       expect(activeMenu.detail, '${l.appProxyWhitelist} (2)');
       expect(_findItem(activeMenu.items, l.appProxyWhitelist)?.checked, isTrue);
 
-      await _select(host, _findItem(activeMenu.items, l.tools)!);
+      await _select(host, _findItem(activeMenu.items, l.appProxy)!);
       expect(window.shows, 1);
-      expect(container.read(currentPageLabelProvider), PageLabel.tools);
+      expect(container.read(currentPageLabelProvider), PageLabel.appProxy);
     },
   );
 
