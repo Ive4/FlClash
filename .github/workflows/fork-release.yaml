@@ -79,11 +79,8 @@ jobs:
       matrix:
         include:
           - platform: macos
-            os: macos-latest
-            arch: arm64
-          - platform: macos
-            os: macos-latest
-            arch: amd64
+            os: macos-15
+            arch: all
           - platform: linux
             os: ubuntu-22.04
             arch: amd64
@@ -172,10 +169,6 @@ jobs:
           flutter --version
           flutter pub get
 
-      - name: Disable Impeller on Intel macOS
-        if: matrix.platform == 'macos' && matrix.arch == 'amd64'
-        run: plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist
-
       - name: Fetch CA certificates
         shell: bash
         run: |
@@ -183,10 +176,22 @@ jobs:
           curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
           echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
 
-      - name: Package
+      - name: Package macOS
+        if: matrix.platform == 'macos'
         shell: bash
         run: |
-          dart tool/package.dart ${{ matrix.platform }} ${{ matrix.platform == 'macos' && format('--arch {0}', matrix.arch) || '' }} --env ${{ needs.version.outputs.channel }} --tag ${{ needs.version.outputs.tag }} -v
+          set -euo pipefail
+          dart tool/package.dart macos --arch arm64 --env ${{ needs.version.outputs.channel }} --tag ${{ needs.version.outputs.tag }} --out dist-arm64 -v
+          rm -rf build/macos
+          plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist
+          dart tool/package.dart macos --arch amd64 --env ${{ needs.version.outputs.channel }} --tag ${{ needs.version.outputs.tag }} --out dist-amd64 -v
+          dart tool/package.dart merge dist-arm64 dist-amd64 --out dist
+
+      - name: Package
+        if: matrix.platform != 'macos'
+        shell: bash
+        run: |
+          dart tool/package.dart ${{ matrix.platform }} --env ${{ needs.version.outputs.channel }} --tag ${{ needs.version.outputs.tag }} -v
 
       - name: Upload
         uses: actions/upload-artifact@v4
