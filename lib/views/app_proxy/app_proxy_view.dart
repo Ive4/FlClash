@@ -311,8 +311,13 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
         if (match(r) &&
             (q.isEmpty ||
                 r.label.toLowerCase().contains(q) ||
-                r.appKey.toLowerCase().contains(q) ||
-                (r.matchDirectory?.toLowerCase().contains(q) ?? false) ||
+                (r.matchMode == AppProxyMatchMode.processName
+                        ? imageNameOf(r.appKey)
+                        : r.appKey)
+                    .toLowerCase()
+                    .contains(q) ||
+                (r.matchMode == AppProxyMatchMode.directoryImage &&
+                    (r.matchDirectory?.toLowerCase().contains(q) ?? false)) ||
                 appProxyTargetDisplayLabel(
                   context,
                   r.target,
@@ -331,26 +336,6 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
         _RuleFilter.reject => l.appProxyReject,
         _RuleFilter.missing => l.appProxyMissingBadge,
       };
-
-  Widget _buildModeControl(AppLocalizations l, AppProxyProps props) => Padding(
-    padding: const EdgeInsets.only(
-      top: segmentedControlOverhangY,
-      bottom: segmentedControlOverhangY + 8,
-    ),
-    child: SegmentedControl<AppProxyMode>(
-      segments: [
-        (AppProxyMode.off, l.appProxyOff),
-        (AppProxyMode.rules, l.rules),
-        (AppProxyMode.whitelist, l.appProxyWhitelist),
-        (AppProxyMode.blacklist, l.appProxyBlacklist),
-      ],
-      value: props.mode,
-      onChanged: (mode) {
-        if (mode == props.mode) return;
-        _commit(props.copyWith(mode: mode));
-      },
-    ),
-  );
 
   Widget _buildSaveErrorNotice(AppLocalizations l, AppProxyProps props) {
     final error = _saveError;
@@ -396,7 +381,7 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
 
   Future<void> _openSettings(_ViewCtx ctx) => showAppProxySettingsSheet(
     context: context,
-    mode: ctx.props.mode,
+    initialMode: ctx.props.mode,
     activeProfileId: ctx.activeProfileId,
     initialScopeId: ctx.scopeId,
     globalDefaultOutbound: ctx.props.globalScope.defaultOutbound,
@@ -405,6 +390,12 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
         : ctx.props.scopeOf(ctx.activeProfileId).defaultOutbound,
     catalogs: ctx.catalogs,
     hasUnsavedChanges: _saving,
+    onModeChanged: (mode) {
+      final saved = ref.read(appProxySettingProvider);
+      final base = _optimistic ?? saved;
+      if (mode == base.mode) return;
+      _commit(base.copyWith(mode: mode));
+    },
     onScopeChanged: (id) => setState(() => _scopeProfileId = id),
     onDefaultOutboundChanged: (scopeId, next) {
       final saved = ref.read(appProxySettingProvider);
@@ -423,11 +414,16 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
     _ViewCtx ctx,
     AppProxyDefaultOutbound current,
   ) {
+    final hasCustomMode =
+        ctx.props.mode == AppProxyMode.whitelist ||
+        ctx.props.mode == AppProxyMode.blacklist;
     final hasCustomScope = ctx.scopeId != null;
     final hasCustomDefault =
         ctx.props.mode == AppProxyMode.rules &&
         current.target.kind != AppProxyTargetKind.follow;
-    if (!hasCustomScope && !hasCustomDefault) return const SizedBox.shrink();
+    if (!hasCustomMode && !hasCustomScope && !hasCustomDefault) {
+      return const SizedBox.shrink();
+    }
     final colors = context.colorScheme;
     final defaultMissing =
         hasCustomDefault &&
@@ -437,6 +433,7 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
           catalogs: ctx.catalogs,
         );
     final parts = <String>[
+      if (hasCustomMode) appProxyModeLabel(l, ctx.props.mode),
       if (hasCustomScope) l.appProxySubscriptionScope,
       if (hasCustomDefault) ...[
         () {
@@ -673,6 +670,11 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
     final missingCount = scopedRules
         .where((r) => r.enabled && _hasMissing(r, ctx))
         .length;
+    final hasCustomSettings =
+        props.mode != AppProxyMode.off &&
+        (props.mode != AppProxyMode.rules ||
+            ctx.scopeId != null ||
+            scope.defaultOutbound.target.kind != AppProxyTargetKind.follow);
     return Scaffold(
       title: l.appProxy,
       isLoading: _saving,
@@ -681,18 +683,12 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
       ),
       primaryAction: _buildPrimaryAction(l, ctx),
       iconActions: [
-        if (props.mode != AppProxyMode.off &&
-            (ctx.activeProfileId != null || props.mode == AppProxyMode.rules))
-          IconButtonData(
-            glyph: AppGlyphs.settings,
-            tooltip: l.settings,
-            isSelected:
-                ctx.scopeId != null ||
-                (props.mode == AppProxyMode.rules &&
-                    scope.defaultOutbound.target.kind !=
-                        AppProxyTargetKind.follow),
-            onPressed: () => _openSettings(ctx),
-          ),
+        IconButtonData(
+          glyph: AppGlyphs.settings,
+          tooltip: l.settings,
+          isSelected: hasCustomSettings,
+          onPressed: () => _openSettings(ctx),
+        ),
       ],
       menuItems: _isAndroid
           ? [
@@ -723,7 +719,6 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _buildModeControl(l, props),
                         if (props.mode == AppProxyMode.off)
                           _buildSaveErrorNotice(l, props)
                         else ...[

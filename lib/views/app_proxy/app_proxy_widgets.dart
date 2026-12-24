@@ -8,6 +8,14 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+String appProxyModeLabel(AppLocalizations l, AppProxyMode mode) =>
+    switch (mode) {
+      AppProxyMode.off => l.appProxyOff,
+      AppProxyMode.rules => l.rules,
+      AppProxyMode.whitelist => l.appProxyWhitelist,
+      AppProxyMode.blacklist => l.appProxyBlacklist,
+    };
+
 String appProxyMatchModeLabel(AppLocalizations l, AppProxyMatchMode mode) =>
     switch (mode) {
       AppProxyMatchMode.exactPath => l.appProxyExactPath,

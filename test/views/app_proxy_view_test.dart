@@ -7,6 +7,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/app_proxy/app_proxy_view.dart';
+import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -140,12 +141,14 @@ void main() {
     return container;
   }
 
-  testWidgets('off state shows enable CTA and auto-saves mode switches', (
+  testWidgets('off state shows enable CTA and switches mode in settings', (
     tester,
   ) async {
     final container = await pumpView(tester);
     final l = currentAppLocalizations;
 
+    expect(find.byType(SegmentedControl<AppProxyMode>), findsNothing);
+    expect(find.byTooltip(l.settings), findsOneWidget);
     expect(find.text(l.appProxyOffDesc), findsOneWidget);
     expect(find.text(l.appProxyEnableRulesMode), findsOneWidget);
     expect(find.byTooltip(l.save), findsNothing);
@@ -155,12 +158,32 @@ void main() {
     expect(container.read(appProxySettingProvider).mode, AppProxyMode.rules);
     expect(find.text(l.appProxyEmptyRules), findsOneWidget);
 
-    await tester.tap(find.text(l.appProxyWhitelist));
+    await tester.tap(find.byTooltip(l.settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.mode));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.appProxyWhitelist).last);
     await tester.pumpAndSettle();
     expect(
       container.read(appProxySettingProvider).mode,
       AppProxyMode.whitelist,
     );
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text(l.appProxyWhitelist), findsOneWidget);
+
+    await tester.tap(find.byTooltip(l.settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.mode));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.appProxyOff).last);
+    await tester.pumpAndSettle();
+    expect(container.read(appProxySettingProvider).mode, AppProxyMode.off);
+    expect(find.text(l.appProxyScope), findsNothing);
+    expect(find.text(l.appProxyDefaultOutbound), findsNothing);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text(l.appProxyOffDesc), findsOneWidget);
   });
 
   testWidgets('diagnostics switch to Rules and filter missing targets', (
@@ -414,7 +437,13 @@ void main() {
     await pumpView(tester, action: failing);
     final l = currentAppLocalizations;
 
-    await tester.tap(find.text(l.appProxyBlacklist));
+    await tester.tap(find.byTooltip(l.settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.mode));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.appProxyBlacklist).last);
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
 
     expect(find.text(l.appProxySaveFailed), findsOneWidget);
@@ -441,6 +470,7 @@ void main() {
 
       await tester.tap(find.byTooltip(l.settings));
       await tester.pumpAndSettle();
+      expect(find.text(l.mode), findsOneWidget);
       expect(find.text(l.appProxyScope), findsOneWidget);
       expect(find.text(l.appProxyDefaultOutbound), findsOneWidget);
 
@@ -504,6 +534,26 @@ void main() {
             label: 'LostApp',
             target: AppProxyTarget.node('MissingNode', profileId: 1),
           ),
+          const AppProxyRule(
+            id: 'proc-same',
+            appKey: r'C:\Apps\Chrome\chrome.exe',
+            label: 'chrome.exe',
+          ),
+          const AppProxyRule(
+            id: 'proc-labeled',
+            appKey: r'C:\Apps\Editor\code.exe',
+            label: 'Editor',
+          ),
+          const AppProxyRule(
+            id: 'proc-empty',
+            appKey: r'C:\Apps\Tool\tool.exe',
+          ),
+          const AppProxyRule(
+            id: 'exact',
+            appKey: r'C:\Apps\Exact\exact.exe',
+            label: 'Exact',
+            matchMode: AppProxyMatchMode.exactPath,
+          ),
         ],
       ),
     );
@@ -528,5 +578,13 @@ void main() {
     expect(find.text(l.appProxyUdpDisabled), findsOneWidget);
     expect(find.text(l.appProxyMissingBadge), findsOneWidget);
     expect(find.text('lost.exe'), findsOneWidget);
+    expect(find.text('chrome.exe'), findsOneWidget);
+    expect(find.text(r'C:\Apps\Chrome\chrome.exe'), findsNothing);
+    expect(find.text('Editor'), findsOneWidget);
+    expect(find.text('code.exe'), findsOneWidget);
+    expect(find.text(r'C:\Apps\Editor\code.exe'), findsNothing);
+    expect(find.text('tool.exe'), findsOneWidget);
+    expect(find.text(r'C:\Apps\Tool\tool.exe'), findsNothing);
+    expect(find.text(r'C:\Apps\Exact\exact.exe'), findsOneWidget);
   });
 }

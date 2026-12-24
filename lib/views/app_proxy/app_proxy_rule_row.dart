@@ -149,7 +149,10 @@ class AppProxyRuleRow extends ConsumerWidget {
         rule.matchMode == AppProxyMatchMode.packageName) {
       return rule.appKey;
     }
-    return rule.appKey.toLowerCase() != title.toLowerCase() ? rule.appKey : '';
+    final name = imageNameOf(rule.appKey);
+    return name.isNotEmpty && name.toLowerCase() != title.toLowerCase()
+        ? name
+        : '';
   }
 
   Widget _metaChip(
@@ -283,11 +286,12 @@ class AppProxyRuleRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
     final isMobile = ref.watch(isMobileViewProvider);
+    final fallbackTitle = rule.matchMode == AppProxyMatchMode.packageName
+        ? rule.appKey
+        : imageNameOf(rule.appKey);
     final title = rule.label.isNotEmpty
         ? rule.label
-        : (rule.matchMode == AppProxyMatchMode.exactPath
-              ? imageNameOf(rule.appKey)
-              : rule.appKey);
+        : (fallbackTitle.isNotEmpty ? fallbackTitle : rule.appKey);
     final isBlacklist = mode == AppProxyMode.blacklist;
     final missing =
         !isBlacklist &&
