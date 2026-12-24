@@ -51,7 +51,7 @@ final class OhosFrameDecoder {
     }
     _buffer.add(chunk);
     final frames = <Uint8List>[];
-    var bytes = _buffer.takeBytes();
+    final bytes = _buffer.takeBytes();
     var offset = 0;
 
     while (true) {

@@ -29,6 +29,8 @@ param(
 
     [switch]$SkipPubGet,
 
+    [switch]$NoCodesign,
+
     [switch]$ClearProxy,
 
     [switch]$DryRun,
@@ -199,15 +201,19 @@ function Resolve-BuildVersion {
     }
 }
 
-function Disable-NativeBuildHook {
+function Disable-BuildHooks {
     param([Parameter(Mandatory = $true)][string]$Text)
-    $pattern = '(?ms)(^hooks:\r?\n(?:^[ \t]+.*\r?\n)*?^[ \t]+user_defines:\r?\n(?:^[ \t]+.*\r?\n)*?^[ \t]+native:\r?\n^[ \t]+build_assets:[ \t]*)true\b'
-    $updated = [regex]::Replace($Text, $pattern, '${1}false', 1)
-    if ($updated -eq $Text) {
-        $alreadyFalse = [regex]::IsMatch($Text, '(?ms)^hooks:\r?\n(?:^[ \t]+.*\r?\n)*?^[ \t]+user_defines:\r?\n(?:^[ \t]+.*\r?\n)*?^[ \t]+native:\r?\n^[ \t]+build_assets:[ \t]*false\b')
-        if (-not $alreadyFalse) {
-            throw 'Could not locate hooks.user_defines.native.build_assets in pubspec.yaml.'
+    $updated = $Text
+    foreach ($pkg in @('setup', 'native')) {
+        $pattern = "(?m)(^hooks:\r?\n(?:^[ \t]+[^\r\n]*\r?\n)*?^[ \t]+user_defines:\r?\n(?:^[ \t]+[^\r\n]*\r?\n)*?^[ \t]+${pkg}:\r?\n^[ \t]+build_assets:[ \t]*)true\b"
+        $next = [regex]::Replace($updated, $pattern, '${1}false', 1)
+        if ($next -eq $updated) {
+            $alreadyFalse = [regex]::IsMatch($updated, "(?m)^hooks:\r?\n(?:^[ \t]+[^\r\n]*\r?\n)*?^[ \t]+user_defines:\r?\n(?:^[ \t]+[^\r\n]*\r?\n)*?^[ \t]+${pkg}:\r?\n^[ \t]+build_assets:[ \t]*false\b")
+            if (-not $alreadyFalse) {
+                throw "Could not locate hooks.user_defines.$pkg.build_assets in pubspec.yaml."
+            }
         }
+        $updated = $next
     }
     return $updated
 }
@@ -546,6 +552,40 @@ try {
         }
     }
 
+    $ndkPath = Resolve-OhosNdk -Explicit $OhosNdkHome
+    if (-not $ndkPath -and -not $DryRun) {
+        throw 'OHOS Native NDK not found. Pass -OhosNdkHome or set OHOS_NDK_HOME / OHOS_BASE_SDK_HOME / DEVECO_SDK_HOME.'
+    }
+
+    $stagedSo = Join-Path $outDir 'ohos/arm64-v8a/libconcord.so'
+    $entryLibs = Join-Path $repoRoot 'ohos/entry/libs/arm64-v8a'
+    if (-not $DryRun) {
+        if (-not (Test-Path -LiteralPath $stagedSo)) {
+            throw "Expected staged HarmonyOS core library not found: $stagedSo (run without -SkipCore first)."
+        }
+        New-Item -ItemType Directory -Path $entryLibs -Force | Out-Null
+        Copy-Item -LiteralPath $stagedSo -Destination (Join-Path $entryLibs 'libconcord.so') -Force
+        Write-Host "  copied: $(Join-Path $entryLibs 'libconcord.so')"
+
+        $buildProfilePath = Join-Path $ohosDir 'build-profile.json5'
+        $buildProfileTemplate = Join-Path $ohosDir 'build-profile.template.json5'
+        if (-not (Test-Path -LiteralPath $buildProfilePath) -and (Test-Path -LiteralPath $buildProfileTemplate)) {
+            Copy-Item -LiteralPath $buildProfileTemplate -Destination $buildProfilePath -Force
+            Write-Warning 'ohos/build-profile.json5 was missing; copied from template with empty signingConfigs.'
+        }
+    }
+
+    if (-not $OverridesFile) {
+        $generatedOverrides = Join-Path $repoRoot '.dart_tool/ohos_build_cache/pubspec_overrides.ohos.yaml'
+        if ($DryRun) {
+            Write-Host "  [dry-run] run tool/prepare_ohos.ps1 and use $generatedOverrides"
+        } else {
+            Write-Host '==> Preparing HarmonyOS package overrides and libnative.so'
+            & (Join-Path $PSScriptRoot 'prepare_ohos.ps1') -OhosNdkHome $ndkPath
+            $OverridesFile = $generatedOverrides
+        }
+    }
+
     if ($OverridesFile -and -not (Test-Path -LiteralPath $OverridesFile)) {
         throw "Overrides file not found: $OverridesFile"
     }
@@ -557,6 +597,24 @@ try {
     }
     $envJson = $envDefines | ConvertTo-Json -Compress
 
+    $hasSigningConfig = $false
+    $buildProfilePath = Join-Path $ohosDir 'build-profile.json5'
+    if (Test-Path -LiteralPath $buildProfilePath) {
+        $bpText = Get-Content -LiteralPath $buildProfilePath -Raw
+        if ($bpText -match '"signingConfigs"\s*:\s*\[(?!\s*\])') {
+            $hasSigningConfig = $true
+        }
+    }
+    if (-not $hasSigningConfig) {
+        $signConfigPath = Join-Path $ohosDir '.sign/sign-config.json5'
+        if (Test-Path -LiteralPath $signConfigPath) {
+            $scText = Get-Content -LiteralPath $signConfigPath -Raw
+            if ($scText -match '"signingConfigs"\s*:\s*\[(?!\s*\])') {
+                $hasSigningConfig = $true
+            }
+        }
+    }
+
     $buildArgs = @(
         'build',
         $Target,
@@ -566,18 +624,22 @@ try {
         '--build-name', $version.BuildName,
         '--build-number', $version.BuildNumber
     )
+    if ($Target -eq 'hap' -and ($NoCodesign -or -not $hasSigningConfig)) {
+        $buildArgs += '--no-codesign'
+        if (-not $NoCodesign) {
+            Write-Warning 'No HarmonyOS signingConfigs found; building with --no-codesign.'
+        }
+    }
     if ($VerboseBuild) {
         $buildArgs += '--verbose'
     }
 
     if ($DryRun) {
-        Write-Host "  [dry-run] snapshot/restore pubspec.yaml, pubspec.lock, pubspec_overrides.yaml, env.json"
+        Write-Host "  [dry-run] snapshot/restore pubspec.yaml, pubspec.lock, pubspec_overrides.yaml, env.json, .dart_tool/package_config.json"
         if ($OverridesFile) {
             Write-Host "  [dry-run] inject $OverridesFile -> pubspec_overrides.yaml"
         }
-        if ($DisableNativeHook) {
-            Write-Host '  [dry-run] transiently set hooks.user_defines.native.build_assets: false in pubspec.yaml'
-        }
+        Write-Host '  [dry-run] transiently set hooks.user_defines.{setup,native}.build_assets: false in pubspec.yaml'
         Write-Host "  [dry-run] write env.json: $envJson"
         if (-not $SkipPubGet) {
             Write-Host "  [dry-run] $flutterBin pub get"
@@ -591,23 +653,25 @@ try {
     $pubspecLockPath = Join-Path $repoRoot 'pubspec.lock'
     $overridesPath = Join-Path $repoRoot 'pubspec_overrides.yaml'
     $envJsonPath = Join-Path $repoRoot 'env.json'
+    $packageConfigPath = Join-Path $repoRoot '.dart_tool/package_config.json'
+    $l10nPath = Join-Path $repoRoot 'lib/l10n/l10n.dart'
 
     $snapshots = @(
         (New-FileSnapshot $pubspecPath),
         (New-FileSnapshot $pubspecLockPath),
         (New-FileSnapshot $overridesPath),
-        (New-FileSnapshot $envJsonPath)
+        (New-FileSnapshot $envJsonPath),
+        (New-FileSnapshot $packageConfigPath),
+        (New-FileSnapshot $l10nPath)
     )
 
     try {
         if ($OverridesFile) {
             Copy-Item -LiteralPath $OverridesFile -Destination $overridesPath -Force
         }
-        if ($DisableNativeHook) {
-            $pubspecText = [System.IO.File]::ReadAllText($pubspecPath, $utf8NoBom)
-            $patchedText = Disable-NativeBuildHook -Text $pubspecText
-            Write-Utf8NoBomFile -Path $pubspecPath -Content $patchedText
-        }
+        $pubspecText = [System.IO.File]::ReadAllText($pubspecPath, $utf8NoBom)
+        $patchedText = Disable-BuildHooks -Text $pubspecText
+        Write-Utf8NoBomFile -Path $pubspecPath -Content $patchedText
         Write-Utf8NoBomFile -Path $envJsonPath -Content "$envJson`n"
 
         if (-not $SkipPubGet) {

@@ -121,11 +121,14 @@ final class OhosSocketFrameChannel implements FrameChannel {
     final decoder = OhosFrameDecoder();
     final challenge = Completer<Uint8List>();
     final trailing = <Uint8List>[];
-    final stream = socket.asBroadcastStream();
     final generation = ++_generation;
-
-    final handshakeSub = stream.listen(
+    var handshakeDone = false;
+    final sub = socket.listen(
       (chunk) {
+        if (handshakeDone) {
+          _onChunk(generation, chunk);
+          return;
+        }
         try {
           for (final frame in decoder.add(chunk)) {
             if (!challenge.isCompleted) {
@@ -141,44 +144,57 @@ final class OhosSocketFrameChannel implements FrameChannel {
         }
       },
       onError: (Object error, StackTrace stackTrace) {
-        if (!challenge.isCompleted) {
-          challenge.completeError(error, stackTrace);
+        if (!handshakeDone) {
+          if (!challenge.isCompleted) {
+            challenge.completeError(error, stackTrace);
+          }
+        } else {
+          _onDisconnected(generation, error);
         }
       },
       onDone: () {
-        if (!challenge.isCompleted) {
-          challenge.completeError(
-            const OhosIpcAuthException('peer closed before handshake'),
-          );
+        if (!handshakeDone) {
+          if (!challenge.isCompleted) {
+            challenge.completeError(
+              const OhosIpcAuthException('peer closed before handshake'),
+            );
+          }
+        } else {
+          _onDisconnected(generation, null);
         }
       },
     );
+    _socketSubscription = sub;
 
-    final Uint8List response;
     try {
       socket.add(encodeOhosIpcFrame(initiator.start()));
       await socket.flush();
       final peerChallenge = await challenge.future.timeout(_connectTimeout);
-      response = initiator.finish(peerChallenge);
+      final response = initiator.finish(peerChallenge);
       socket.add(encodeOhosIpcFrame(response));
       await socket.flush();
-    } finally {
-      await handshakeSub.cancel();
+    } catch (_) {
+      if (identical(_socketSubscription, sub)) {
+        _socketSubscription = null;
+      }
+      await sub.cancel();
+      socket.destroy();
+      rethrow;
     }
 
     if (_closed) {
+      if (identical(_socketSubscription, sub)) {
+        _socketSubscription = null;
+      }
+      await sub.cancel();
       socket.destroy();
       throw StateError('OHOS frame channel closed during handshake');
     }
 
+    handshakeDone = true;
     _socket = socket;
     _decoder = decoder;
     _connectedGeneration = generation;
-    _socketSubscription = stream.listen(
-      (chunk) => _onChunk(generation, chunk),
-      onError: (Object error) => _onDisconnected(generation, error),
-      onDone: () => _onDisconnected(generation, null),
-    );
     _events.add(ChannelConnected(generation));
     for (final frame in trailing) {
       _frames.add(frame);

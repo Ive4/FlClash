@@ -1,7 +1,6 @@
 import AbilityConstant from '@ohos.app.ability.AbilityConstant';
 import Want from '@ohos.app.ability.Want';
 import { FlutterAbility, FlutterEngine } from '@ohos/flutter_ohos';
-import vpnBridge from 'libflclash_vpn.so';
 import { FilePickerPlugin } from '../plugins/FilePickerPlugin';
 import { GeneratedPluginRegistrant } from '../plugins/GeneratedPluginRegistrant';
 import { SystemPlugins } from '../plugins/SystemPlugins';
@@ -46,7 +45,6 @@ export default class EntryAbility extends FlutterAbility {
     this.vpnPlugin = null;
     this.filePickerPlugin = null;
     this.systemPlugins = null;
-    vpnBridge.stopCore();
     super.onDestroy();
   }
 }

@@ -1,5 +1,6 @@
 import Want from '@ohos.app.ability.Want';
 import VpnExtensionAbility from '@ohos.app.ability.VpnExtensionAbility';
+import fs from '@ohos.file.fs';
 import vpnExtension from '@ohos.net.vpnExtension';
 import vpnBridge from 'libflclash_vpn.so';
 import { DiagnosticLog } from './DiagnosticLog';
@@ -45,27 +46,28 @@ function parseRouteInfo(cidr: string): vpnExtension.RouteInfo {
   const address = parts[0].trim();
   const defaultPrefix = isIpv6 ? 128 : 32;
   const prefixLength = parts.length > 1 ? Number.parseInt(parts[1].trim(), 10) : defaultPrefix;
-  const isDefault = cidr === '0.0.0.0/0' || cidr === '::/0';
+  const resolvedPrefix = Number.isFinite(prefixLength) ? prefixLength : defaultPrefix;
   return {
-    interface: 'tun0',
+    interface: 'vpn-tun',
     destination: {
       address: {
         address: address,
         family: family,
       },
-      prefixLength: Number.isFinite(prefixLength) ? prefixLength : defaultPrefix,
+      prefixLength: resolvedPrefix,
     },
     gateway: {
       address: isIpv6 ? '::' : '0.0.0.0',
       family: family,
     },
     hasGateway: false,
-    isDefaultRoute: isDefault,
+    isDefaultRoute: resolvedPrefix === 0,
   };
 }
 
 export default class FlClashVpnAbility extends VpnExtensionAbility {
   private vpnConnection: vpnExtension.VpnConnection | null = null;
+  private tunFd: number = -1;
 
   onCreate(want: Want): void {
     void this.setupVpn(want);
@@ -83,13 +85,26 @@ export default class FlClashVpnAbility extends VpnExtensionAbility {
         throw new Error('missing VPN start config');
       }
       const cfg = JSON.parse(rawJson) as VpnStartConfig;
+      if (this.vpnConnection !== null) {
+        await this.destroyConnection();
+      }
       const addresses: vpnExtension.LinkAddress[] = [parseLinkAddress(cfg.ipv4Address, 1)];
       if (cfg.ipv6 && cfg.ipv6Address && cfg.ipv6Address.length > 0) {
         addresses.push(parseLinkAddress(cfg.ipv6Address, 2));
       }
       const routes: vpnExtension.RouteInfo[] = [];
       for (const route of cfg.routes) {
-        routes.push(parseRouteInfo(route));
+        const trimmed = route.trim();
+        if (trimmed.length === 0 || (!cfg.ipv6 && trimmed.includes(':'))) {
+          continue;
+        }
+        routes.push(parseRouteInfo(trimmed));
+      }
+      if (routes.length === 0) {
+        routes.push(parseRouteInfo('0.0.0.0/0'));
+        if (cfg.ipv6) {
+          routes.push(parseRouteInfo('::/0'));
+        }
       }
       const mtu = Math.min(1500, Math.max(576, cfg.mtu > 0 ? cfg.mtu : 1500));
       const vpnConfig: vpnExtension.VpnConfig = {
@@ -105,11 +120,15 @@ export default class FlClashVpnAbility extends VpnExtensionAbility {
       if (cfg.accessControl.enable && cfg.accessControl.mode === 'acceptSelected') {
         const trusted: string[] = [];
         for (const pkg of cfg.accessControl.acceptList) {
-          if (pkg !== own && pkg.length > 0) {
+          if (pkg !== own && pkg.length > 0 && !trusted.includes(pkg)) {
             trusted.push(pkg);
           }
         }
-        vpnConfig.trustedApplications = trusted;
+        if (trusted.length > 0) {
+          vpnConfig.trustedApplications = trusted;
+        } else {
+          vpnConfig.blockedApplications = [own];
+        }
       } else {
         const blocked: string[] = [own];
         if (cfg.accessControl.enable) {
@@ -125,6 +144,7 @@ export default class FlClashVpnAbility extends VpnExtensionAbility {
       const connection = vpnExtension.createVpnConnection(this.context);
       this.vpnConnection = connection;
       const tunFd = await connection.create(vpnConfig);
+      this.tunFd = tunFd;
       try {
         await connection.protectProcessNet();
       } catch (protectError) {
@@ -156,11 +176,22 @@ export default class FlClashVpnAbility extends VpnExtensionAbility {
 
   private async destroyConnection(): Promise<void> {
     const conn = this.vpnConnection;
+    const fd = this.tunFd;
     this.vpnConnection = null;
-    if (conn !== null) {
-      try {
-        await conn.destroy();
-      } catch (_) {
+    this.tunFd = -1;
+    try {
+      if (conn !== null) {
+        try {
+          await conn.destroy();
+        } catch (_) {
+        }
+      }
+    } finally {
+      if (fd >= 0) {
+        try {
+          fs.closeSync(fd);
+        } catch (_) {
+        }
       }
     }
   }

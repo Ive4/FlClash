@@ -135,6 +135,7 @@ export class VpnPlugin implements MethodCallHandler {
         },
       };
       const handlePromise = vpnBridge.waitForAdoptedFd(30000);
+      handlePromise.catch(() => {});
       await vpnExtension.startVpnExtensionAbility(want);
       const handle = await handlePromise;
       this.vpnActive = true;

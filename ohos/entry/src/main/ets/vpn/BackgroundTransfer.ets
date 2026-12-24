@@ -1,10 +1,13 @@
 import common from '@ohos.app.ability.common';
 import wantAgent, { WantAgent } from '@ohos.app.ability.wantAgent';
 import backgroundTaskManager from '@ohos.resourceschedule.backgroundTaskManager';
+import notificationManager from '@ohos.notificationManager';
 import { DiagnosticLog } from './DiagnosticLog';
 
 export class BackgroundTransfer {
+  private static readonly NOTIFICATION_ID = 1001;
   private active: boolean = false;
+  private notificationPublished: boolean = false;
   private context: common.UIAbilityContext;
   private tick: number = 0;
 
@@ -46,7 +49,31 @@ export class BackgroundTransfer {
       return;
     }
     this.tick += 1;
-    DiagnosticLog.append(this.context.filesDir, `background transfer keepalive tick=${this.tick}`);
+    let enabled = false;
+    try {
+      enabled = notificationManager.isNotificationEnabledSync();
+    } catch (_) {
+      enabled = false;
+    }
+    if (!enabled) {
+      return;
+    }
+    try {
+      const request: notificationManager.NotificationRequest = {
+        id: BackgroundTransfer.NOTIFICATION_ID,
+        notificationSlotType: notificationManager.SlotType.SERVICE_INFORMATION,
+        content: {
+          notificationContentType: notificationManager.ContentType.NOTIFICATION_CONTENT_BASIC_TEXT,
+          normal: {
+            title: 'FlClash',
+            text: `VPN active (${this.tick})`,
+          },
+        },
+      };
+      this.notificationPublished = true;
+      void notificationManager.publish(request).catch(() => {});
+    } catch (_) {
+    }
   }
 
   async stop(): Promise<void> {
@@ -54,6 +81,10 @@ export class BackgroundTransfer {
       return;
     }
     try {
+      if (this.notificationPublished) {
+        this.notificationPublished = false;
+        await notificationManager.cancel(BackgroundTransfer.NOTIFICATION_ID).catch(() => {});
+      }
       await backgroundTaskManager.stopBackgroundRunning(this.context);
       DiagnosticLog.append(this.context.filesDir, 'background dataTransfer stopped');
     } catch (error) {

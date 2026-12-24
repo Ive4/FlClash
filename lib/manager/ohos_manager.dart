@@ -30,7 +30,7 @@ class _OhosManagerState extends ConsumerState<OhosManager> {
   bool _reconciling = false;
   VpnOptions? _lastPromptedOptions;
 
-  OhosCore? get _core => ohosCore;
+  OhosCore? get _core => ref.read(coreHandlerProvider).ohosBackend;
 
   @override
   void initState() {
@@ -97,7 +97,9 @@ class _OhosManagerState extends ConsumerState<OhosManager> {
       return false;
     }
     final options = await ref.read(vpnOptionsProvider.future);
-    await core.startVpn(options);
+    if (!core.vpnRunning && options.enable) {
+      await core.startVpn(options);
+    }
     return true;
   }
 
@@ -108,7 +110,7 @@ class _OhosManagerState extends ConsumerState<OhosManager> {
     _reconciling = true;
     try {
       final isStart = ref.read(isStartProvider);
-      if (!isStart) {
+      if (!isStart || !core.vpnRunning) {
         return;
       }
       final running = await core.isVpnRunning();

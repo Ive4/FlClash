@@ -154,6 +154,11 @@ class OhosCore extends CoreBackend {
   Future<void> startVpn(VpnOptions options) async {
     final effective = options.effective;
     await api.startEngine();
+    if (!effective.enable) {
+      _vpnRunning = false;
+      _runningVpnOptions = null;
+      return;
+    }
     final handle = await _bridge.startVpn(effective);
     try {
       await _client.call<void>(
@@ -175,12 +180,14 @@ class OhosCore extends CoreBackend {
   }
 
   Future<void> stopVpn() async {
-    try {
-      await _client.call<void>('tun.stop', params: const {}, decode: (_) {});
-    } catch (error) {
-      await logDiagnostic('tun.stop skipped: $error');
+    if (_vpnRunning) {
+      try {
+        await _client.call<void>('tun.stop', params: const {}, decode: (_) {});
+      } catch (error) {
+        await logDiagnostic('tun.stop skipped: $error');
+      }
+      await _safeStopBridgeVpn();
     }
-    await _safeStopBridgeVpn();
     await _safeStopEngine();
     _vpnRunning = false;
     _runningVpnOptions = null;

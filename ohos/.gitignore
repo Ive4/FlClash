@@ -1,9 +1,16 @@
 build-profile.json5
+local.properties
+node_modules/
+package.json
+package-lock.json
+oh-package-lock.json5
 oh_modules/
 build/
 .hvigor/
 .cxx/
+entry/oh-package-lock.json5
 entry/build/
 entry/oh_modules/
 entry/libs/
+entry/src/main/ets/plugins/GeneratedPluginRegistrant.ets
 entry/src/main/resources/rawfile/flutter_assets/

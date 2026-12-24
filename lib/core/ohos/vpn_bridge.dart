@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -18,19 +20,62 @@ int resolveOhosVpnMtu(int configuredMtu) {
   return configuredMtu.clamp(ohosVpnMinMtu, ohosVpnMaxMtu);
 }
 
+String resolveOhosDnsForCidr(
+  String cidr, {
+  required bool ipv6,
+  required String fallback,
+}) {
+  final literal = cidr.split('/').first.trim();
+  if (literal.isEmpty) {
+    return fallback;
+  }
+  final parsed = InternetAddress.tryParse(literal);
+  final expectedLength = ipv6 ? 16 : 4;
+  if (parsed == null || parsed.rawAddress.length != expectedLength) {
+    return fallback;
+  }
+  final bytes = Uint8List.fromList(parsed.rawAddress);
+  var carry = 1;
+  for (var i = bytes.length - 1; i >= 0 && carry > 0; i--) {
+    final sum = bytes[i] + carry;
+    bytes[i] = sum & 0xff;
+    carry = sum >> 8;
+  }
+  if (carry != 0) {
+    return fallback;
+  }
+  final next = InternetAddress.fromRawAddress(bytes);
+  if (next.isLoopback || next.isMulticast) {
+    return fallback;
+  }
+  return next.address;
+}
+
 List<String> resolveOhosVpnRoutes(VpnOptions options) {
   final defaultRoutes = <String>['0.0.0.0/0', if (options.ipv6) '::/0'];
   final custom = options.routeAddress
       .map((entry) => entry.trim())
-      .where((entry) => entry.isNotEmpty)
+      .where(
+        (entry) => entry.isNotEmpty && (options.ipv6 || !entry.contains(':')),
+      )
       .toList();
   if (custom.isEmpty) {
     return defaultRoutes;
   }
+  final v4Dns = resolveOhosDnsForCidr(
+    options.inet4Address,
+    ipv6: false,
+    fallback: ohosVpnDefaultIpv4Dns,
+  );
+  final v6Dns = resolveOhosDnsForCidr(
+    options.inet6Address,
+    ipv6: true,
+    fallback: ohosVpnDefaultIpv6Dns,
+  );
   final routes = <String>{
     ...custom,
-    '$ohosVpnDefaultIpv4Dns/32',
-    if (options.ipv6) '$ohosVpnDefaultIpv6Dns/128',
+    '$v4Dns/32',
+    if (options.ipv6) '$v6Dns/128',
   };
   return routes.toList(growable: false);
 }
@@ -44,9 +89,19 @@ Map<String, Object?> buildOhosVpnStartPayload(VpnOptions options) {
       ? effective.inet6Address.trim()
       : ohosVpnDefaultIpv6;
   final access = effective.accessControlProps;
+  final v4Dns = resolveOhosDnsForCidr(
+    inet4,
+    ipv6: false,
+    fallback: ohosVpnDefaultIpv4Dns,
+  );
+  final v6Dns = resolveOhosDnsForCidr(
+    inet6,
+    ipv6: true,
+    fallback: ohosVpnDefaultIpv6Dns,
+  );
   final dns = <String>[
-    ohosVpnDefaultIpv4Dns,
-    if (effective.ipv6) ohosVpnDefaultIpv6Dns,
+    v4Dns,
+    if (effective.ipv6) v6Dns,
   ];
   return {
     'ipv4Address': inet4,
@@ -75,10 +130,19 @@ Map<String, Object?> buildOhosTunStartArgs(VpnOptions options, int handle) {
       ? effective.inet6Address.trim()
       : ohosVpnDefaultIpv6;
   final addresses = <String>[inet4, if (effective.ipv6) inet6];
-  final dns = <String>[
-    ohosVpnDefaultIpv4Dns,
-    if (effective.ipv6) ohosVpnDefaultIpv6Dns,
-  ];
+  final v4Dns = resolveOhosDnsForCidr(
+    inet4,
+    ipv6: false,
+    fallback: ohosVpnDefaultIpv4Dns,
+  );
+  final v6Dns = resolveOhosDnsForCidr(
+    inet6,
+    ipv6: true,
+    fallback: ohosVpnDefaultIpv6Dns,
+  );
+  final dns = effective.dnsHijacking
+      ? const <String>['0.0.0.0']
+      : <String>[v4Dns, if (effective.ipv6) v6Dns];
   final congestion = effective.congestionController.trim();
   return {
     'source': {'kind': 'inherited', 'handle': handle},

@@ -46,7 +46,9 @@ Widget buildManagerStack({
             child: HotKeyManager(child: ProxyManager(child: state)),
           ),
         )
-      : AndroidManager(child: state);
+      : system.isAndroid
+      ? AndroidManager(child: state)
+      : state;
   return AppEnvManager(
     child: LocaleManager(child: ThemeManager(child: platformState)),
   );
