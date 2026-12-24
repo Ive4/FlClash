@@ -77,7 +77,8 @@ extension TailnetNode on MeshStatus {
 extension TailnetConfig on Tailscale {
   (String, String, bool) get registration => (controlUrl, authKey, ephemeral);
   Tailscale get withoutInbound => copyWith(inbound: const TailscaleInbound());
-  Tailscale get nodeSettings => withoutInbound.copyWith(exitNode: '');
+  Tailscale get nodeSettings =>
+      withoutInbound.copyWith(exitNode: '', label: '');
 }
 
 List<Tailscale> get appliedTailnets => switch (globalState.appliedConfig) {
@@ -124,7 +125,7 @@ Stream<MeshStatus?> tailnetStatusFor(Ref ref, String accountId) {
     return Stream.value(null);
   }
   final isLegacySingle = ref.watch(
-    tailscalesSettingProvider.select(
+    enabledTailscalesProvider.select(
       (list) =>
           list.length == 1 &&
           accountId == defaultTailscaleAccountId &&

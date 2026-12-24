@@ -291,7 +291,8 @@ class _MemoryRows {
         applied?.patchConfig.mitm.enable ??
         ref.read(patchClashConfigProvider).mitm.enable;
     final go =
-        applied?.tailscale.enable ?? ref.read(tailscaleSettingProvider).enable;
+        applied?.resolvedTailscales.any((a) => a.enable) ??
+        ref.read(tailscalesSettingProvider).any((a) => a.enable);
     return (
       engine: _pendingValue,
       config: _pendingValue,

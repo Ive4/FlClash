@@ -24,11 +24,19 @@ Future<void> main(List<String> arguments) async {
     stdout.writeln(_usage);
     return;
   }
-  final cargo = await Process.run('cargo', [
-    '--version',
-  ]).then((result) => result.exitCode == 0, onError: (_) => false);
-  if (!cargo) {
-    stdout.writeln('skipped: cargo is not on PATH, so concord -t cannot run');
+  final concordBin = Platform.environment['CONCORD_BIN'];
+  final useBin = concordBin != null && concordBin.isNotEmpty;
+  if (!useBin) {
+    final cargo = await Process.run('cargo', [
+      '--version',
+    ]).then((result) => result.exitCode == 0, onError: (_) => false);
+    if (!cargo) {
+      stdout.writeln('skipped: cargo is not on PATH, so concord -t cannot run');
+      return;
+    }
+  } else if (!File(concordBin).existsSync()) {
+    stderr.writeln('CONCORD_BIN not found: $concordBin');
+    exitCode = 1;
     return;
   }
   final failures = <String>[];
@@ -43,7 +51,9 @@ Future<void> main(List<String> arguments) async {
     failures.add('$_fixtures has no goldens');
   }
   for (final golden in goldens) {
-    failures.addAll(await _checkProfile(golden));
+    failures.addAll(
+      await _checkProfile(golden, concordBin: useBin ? concordBin : null),
+    );
   }
   if (failures.isNotEmpty) {
     stderr.writeln(failures.join('\n'));
@@ -53,20 +63,25 @@ Future<void> main(List<String> arguments) async {
   stdout.writeln('ok: ${goldens.length} profiles');
 }
 
-Future<List<String>> _checkProfile(File golden) async {
+Future<List<String>> _checkProfile(File golden, {String? concordBin}) async {
   final os = golden.uri.pathSegments.last.replaceAll('.yaml', '');
-  final result = await Process.run('cargo', [
-    'run',
-    '--quiet',
-    '--locked',
-    '-p',
-    'concord-desktop',
-    '--',
+  final args = [
     '-t',
     '-c',
     golden.absolute.path,
     if (os == 'android') '--android',
-  ], workingDirectory: 'concord');
+  ];
+  final result = concordBin != null
+      ? await Process.run(concordBin, args)
+      : await Process.run('cargo', [
+          'run',
+          '--quiet',
+          '--locked',
+          '-p',
+          'concord-desktop',
+          '--',
+          ...args,
+        ], workingDirectory: 'concord');
   final Object? report;
   try {
     report = jsonDecode(result.stdout as String);

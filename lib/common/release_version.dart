@@ -1,6 +1,6 @@
 // tool/publish.dart imports this on the plain Dart VM.
 
-const forkReleaseRevision = 1;
+const forkReleaseRevision = 2;
 
 /// `+M` rebuilds a prerelease after a fix: it only breaks a precedence tie, so
 /// `-pre.3` is offered `-pre.3+1` and nothing ranks it above `-pre.4`.

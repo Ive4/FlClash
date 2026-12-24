@@ -2,8 +2,13 @@ import 'package:fl_clash/core/api/dto.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../helpers/applied.dart';
+import '../helpers/core_mocks.dart';
 
 void main() {
   ProviderContainer makeContainer() {
@@ -118,5 +123,77 @@ void main() {
       ], defaultTailscaleAccountId),
       'default',
     );
+  });
+
+  test('nodeSettings ignores UI-only label changes', () {
+    const base = Tailscale(id: 'default', enable: true, hostname: 'home');
+    expect(base.copyWith(label: 'Home').nodeSettings, base.nodeSettings);
+    expect(
+      base.copyWith(label: 'Home', exitNode: '100.64.0.2').nodeSettings,
+      base.nodeSettings,
+    );
+    expect(
+      base.copyWith(hostname: 'office').nodeSettings,
+      isNot(base.nodeSettings),
+    );
+  });
+
+  test('tailnetStatusFor keeps legacy watch until a 2nd account enables', () {
+    final mocks = coreMocks();
+    final watchedIds = <String?>[];
+    when(() => mocks.api.watchTailnet(id: any(named: 'id'))).thenAnswer((
+      invocation,
+    ) {
+      watchedIds.add(invocation.namedArguments[#id] as String?);
+      return Stream.value(const MeshStatus(state: MeshState.running));
+    });
+    final prev = globalState.appliedConfig;
+    addTearDown(() => globalState.appliedConfig = prev);
+    const home = Tailscale(enable: true, hostname: 'home');
+    const workOff = Tailscale(id: 'work', enable: false, hostname: 'office');
+    final container = ProviderContainer(
+      overrides: [
+        coreHandlerProvider.overrideWithValue(mocks.controller),
+        isStartProvider.overrideWithValue(true),
+        coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(tailscalesSettingProvider.notifier).value = const [home];
+    globalState.appliedConfig = AppliedRunning(appliedKey, (
+      counts: (groups: 0, proxies: 0, rules: 0),
+      inputs: (
+        const SetupState(
+          profileId: null,
+          profileLastUpdateDate: null,
+          profileType: ProfileType.file,
+          rules: [],
+          proxyGroups: [],
+          addedRules: [],
+          script: null,
+          overrides: ProfileOverrides(),
+        ),
+        container
+            .read(configInputsProvider)
+            .copyWith(tailscale: home, tailscales: const [home]),
+        const CoreOptions(testUrl: 'https://example.org'),
+      ),
+    ));
+    container.listen(tailnetStatusForProvider('default'), (_, _) {});
+    expect(watchedIds, [null]);
+
+    container.read(tailscalesSettingProvider.notifier).value = const [
+      home,
+      workOff,
+    ];
+    container.read(tailnetStatusForProvider('default'));
+    expect(watchedIds, [null]);
+
+    container.read(tailscalesSettingProvider.notifier).value = [
+      home,
+      workOff.copyWith(enable: true),
+    ];
+    container.read(tailnetStatusForProvider('default'));
+    expect(watchedIds, [null, 'default']);
   });
 }

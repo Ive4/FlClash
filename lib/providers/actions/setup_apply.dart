@@ -284,6 +284,7 @@ class SetupConfigApplier {
     if (enabled.isEmpty) return;
     final ids = <String>{};
     final outbounds = <String>{};
+    final stateDirs = <String>{};
     for (final account in enabled) {
       if (!ids.add(account.id)) {
         throw MessageException(
@@ -294,6 +295,17 @@ class SetupConfigApplier {
         throw MessageException(
           'Duplicate Tailscale outbound "${account.effectiveOutbound}"',
         );
+      }
+      if (!account.ephemeral) {
+        final normalized = account.effectiveStateDir
+            .replaceAll('\\', '/')
+            .replaceAll(RegExp(r'/+$'), '');
+        final key = Platform.isWindows ? normalized.toLowerCase() : normalized;
+        if (!stateDirs.add(key)) {
+          throw MessageException(
+            'Duplicate Tailscale state directory "${account.effectiveStateDir}"',
+          );
+        }
       }
     }
     for (final account in enabled) {
@@ -434,9 +446,9 @@ class SetupConfigApplier {
       },
       _Unbuilt() => const <String, TailscaleInbound>{},
     };
-    final primaryId = primaryTailscaleOf(accounts).id;
     final tailscaleInbound =
-        tailscaleInbounds[primaryId] ?? const TailscaleInbound();
+        tailscaleInbounds[defaultTailscaleAccountId] ??
+        const TailscaleInbound();
     final host = hostSettingsOf(
       _ref.read(patchClashConfigProvider),
       credential: _ref.read(hostCredentialProvider),

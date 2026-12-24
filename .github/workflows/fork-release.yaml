@@ -1,0 +1,325 @@
+name: fork-release
+run-name: ${{ inputs.tag && format('fork release {0}', inputs.tag) || format('fork release {0}', github.ref_name) }}
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.9.7-2)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+  GO_VERSION: '1.27.3'
+  LLVM_MINGW_VERSION: '20261104'
+  LLVM_MINGW_SHA256: 7d7f8387a8706639b0b47a629d6e23f8b3ef9acce67e9832b8cd4c5bb2816eab
+  CA_BUNDLE: cacert-2026-09-25.pem
+  CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
+
+jobs:
+  version:
+    name: Version
+    if: github.repository == 'Ive4/FlClash'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      is_stable: ${{ steps.resolve.outputs.is_stable }}
+      channel: ${{ steps.resolve.outputs.channel }}
+    steps:
+      - name: Checkout pubspec
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          sparse-checkout: pubspec.yaml
+          sparse-checkout-cone-mode: false
+
+      - name: Resolve version from tag
+        id: resolve
+        env:
+          RAW_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if [[ ! "$RAW_TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-(pre\.)?[0-9]+(\+[0-9]+)?)?$ ]]; then
+            echo "::error::$RAW_TAG does not match vX.Y.Z, vX.Y.Z-N[+M], or vX.Y.Z-pre.N[+M]"
+            exit 1
+          fi
+          name="${BASH_REMATCH[1]}"
+          committed="$(sed -n 's/^version: .*+\([0-9]*\)$/\1/p' pubspec.yaml)"
+          build="$(date -u +%Y%m%d%H)"
+          if ((build <= ${committed:-0})); then
+            build=$((committed + 1))
+          fi
+          if [[ "$RAW_TAG" == *"-pre."* ]]; then
+            is_stable=false
+            channel=pre
+          else
+            is_stable=true
+            channel=stable
+          fi
+          echo "tag=$RAW_TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$name+$build" >> "$GITHUB_OUTPUT"
+          echo "is_stable=$is_stable" >> "$GITHUB_OUTPUT"
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          echo "$RAW_TAG builds $name+$build ($channel)"
+
+  build:
+    name: Build ${{ matrix.platform }} ${{ matrix.arch }}
+    if: github.repository == 'Ive4/FlClash'
+    needs: version
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos
+            os: macos-latest
+            arch: arm64
+          - platform: macos
+            os: macos-latest
+            arch: amd64
+          - platform: linux
+            os: ubuntu-22.04
+            arch: amd64
+          - platform: linux
+            os: ubuntu-24.04-arm
+            arch: arm64
+            flutter-channel: master
+          - platform: windows
+            os: windows-2022
+            arch: amd64
+            flutter-channel: master
+          - platform: windows
+            os: windows-11-arm
+            arch: arm64
+            flutter-channel: master
+
+    steps:
+      - name: Setup rust
+        if: startsWith(matrix.os, 'windows-11-arm')
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://win.rustup.rs/aarch64" -OutFile rustup-init.exe
+          .\rustup-init.exe -y --default-toolchain stable
+          $cargoPath = "$env:USERPROFILE\.cargo\bin"
+          Add-Content $env:GITHUB_PATH $cargoPath
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+          submodules: recursive
+
+      - name: Apply the tag's version
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          sed "s/^version: .*/version: $VERSION/" pubspec.yaml > pubspec.yaml.tmp
+          mv pubspec.yaml.tmp pubspec.yaml
+
+      - name: Enable git long paths (Windows)
+        if: startsWith(matrix.os, 'windows')
+        run: git config --global core.longpaths true
+
+      - name: Install NASM
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+        shell: bash
+        run: |
+          choco install nasm --no-progress -y > /dev/null
+          echo 'C:\Program Files\NASM' >> "$GITHUB_PATH"
+          echo 'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> "$GITHUB_ENV"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ matrix.flutter-channel || 'stable' }}
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: false
+
+      - name: Setup Xcode
+        if: matrix.platform == 'macos'
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.3.app || sudo xcode-select -s /Applications/Xcode_26.2.app || true
+          xcodebuild -version
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+
+      - name: Setup llvm-mingw
+        if: startsWith(matrix.os, 'windows-11-arm')
+        shell: pwsh
+        run: |
+          $name = "llvm-mingw-$env:LLVM_MINGW_VERSION-ucrt-aarch64"
+          $zip = "$env:RUNNER_TEMP\$name.zip"
+          Invoke-WebRequest -Uri "https://github.com/mstorsjo/llvm-mingw/releases/download/$env:LLVM_MINGW_VERSION/$name.zip" -OutFile $zip
+          if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne $env:LLVM_MINGW_SHA256) { throw "$name.zip does not match LLVM_MINGW_SHA256" }
+          tar -xf $zip -C $env:RUNNER_TEMP
+          Add-Content $env:GITHUB_PATH "$env:RUNNER_TEMP\$name\bin"
+          Add-Content $env:GITHUB_PATH 'C:\Program Files\LLVM\bin'
+
+      - name: Get Flutter Dependency
+        run: |
+          flutter --version
+          flutter pub get
+
+      - name: Disable Impeller on Intel macOS
+        if: matrix.platform == 'macos' && matrix.arch == 'amd64'
+        run: plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist
+
+      - name: Fetch CA certificates
+        shell: bash
+        run: |
+          bundle=concord/assets/ca-certificates.crt
+          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
+          echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
+
+      - name: Package
+        shell: bash
+        run: |
+          dart tool/package.dart ${{ matrix.platform }} ${{ matrix.platform == 'macos' && format('--arch {0}', matrix.arch) || '' }} --env ${{ needs.version.outputs.channel }} --tag ${{ needs.version.outputs.tag }} -v
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifact-${{ matrix.platform }}-${{ matrix.arch }}
+          path: ./dist
+          overwrite: true
+
+  release:
+    name: Release
+    if: github.repository == 'Ive4/FlClash'
+    permissions:
+      contents: write
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+          fetch-depth: 0
+          submodules: true
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./artifacts/
+          pattern: artifact-*
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: false
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Merge manifests
+        run: dart tool/package.dart merge artifacts/* --out dist
+
+      - name: Generate release notes
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+          IS_STABLE: ${{ needs.version.outputs.is_stable }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, subprocess
+
+          tag = os.environ["TAG"]
+          repo = os.environ["REPO"]
+          is_stable = os.environ["IS_STABLE"] == "true"
+          version = tag.removeprefix("v")
+
+          with open("dist/manifest.json", encoding="utf-8") as fh:
+              manifest = json.load(fh)
+          artifacts = manifest.get("artifacts", [])
+          commit = artifacts[0]["commit"] if artifacts else ""
+
+          prev = subprocess.run(
+              ["git", "describe", "--tags", "--abbrev=0", f"{tag}^"],
+              capture_output=True,
+              text=True,
+          )
+          rng = f"{prev.stdout.strip()}..{tag}" if prev.returncode == 0 and prev.stdout.strip() else "-n 10"
+          cmd = ["git", "log", "--no-merges", "--format=%h%x09%s"]
+          if rng.startswith("-n"):
+              cmd += ["-n", "10", tag]
+          else:
+              cmd.append(rng)
+          log_out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+
+          entries = []
+          bullets = []
+          for line in log_out.splitlines():
+              if "\t" not in line:
+                  continue
+              cid, subject = line.split("\t", 1)
+              bullets.append(f"- {subject} (`{cid}`)")
+              entries.append({"id": cid, "scope": "", "text": subject})
+
+          lines = [
+              f"## {tag}",
+              "",
+              f"Fork release based on `{repo}` (`{commit}`).",
+              "",
+          ]
+          if bullets:
+              lines += ["### Changes", "", *bullets, ""]
+          lines += [
+              "### Assets",
+              "",
+              "| Platform | Arch | File | Size |",
+              "| --- | --- | --- | --- |",
+          ]
+          for item in artifacts:
+              name = item["name"]
+              size_mb = f"{item['size'] / (1024 * 1024):.1f} MiB"
+              url = f"https://github.com/{repo}/releases/download/{tag}/{name}"
+              lines.append(f"| {item['os']} | {item['arch']} | [{name}]({url}) | {size_mb} |")
+
+          sums = manifest.get("checksums")
+          if sums:
+              sums_url = f"https://github.com/{repo}/releases/download/{tag}/{sums}"
+              lines += ["", f"- Checksums: [{sums}]({sums_url})"]
+          manifest_url = f"https://github.com/{repo}/releases/download/{tag}/manifest.json"
+          lines.append(f"- Manifest: [manifest.json]({manifest_url})")
+
+          changelog = {
+              "schemaVersion": 2,
+              "versions": [
+                  {
+                      "version": version,
+                      "tag": tag,
+                      "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+                      "prerelease": not is_stable,
+                      "groups": [{"type": "fix", "entries": entries}] if entries else [],
+                  }
+              ],
+          }
+          lines += ["", f"<!-- flclash:changelog:json {json.dumps(changelog, ensure_ascii=False)} -->", ""]
+          with open("release.md", "w", encoding="utf-8") as out:
+              out.write("\n".join(lines))
+          PY
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: ${{ needs.version.outputs.tag }}
+          files: ./dist/*
+          body_path: ./release.md
+          prerelease: ${{ needs.version.outputs.is_stable != 'true' }}
+          make_latest: ${{ needs.version.outputs.is_stable == 'true' }}

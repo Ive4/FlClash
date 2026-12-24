@@ -156,12 +156,55 @@ String _recipe(String os) => yaml.encode({
   ).withPatch(recipePatchOf(_inputs(os)), hostEffects: true).toJson(),
 });
 
+String _multiTailnetRecipe() => yaml.encode({
+  'compose': const Recipe(source: _source)
+      .withPatch(
+        recipePatchOf(
+          PatchInputs(
+            patchConfig: _patch,
+            overrides: _overrides.copyWith(
+              tailscaleDialerProxies: const {'work': 'g'},
+            ),
+            tailscales: const [
+              Tailscale(enable: true, hostname: 'home'),
+              Tailscale(
+                id: 'work',
+                enable: true,
+                hostname: 'office',
+                autoClaimIp: false,
+              ),
+            ],
+            addedRules: const [
+              Rule(
+                ruleAction: RuleAction.DOMAIN_SUFFIX,
+                content: 'home.ts.net',
+                ruleTarget: tailscaleOutbound,
+              ),
+              Rule(
+                ruleAction: RuleAction.DOMAIN_SUFFIX,
+                content: 'work.ts.net',
+                ruleTarget: 'TAILSCALE-WORK',
+              ),
+            ],
+            bypassPrivateRoute: true,
+            appendSystemDns: true,
+            os: 'windows',
+            defaultUA: 'FlClash-Test',
+            authentication: const ['user:pass'],
+          ),
+        ),
+        hostEffects: true,
+      )
+      .toJson(),
+});
+
 void _expectFile(String path, String actual) {
   final file = File(path);
+  final normalized = actual.replaceAll('\r\n', '\n');
   if (autoUpdateGoldenFiles) {
     file
       ..createSync(recursive: true)
-      ..writeAsStringSync(actual);
+      ..writeAsStringSync(normalized);
     return;
   }
   expect(
@@ -170,8 +213,8 @@ void _expectFile(String path, String actual) {
     reason: '$path is missing; run flutter test --update-goldens',
   );
   expect(
-    actual,
-    file.readAsStringSync(),
+    normalized,
+    file.readAsStringSync().replaceAll('\r\n', '\n'),
     reason: '$path differs; run flutter test --update-goldens',
   );
 }
@@ -288,6 +331,10 @@ void main() {
       _expectFile('$_fixtures/$os.yaml', _recipe(os));
     });
   }
+
+  test('the multi-account tailnet recipe matches its golden', () {
+    _expectFile('$_fixtures/multi_tailnet.yaml', _multiTailnetRecipe());
+  });
 
   test('the table of sent keys matches the goldens', () {
     _expectFile(_table, _render());
