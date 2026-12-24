@@ -6,7 +6,7 @@
 
 | 里程碑 | 状态 | 目标与关键能力 |
 | --- | --- | --- |
-| **M1** | 进行中 | **桌面版应用代理 + 关闭窗口释放内存**：支持按应用跨订阅选择节点、策略组或整条订阅并动态合成配置（全局 / 单订阅作用域、运行中进程/可执行文件/包名/连接记录选择、自定义分流规则与配置指纹）；关闭窗口到托盘时卸载 UI 树、清空图片与图标缓存、关闭 DWM Blur、在 Windows 上将 `FLUTTERVIEW` 缩零并执行堆/工作集回收（macOS 调用 `malloc_zone_pressure_relief`，Linux 调用 `malloc_trim`），且释放前后与恢复后的任务栏托盘菜单保持 100% 一致。 |
+| **M1** | 进行中 | **桌面版应用代理 + 关闭窗口释放内存**：应用代理仅在桌面端暴露入口与运行时编译（手机端保留访问控制），支持按应用跨订阅选择节点、策略组或整条订阅并动态合成配置（全局 / 单订阅作用域、运行中进程/可执行文件/连接记录选择、桌面端智能选择、自定义分流规则与配置指纹）；关闭窗口到托盘时卸载 UI 树、清空图片与图标缓存、关闭 DWM Blur、在 Windows 上将 `FLUTTERVIEW` 缩零并执行堆/工作集回收（macOS 调用 `malloc_zone_pressure_relief`，Linux 调用 `malloc_trim`），且释放前后与恢复后的任务栏托盘菜单保持 100% 一致。 |
 | **M2** | 进行中 | **类 ClashX 全桌面端强托盘菜单**：在 Windows、macOS、Linux 上统一启用策略组切换 + 实时延迟展示 + 一键测速、多订阅切换与更新（当前远程订阅更新 / 全部远程订阅更新）、应用代理模式快切、Allow LAN 开关、关闭全部活动连接与重启内核，显著降低对主窗口的依赖。 |
 | **M3** | 规划中 | **全局多订阅同时启用与聚合管理**：将 M1 的跨订阅路由能力从应用代理扩展到全局多订阅并存、跨订阅节点聚合、策略组统一编排与各订阅独立更新/健康检查。 |
 | **M4** | 规划中 | **鸿蒙支持（HarmonyOS / OpenHarmony，`ohos`）**：锁定 **Flutter for HarmonyOS（`flutter_flutter`）** 路线，默认零改动复用上游 `concord/bins/ohos` 内核库与鉴权 Unix Domain Socket JSON-RPC 协议，参考 `Ive4/FlClashX` 实现 `VpnExtensionAbility`、`dataTransfer` 长时任务与 `LowMemoryKill` 保活及自动恢复架构。 |
@@ -70,7 +70,7 @@ M4 锁定 **Flutter for HarmonyOS（`flutter_flutter`）** 方案，以零分叉
    - 当鉴权控制通道意外断开（且处于运行态、非用户主动停止、非安全模式）时，立即断开失效连接并按 **2s → 4s → 8s → 16s → 32s（最多 5 次）** 指数退避自动重启恢复；恢复成功或用户停止时立即取消重试。
    - VPN 状态轮询丢弃跨转换的过期结果，不把恢复中的会话误判为停止，也不死等已死扩展写入状态文件。
 5. **普通签名下的应用分流发现与诊断日志**
-   - 无法使用 `GET_BUNDLE_INFO_PRIVILEGED` 枚举全量应用时，合并“可查询应用 + 手动配置 `BundleName` + VPN 层通过 `getConnectOwnerUid` 观察到的应用”（持久化至 `vpn-applications.json`，采用有界队列 `64` / `500ms` 超时），映射至 `VpnConfig.allowedApplications` / `blockedApplications`。
+   - 无法使用 `GET_BUNDLE_INFO_PRIVILEGED` 枚举全量应用时，在 `ohos/entry/src/main/module.json5` 声明常用应用 `querySchemes`（上限 50，当前 43 个），于 `ohos/entry/src/main/ets/plugins/InstalledApps.ets` 通过 `bundleManager.canOpenLink()` 探测内置常用应用清单并提供 `getChinaPackageNames()` 支持智能选择；`AccessView` 在鸿蒙端自动合成已保存/导入但未出现在列表中的包名，映射至 `VpnConfig.allowedApplications` / `blockedApplications`。
    - 落盘结构化 `DiagnosticLog`，记录 `vpn_memory_pressure`、`core_failed`、`core_returned`、长时任务取消原因等关键事件以便排查后台被杀问题。
 
 ### 3.3 Flutter for HarmonyOS 零侵入上游打包与版本对齐
@@ -91,6 +91,7 @@ M4 锁定 **Flutter for HarmonyOS（`flutter_flutter`）** 方案，以零分叉
 | `lib/common/app_proxy/app_proxy_compiler.dart` | 将应用规则编译为内核分流规则 |
 | `lib/common/app_proxy/app_proxy_fingerprint.dart` | 计算规则与外部依赖配置指纹 |
 | `lib/common/app_proxy/app_proxy_path.dart` | 应用路径规范化与版本化目录 / WindowsApps 匹配辅助 |
+| `lib/common/app_proxy/desktop_smart_select.dart` | 桌面端应用代理智能选择分类与匹配规则（系统 / 国内 / 海外 / 未知） |
 | `lib/common/app_proxy/multi_subscription.dart` | 跨订阅节点 / 策略组 / 整条订阅解析与配置动态合成 |
 | `lib/common/app_proxy/running_processes.dart` | 读取运行中桌面进程用于快速添加规则 |
 | `lib/providers/state/app_proxy.dart` | 应用代理设置、跨订阅目标目录与缺失目标校验状态（`part` 文件） |
@@ -104,6 +105,9 @@ M4 锁定 **Flutter for HarmonyOS（`flutter_flutter`）** 方案，以零分叉
 | `test/common/app_proxy_multisub_test.dart` | 多订阅 / UDP 守卫 / 过滤器 / 子规则 / 锚点与路径规范化回归测试 |
 | `test/providers/app_proxy_test.dart` | 应用代理状态与动作测试 |
 | `test/views/app_proxy_view_test.dart` | 应用代理视图与交互测试 |
+| `test/views/app_proxy_smart_select_test.dart` | 桌面端应用代理智能选择交互测试 |
+| `test/common/desktop_smart_select_test.dart` | 桌面端应用分类与智能选择规则测试 |
+| `test/views/access_ohos_test.dart` | 鸿蒙访问控制缺失包名合成渲染与计数测试 |
 
 | 上游挂载文件 | 挂载内容 |
 | --- | --- |
@@ -118,7 +122,9 @@ M4 锁定 **Flutter for HarmonyOS（`flutter_flutter`）** 方案，以零分叉
 | `lib/providers/actions/profiles.dart` | 订阅更新/变更后衔接应用代理检查 |
 | `lib/providers/actions/setup_profile.dart` | 配置应用前调用 `multi_subscription` / 编译器动态合成应用代理配置 |
 | `lib/providers/actions/backup.dart` | 备份与恢复兼容 `appProxyProps` |
-| `lib/views/tools.dart` | 工具页挂载 `const AppProxyEntry()` |
+| `lib/views/tools.dart` | 工具页按 `system.isDesktop` 挂载 `const AppProxyEntry()`，手机端仅保留访问控制 |
+| `lib/views/navigation.dart` | `Navigation.getItems` 按 `isDesktop ?? system.isDesktop` 仅在桌面端挂载应用代理入口 |
+| `lib/views/access.dart` | 鸿蒙端自动合成已保存或剪贴板导入的缺失包名条目 |
 
 ### 4.2 M1：关闭窗口释放内存
 

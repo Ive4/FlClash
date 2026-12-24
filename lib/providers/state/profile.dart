@@ -145,14 +145,16 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
   final profileType = profile?.type ?? ProfileType.file;
   final overrides = ref.watch(profileOverridesProvider(profileId));
   final allProfileProviders = ref.watch(profileProvidersProvider);
-  final referencedSecondaryIds = ref.watch(
-    appProxySettingProvider.select(
-      (state) => state.referencedSecondaryProfileIds(
-        activeProfileId: profileId,
-        isAndroid: system.isAndroid,
-      ),
-    ),
-  );
+  final referencedSecondaryIds = system.isDesktop
+      ? ref.watch(
+          appProxySettingProvider.select(
+            (state) => state.referencedSecondaryProfileIds(
+              activeProfileId: profileId,
+              isAndroid: system.isAndroid,
+            ),
+          ),
+        )
+      : const <int>{};
   final appProxySecondaryStamps = {
     for (final id in referencedSecondaryIds)
       id: ref.watch(

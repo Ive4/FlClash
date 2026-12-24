@@ -73,7 +73,9 @@ ConfigInputs configInputs(Ref ref) {
     authentication: network.authentication,
     tailscale: primaryTailscaleOf(tailscales),
     tailscales: tailscales,
-    appProxy: ref.watch(appProxySettingProvider),
+    appProxy: system.isDesktop
+        ? ref.watch(appProxySettingProvider)
+        : defaultAppProxyProps,
   );
 }
 

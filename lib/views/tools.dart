@@ -70,7 +70,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
       items: [
         const _NetworkItem(),
         const _DnsItem(),
-        const AppProxyEntry(),
+        if (system.isDesktop) const AppProxyEntry(),
         if (system.isMobile) const _AccessItem(),
         const TailscaleEntry(),
       ],

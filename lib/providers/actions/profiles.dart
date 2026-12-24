@@ -220,13 +220,15 @@ class ProfilesAction extends _$ProfilesAction {
           .read(setupActionProvider.notifier)
           .applyProfileDebounce(silence: true);
     } else {
-      final referencedByAppProxy = ref
-          .read(appProxySettingProvider)
-          .referencedSecondaryProfileIds(
-            activeProfileId: currentProfileId,
-            isAndroid: system.isAndroid,
-          )
-          .contains(profile.id);
+      final referencedByAppProxy =
+          system.isDesktop &&
+          ref
+              .read(appProxySettingProvider)
+              .referencedSecondaryProfileIds(
+                activeProfileId: currentProfileId,
+                isAndroid: system.isAndroid,
+              )
+              .contains(profile.id);
       if (referencedByAppProxy) {
         ref
             .read(setupActionProvider.notifier)

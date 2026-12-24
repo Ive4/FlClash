@@ -183,7 +183,7 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
     });
   }
 
-  Future<void> _addApps(_ViewCtx ctx) async {
+  Future<void> _addApps(_ViewCtx ctx, {bool smartSelect = false}) async {
     final existing = {
       for (final r in _platformRules(ctx.props.scopeOf(ctx.scopeId)))
         ruleIdentityKey(r),
@@ -203,6 +203,10 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
             activeProfileId: ctx.activeProfileId,
             catalogs: ctx.catalogs,
             loadProcesses: widget.loadProcesses,
+            initialTarget: smartSelect && ctx.props.mode == AppProxyMode.rules
+                ? AppProxyTarget.directTarget
+                : null,
+            autoSmartSelect: smartSelect,
           );
     if (added != null && mounted) _appendRules(ctx, added);
   }
@@ -633,6 +637,11 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
           glyph: AppGlyphs.appsList,
           label: l.appProxyAddFromRunning,
           onPressed: () => _addApps(ctx),
+        ),
+        PopupMenuItem(
+          glyph: AppGlyphs.sparkle,
+          label: l.intelligentSelected,
+          onPressed: () => _addApps(ctx, smartSelect: true),
         ),
         PopupMenuItem(
           glyph: AppGlyphs.layers,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:fl_clash/common/app_proxy/app_proxy_path.dart';
+import 'package:fl_clash/common/app_proxy/desktop_smart_select.dart';
 import 'package:fl_clash/common/app_proxy/running_processes.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/features/form/form.dart';
@@ -25,6 +26,8 @@ Future<List<AppProxyRule>?> showRunningAppsPicker({
   int? activeProfileId,
   List<ProfileTargetCatalog> catalogs = const [],
   Future<List<RunningProcessInfo>> Function()? loadProcesses,
+  AppProxyTarget? initialTarget,
+  bool autoSmartSelect = false,
 }) => showFormSheet<List<AppProxyRule>>(
   context: context,
   builder: (_) => _RunningAppsPickerSheet(
@@ -33,6 +36,8 @@ Future<List<AppProxyRule>?> showRunningAppsPicker({
     activeProfileId: activeProfileId,
     catalogs: catalogs,
     loadProcesses: loadProcesses,
+    initialTarget: initialTarget,
+    autoSmartSelect: autoSmartSelect,
   ),
 );
 
@@ -254,6 +259,8 @@ class _RunningAppsPickerSheet extends ConsumerStatefulWidget {
     required this.activeProfileId,
     required this.catalogs,
     this.loadProcesses,
+    this.initialTarget,
+    this.autoSmartSelect = false,
   });
 
   final Set<String> existingIdentityKeys;
@@ -261,6 +268,8 @@ class _RunningAppsPickerSheet extends ConsumerStatefulWidget {
   final int? activeProfileId;
   final List<ProfileTargetCatalog> catalogs;
   final Future<List<RunningProcessInfo>> Function()? loadProcesses;
+  final AppProxyTarget? initialTarget;
+  final bool autoSmartSelect;
 
   @override
   ConsumerState<_RunningAppsPickerSheet> createState() =>
@@ -274,7 +283,8 @@ class _RunningAppsPickerSheetState
   final _recentCandidates = <_ProcessCandidate>[];
   var _runningCandidates = <_ProcessCandidate>[];
   var _query = SearchQuery('');
-  var _target = AppProxyTarget.followTarget;
+  late var _target = widget.initialTarget ?? AppProxyTarget.followTarget;
+  var _didAutoSmartSelect = false;
   var _loading = true;
   String? _loadError;
 
@@ -319,6 +329,12 @@ class _RunningAppsPickerSheetState
         _runningCandidates = running;
         _loadError = null;
         _loading = false;
+        if (widget.autoSmartSelect && !_didAutoSmartSelect) {
+          _didAutoSmartSelect = true;
+          if (_selectedKeys.isEmpty) {
+            _selectedKeys.addAll(_computeSmartSelectedKeys());
+          }
+        }
       });
     } catch (error) {
       if (!mounted) return;
@@ -337,6 +353,38 @@ class _RunningAppsPickerSheetState
     );
     if (picked != null && mounted) setState(() => _target = picked);
   }
+
+  Set<String> _computeSmartSelectedKeys() {
+    final selectChina = shouldSmartSelectChina(
+      mode: widget.mode,
+      target: _target,
+    );
+    final next = <String>{};
+    void collect(List<_ProcessCandidate> items, {required bool fromRecent}) {
+      for (final item in items) {
+        if (widget.existingIdentityKeys.contains(item.identityKey)) continue;
+        if (matchesDesktopSmartSelect(
+          name: item.name,
+          path: item.path,
+          matchDirectory: item.suggestedMatchDir,
+          fromRecentConnections: fromRecent,
+          selectChina: selectChina,
+        )) {
+          next.add(item.identityKey);
+        }
+      }
+    }
+
+    collect(_recentCandidates, fromRecent: true);
+    collect(_runningCandidates, fromRecent: false);
+    return next;
+  }
+
+  void _applySmartSelect() => setState(
+    () => _selectedKeys
+      ..clear()
+      ..addAll(_computeSmartSelectedKeys()),
+  );
 
   void _toggle(String key, bool selected) => setState(
     () => selected ? _selectedKeys.add(key) : _selectedKeys.remove(key),
@@ -386,6 +434,11 @@ class _RunningAppsPickerSheetState
       isSearching: _query.isNotEmpty,
       loadError: _loadError,
       iconActions: [
+        IconButtonData(
+          glyph: AppGlyphs.sparkle,
+          tooltip: l.intelligentSelected,
+          onPressed: _loading && !hasAny ? null : _applySmartSelect,
+        ),
         IconButtonData(
           glyph: AppGlyphs.refresh,
           tooltip: l.appProxyRefreshList,

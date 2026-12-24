@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/app_ports.dart';
+import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/ui/icons/app_glyphs.dart';
@@ -15,7 +16,9 @@ class Navigation implements NavigationPort {
     bool hasProxies = false,
     bool capturing = false,
     bool trafficStatistics = false,
+    bool? isDesktop,
   }) {
+    final desktop = isDesktop ?? system.isDesktop;
     final requests = NavigationItem(
       glyph: AppGlyphs.requests,
       label: PageLabel.requests,
@@ -44,12 +47,13 @@ class Navigation implements NavigationPort {
         label: PageLabel.profiles,
         builder: (_) => const ProfilesView(),
       ),
-      NavigationItem(
-        glyph: AppGlyphs.appsList,
-        label: PageLabel.appProxy,
-        builder: (_) => const AppProxyView(),
-        modes: [NavigationItemMode.desktop],
-      ),
+      if (desktop)
+        NavigationItem(
+          glyph: AppGlyphs.appsList,
+          label: PageLabel.appProxy,
+          builder: (_) => const AppProxyView(),
+          modes: [NavigationItemMode.desktop],
+        ),
       if (!capturing) requests,
       NavigationItem(
         glyph: AppGlyphs.resources,

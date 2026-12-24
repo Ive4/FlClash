@@ -48,6 +48,7 @@ abstract interface class NavigationPort {
     bool hasProxies,
     bool capturing,
     bool trafficStatistics,
+    bool? isDesktop,
   });
 
   Future<void> editProfile(BuildContext context, Profile profile);

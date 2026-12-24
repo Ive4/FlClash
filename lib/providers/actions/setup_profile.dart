@@ -115,6 +115,9 @@ class SetupProfileBuilder {
     required Recipe source,
     required Map<String, Object?>? customDoc,
   }) async {
+    if (!system.isDesktop) {
+      return const [];
+    }
     final profileId = setupState.profileId;
     final isAndroid = system.isAndroid;
     if (!inputs.appProxy.hasActiveEffect(

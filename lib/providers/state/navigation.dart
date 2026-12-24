@@ -28,6 +28,7 @@ NavigationItemsState navigationItemsState(Ref ref) {
           hasProxies: isInit ? hasGroups : mode != Mode.direct && hasProfiles,
           capturing: capturing,
           trafficStatistics: trafficStatistics,
+          isDesktop: system.isDesktop,
         ) ??
         const [],
   );

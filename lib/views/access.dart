@@ -12,7 +12,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AccessView extends ConsumerStatefulWidget {
-  const AccessView({super.key});
+  const AccessView({super.key, this.synthesizeMissingPackages});
+
+  final bool? synthesizeMissingPackages;
 
   @override
   ConsumerState<AccessView> createState() => _AccessViewState();
@@ -367,7 +369,21 @@ class _AccessViewState extends ConsumerState<AccessView>
   Widget build(BuildContext context) {
     final isLoading = ref.watch(loadingProvider(LoadingTag.access));
     final query = SearchQuery(ref.watch(queryProvider(QueryTag.access)));
-    final packages = ref.watch(packagesProvider);
+    final rawPackages = ref.watch(packagesProvider);
+    final synthesizeMissing = widget.synthesizeMissingPackages ?? system.isOhos;
+    final savedPackageNames = synthesizeMissing
+        ? ref.watch(
+            accessControlStateProvider.select(
+              (state) => <String>{...state.acceptList, ...state.rejectList},
+            ),
+          )
+        : const <String>{};
+    final packages = synthesizeMissing
+        ? _withMissingPackages(rawPackages, {
+            ..._pinedList,
+            ...savedPackageNames,
+          })
+        : rawPackages;
     final accessControl = ref.watch(
       accessControlStateProvider.select(_withoutLists),
     );
@@ -462,6 +478,27 @@ class _AccessViewState extends ConsumerState<AccessView>
 
 AccessControlProps _withoutLists(AccessControlProps state) =>
     state.copyWith(acceptList: const [], rejectList: const []);
+
+List<Package> _withMissingPackages(
+  List<Package> packages,
+  Set<String> savedNames,
+) {
+  if (savedNames.isEmpty) return packages;
+  final existing = {for (final package in packages) package.packageName};
+  final missing = savedNames.where((name) => !existing.contains(name));
+  if (missing.isEmpty) return packages;
+  return [
+    ...packages,
+    for (final name in missing)
+      Package(
+        packageName: name,
+        label: name,
+        system: false,
+        internet: true,
+        lastUpdateTime: 0,
+      ),
+  ];
+}
 
 final _packageNamePattern = RegExp(r'^[a-zA-Z]\w*(\.[a-zA-Z]\w*)+$');
 

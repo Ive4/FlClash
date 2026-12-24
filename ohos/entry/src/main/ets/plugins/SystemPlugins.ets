@@ -153,7 +153,7 @@ class AppPluginHandler implements MethodCallHandler {
         result.success(false);
         break;
       case 'getChinaPackageNames':
-        result.success('[]');
+        result.success(InstalledApps.getChinaPackageNamesJson());
         break;
       case 'getPackageIcon':
       case 'getPackageLabel':

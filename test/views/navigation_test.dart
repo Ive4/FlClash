@@ -28,12 +28,14 @@ void main() {
     NavigationItemMode mode, {
     bool capturing = false,
     bool trafficStatistics = true,
+    bool isDesktop = true,
   }) => [
     for (final item in navigation.getItems(
       openLogs: true,
       hasProxies: true,
       capturing: capturing,
       trafficStatistics: trafficStatistics,
+      isDesktop: isDesktop,
     ))
       if (item.modes.contains(mode)) item.label,
   ];
@@ -68,6 +70,11 @@ void main() {
         labelsFor(mode).contains(PageLabel.appProxy),
         mode == NavigationItemMode.desktop,
         reason: '$mode',
+      );
+      expect(
+        labelsFor(mode, isDesktop: false).contains(PageLabel.appProxy),
+        isFalse,
+        reason: 'mobile host, $mode',
       );
     }
   });
