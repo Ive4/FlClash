@@ -334,6 +334,7 @@ Future<ConfigApplyResult> _applied(MockCoreApi api) => api.applyConfig(
   options: any(named: 'options'),
   host: any(named: 'host'),
   tailscaleInbound: any(named: 'tailscaleInbound'),
+  tailscaleInbounds: any(named: 'tailscaleInbounds'),
   generation: any(named: 'generation'),
 );
 
@@ -5455,8 +5456,8 @@ void main() {
               ),
             ),
             coreHandlerProvider.overrideWithValue(core.controller),
-            tailscaleSettingProvider.overrideWithBuild(
-              (_, _) => const Tailscale(enable: true, hostname: 'desk'),
+            tailscalesSettingProvider.overrideWithBuild(
+              (_, _) => const [Tailscale(enable: true, hostname: 'desk')],
             ),
           ],
         );
@@ -5647,9 +5648,10 @@ void main() {
             ),
             coreHandlerProvider.overrideWithValue(mocks.controller),
             setupActionProvider.overrideWith(SetupAction.new),
-            tailscaleSettingProvider.overrideWithBuild(
-              (_, _) =>
-                  Tailscale(enable: true, hostname: hostname, exitNode: exit),
+            tailscalesSettingProvider.overrideWithBuild(
+              (_, _) => [
+                Tailscale(enable: true, hostname: hostname, exitNode: exit),
+              ],
             ),
             tailnetDefaultHostnameProvider.overrideWith((_) async => 'desk'),
           ],
@@ -6104,8 +6106,8 @@ void main() {
             (_, profileId) =>
                 nullProfileSetupState.copyWith(profileId: profileId),
           ),
-          tailscaleSettingProvider.overrideWithBuild(
-            (_, _) => const Tailscale(enable: true),
+          tailscalesSettingProvider.overrideWithBuild(
+            (_, _) => const [Tailscale(enable: true)],
           ),
           tailnetDefaultHostnameProvider.overrideWith((_) async => 'desk'),
           coreHandlerProvider.overrideWithValue(mocks.controller),
@@ -6197,8 +6199,8 @@ void main() {
             (_, profileId) =>
                 nullProfileSetupState.copyWith(profileId: profileId),
           ),
-          tailscaleSettingProvider.overrideWithBuild(
-            (_, _) => const Tailscale(enable: true, hostname: 'desk'),
+          tailscalesSettingProvider.overrideWithBuild(
+            (_, _) => const [Tailscale(enable: true, hostname: 'desk')],
           ),
           coreHandlerProvider.overrideWithValue(mocks.controller),
           setupActionProvider.overrideWith(SetupAction.new),
@@ -6290,8 +6292,8 @@ void main() {
               (_, profileId) =>
                   nullProfileSetupState.copyWith(profileId: profileId),
             ),
-            tailscaleSettingProvider.overrideWithBuild(
-              (_, _) => const Tailscale(enable: true, hostname: 'desk'),
+            tailscalesSettingProvider.overrideWithBuild(
+              (_, _) => const [Tailscale(enable: true, hostname: 'desk')],
             ),
             coreHandlerProvider.overrideWithValue(mocks.controller),
             setupActionProvider.overrideWith(SetupAction.new),
@@ -6456,12 +6458,15 @@ void main() {
         String? digest = 'd',
         Recipe recipe = recipe,
         TailscaleInbound inbound = const TailscaleInbound(),
+        Map<String, TailscaleInbound> inbounds =
+            const <String, TailscaleInbound>{},
         Map<String, Object?> host = const {'secret': 's'},
         CoreOptions options = options,
       }) => (
         digest: digest,
         recipe: recipe,
         tailscaleInbound: inbound,
+        tailscaleInbounds: inbounds,
         host: host,
         options: options,
       );

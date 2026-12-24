@@ -216,6 +216,58 @@ abstract class _$NetworkSetting extends $Notifier<NetworkProps> {
   }
 }
 
+@ProviderFor(TailscalesSetting)
+final tailscalesSettingProvider = TailscalesSettingProvider._();
+
+final class TailscalesSettingProvider
+    extends $NotifierProvider<TailscalesSetting, List<Tailscale>> {
+  TailscalesSettingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tailscalesSettingProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tailscalesSettingHash();
+
+  @$internal
+  @override
+  TailscalesSetting create() => TailscalesSetting();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<Tailscale> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<Tailscale>>(value),
+    );
+  }
+}
+
+String _$tailscalesSettingHash() => r'8575a4511386bb62bf3ae6ed52a1eb92d1e7f57a';
+
+abstract class _$TailscalesSetting extends $Notifier<List<Tailscale>> {
+  List<Tailscale> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<List<Tailscale>, List<Tailscale>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<List<Tailscale>, List<Tailscale>>,
+              List<Tailscale>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(TailscaleSetting)
 final tailscaleSettingProvider = TailscaleSettingProvider._();
 
@@ -248,7 +300,7 @@ final class TailscaleSettingProvider
   }
 }
 
-String _$tailscaleSettingHash() => r'fa77d5ca833e50c8614f8f29f689560ac210106f';
+String _$tailscaleSettingHash() => r'966942dda20621865536b4a06d717c1946e0d38a';
 
 abstract class _$TailscaleSetting extends $Notifier<Tailscale> {
   Tailscale build();
@@ -723,4 +775,4 @@ final class _ConfigProvider extends $FunctionalProvider<Config, Config, Config>
   }
 }
 
-String _$_configHash() => r'243e5c41c5fac0f3a76525663ec492e82d242460';
+String _$_configHash() => r'9f72e77aa107b6c164a517b29f4c37ea23719f14';

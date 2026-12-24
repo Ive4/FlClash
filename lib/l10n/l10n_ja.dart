@@ -5133,6 +5133,62 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get tailscaleAccounts => 'アカウント';
+
+  @override
+  String get tailscaleAddAccount => 'アカウントを追加';
+
+  @override
+  String get tailscaleEditAccount => 'アカウントを編集';
+
+  @override
+  String get tailscaleDeleteAccount => 'アカウントを削除';
+
+  @override
+  String tailscaleDeleteAccountConfirm(String name) {
+    return 'Tailscale アカウント「$name」を削除しますか？';
+  }
+
+  @override
+  String get tailscaleAccountName => 'アカウント名';
+
+  @override
+  String get tailscaleAccountId => 'アカウント ID';
+
+  @override
+  String get tailscaleAccountIdHint => '英数字、-、_ のみ使用できます';
+
+  @override
+  String get tailscaleAccountIdInvalid =>
+      'アカウント ID は英数字で始め、英数字、-、_ のみを使用してください。';
+
+  @override
+  String get tailscaleAccountIdDuplicate => 'このアカウント ID はすでに使用されています。';
+
+  @override
+  String get tailscaleOutboundName => 'アウトバウンド名';
+
+  @override
+  String get tailscaleOutboundDuplicate => 'このアウトバウンド名は予約済みか、すでに使用されています。';
+
+  @override
+  String get tailscaleStateDir => '状態ディレクトリ';
+
+  @override
+  String get tailscaleAutoClaimIp => 'Tailnet IP を自動ルーティング';
+
+  @override
+  String get tailscaleAutoClaimIpDesc =>
+      'オフにすると複数の tailnet 間での 100.64.0.0/10 の重複を避けられます。MagicDNS とルールルーティングは引き続き機能します。';
+
+  @override
+  String get tailscaleMultiRoutingNote =>
+      '各アカウントは個別のアウトバウンドを登録し、DNS の nameserver-policy で ts://<outbound> として参照できます。';
+
+  @override
+  String get tailscaleNoAccounts => 'Tailscale アカウントが設定されていません。';
+
+  @override
   String get trustSubscription => 'このサブスクリプションを信頼';
 
   @override

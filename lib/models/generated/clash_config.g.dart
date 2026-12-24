@@ -748,6 +748,11 @@ _ProfileOverrides _$ProfileOverridesFromJson(Map<String, dynamic> json) =>
           ) ??
           const {},
       tailscaleDialerProxy: json['tailscale-dialer-proxy'] as String?,
+      tailscaleDialerProxies:
+          (json['tailscale-dialer-proxies'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(k, e as String),
+          ) ??
+          const <String, String>{},
     );
 
 Map<String, dynamic> _$ProfileOverridesToJson(_ProfileOverrides instance) =>
@@ -770,6 +775,9 @@ Map<String, dynamic> _$ProfileOverridesToJson(_ProfileOverrides instance) =>
           .toList(),
       'proxy-providers': instance.proxyProviders,
       'tailscale-dialer-proxy': ?instance.tailscaleDialerProxy,
+      'tailscale-dialer-proxies': ?_nonEmptyStringMapOrNull(
+        instance.tailscaleDialerProxies,
+      ),
     };
 
 const _$DnsOverrideKeyEnumMap = {

@@ -57,6 +57,50 @@ void main() {
       );
     },
   );
+  test(
+    'multi-account Tailscale dialer proxies mirror default and follow renames',
+    () {
+      expect(
+        const ProfileOverrides().toJson(),
+        isNot(contains('tailscale-dialer-proxies')),
+      );
+      final withDefault = const ProfileOverrides().withTailscaleDialerProxy(
+        defaultTailscaleAccountId,
+        'GroupA',
+      );
+      expect(withDefault.tailscaleDialerProxy, 'GroupA');
+      expect(withDefault.dialerProxyFor(defaultTailscaleAccountId), 'GroupA');
+
+      final withWork = withDefault.withTailscaleDialerProxy('work', 'GroupB');
+      expect(withWork.tailscaleDialerProxy, 'GroupA');
+      expect(withWork.dialerProxyFor('work'), 'GroupB');
+      expect(withWork.toJson()['tailscale-dialer-proxies'], {
+        'default': 'GroupA',
+        'work': 'GroupB',
+      });
+
+      final renamed = withWork.renamedProxies({'GroupB': 'GroupC'});
+      expect(renamed.dialerProxyFor('work'), 'GroupC');
+      expect(
+        proxyNamesInUse(
+          {'GroupA', 'GroupB', 'GroupC'},
+          groups: [],
+          ruleTargets: [],
+          dialerTargets: [],
+          overrides: renamed,
+        ),
+        {'GroupA', 'GroupC'},
+      );
+
+      final cleared = renamed.withTailscaleDialerProxy(
+        defaultTailscaleAccountId,
+        null,
+      );
+      expect(cleared.tailscaleDialerProxy, isNull);
+      expect(cleared.dialerProxyFor(defaultTailscaleAccountId), isNull);
+      expect(cleared.dialerProxyFor('work'), 'GroupC');
+    },
+  );
   group('DNS servers', () {
     test('name the last fragment part without a value, decoded, and a ts or '
         'et host', () {

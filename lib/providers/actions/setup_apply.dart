@@ -209,6 +209,7 @@ class SetupConfigApplier {
     required _Build build,
     required CoreOptions options,
     required TailscaleInbound tailscaleInbound,
+    required Map<String, TailscaleInbound> tailscaleInbounds,
     required HostSettings host,
     required DesktopCoreSession? session,
     required void Function() keep,
@@ -235,6 +236,10 @@ class SetupConfigApplier {
     final sync = _ref.read(coreStateSyncProvider);
     var outcome = ApplyOutcome.failed;
     sync.applyStarted();
+    final nonEmptyInbounds = {
+      for (final MapEntry(:key, :value) in tailscaleInbounds.entries)
+        if (value.tcp.isNotEmpty || value.udp.isNotEmpty) key: value,
+    };
     try {
       final pushed = await _core().setupConfig(
         profile: source,
@@ -242,6 +247,7 @@ class SetupConfigApplier {
         options: options,
         host: host,
         tailscaleInbound: tailscaleInbound,
+        tailscaleInbounds: nonEmptyInbounds.isEmpty ? null : nonEmptyInbounds,
         generation: session?.connectionGeneration,
         preloadInvoke: preloadInvoke,
       );
@@ -270,6 +276,36 @@ class SetupConfigApplier {
     }
   }
 
+  void _validateTailnetDialers(SetupState state, ConfigInputs inputs) {
+    final enabled = [
+      for (final account in inputs.resolvedTailscales)
+        if (account.enable) account,
+    ];
+    if (enabled.isEmpty) return;
+    final ids = <String>{};
+    final outbounds = <String>{};
+    for (final account in enabled) {
+      if (!ids.add(account.id)) {
+        throw MessageException(
+          'Duplicate Tailscale account id "${account.id}"',
+        );
+      }
+      if (!outbounds.add(account.effectiveOutbound)) {
+        throw MessageException(
+          'Duplicate Tailscale outbound "${account.effectiveOutbound}"',
+        );
+      }
+    }
+    for (final account in enabled) {
+      final dialer = state.overrides.dialerProxyFor(account.id);
+      if (dialer != null && outbounds.contains(dialer)) {
+        throw MessageException(
+          'Tailscale account "${account.id}" cannot dial through mesh outbound "$dialer"',
+        );
+      }
+    }
+  }
+
   /// The group the tailnet dials through; the Core refuses a profile that
   /// lacks it.
   String? _tailnetDialerOf(
@@ -277,15 +313,18 @@ class SetupConfigApplier {
     ConfigInputs inputs,
     ComposeReport? report,
   ) {
-    if (!inputs.tailscale.enable || report == null) {
+    final accounts = inputs.resolvedTailscales;
+    if (report == null || !accounts.any((account) => account.enable)) {
       return null;
     }
-    return state.overrides.tailscaleDialerProxy;
+    final primary = primaryTailscaleOf(accounts);
+    return state.overrides.dialerProxyFor(primary.id);
   }
 
   void recordConfig(AppliedConfig value) {
     globalState.appliedConfig = value;
     _ref.invalidate(tailnetAppliedProvider);
+    _ref.invalidate(tailnetAppliedForProvider);
   }
 
   /// Nothing is known until the push ends. The returned callback puts the record
@@ -330,6 +369,7 @@ class SetupConfigApplier {
     required ConfigInputs inputs,
     required CoreOptions options,
     required TailscaleInbound tailscaleInbound,
+    required Map<String, TailscaleInbound> tailscaleInbounds,
     required HostSettings host,
   }) => switch (build) {
     _Built(:final state, profile: final built) => AppliedRunning(
@@ -337,6 +377,7 @@ class SetupConfigApplier {
         digest: built.digest,
         recipe: built.recipe,
         tailscaleInbound: tailscaleInbound,
+        tailscaleInbounds: tailscaleInbounds,
         host: host.toJson(),
         options: options,
       ),
@@ -361,6 +402,7 @@ class SetupConfigApplier {
           digest: result.digest,
           recipe: key.recipe,
           tailscaleInbound: key.tailscaleInbound,
+          tailscaleInbounds: key.tailscaleInbounds,
           host: key.host,
           options: key.options,
         ),
@@ -369,6 +411,53 @@ class SetupConfigApplier {
       ),
     _ => applied,
   };
+
+  ({
+    CoreOptions options,
+    TailscaleInbound tailscaleInbound,
+    Map<String, TailscaleInbound> tailscaleInbounds,
+    HostSettings host,
+    AppliedConfig onceApplied,
+  })
+  _prepareApplied(_Build build, ConfigInputs inputs) {
+    final options = _ref.read(coreOptionsProvider);
+    final developerBuild = _ref.read(isDeveloperBuildProvider);
+    final accounts = inputs.resolvedTailscales;
+    if (build case _Built(:final state)) {
+      _validateTailnetDialers(state, inputs);
+    }
+    final tailscaleInbounds = switch (build) {
+      _Built() => {
+        for (final account in accounts)
+          if (account.enable)
+            account.id: account.openInbound(developerBuild: developerBuild),
+      },
+      _Unbuilt() => const <String, TailscaleInbound>{},
+    };
+    final primaryId = primaryTailscaleOf(accounts).id;
+    final tailscaleInbound =
+        tailscaleInbounds[primaryId] ?? const TailscaleInbound();
+    final host = hostSettingsOf(
+      _ref.read(patchClashConfigProvider),
+      credential: _ref.read(hostCredentialProvider),
+      developerBuild: developerBuild,
+    );
+    final onceApplied = _appliedOf(
+      build,
+      inputs: inputs,
+      options: options,
+      tailscaleInbound: tailscaleInbound,
+      tailscaleInbounds: tailscaleInbounds,
+      host: host,
+    );
+    return (
+      options: options,
+      tailscaleInbound: tailscaleInbound,
+      tailscaleInbounds: tailscaleInbounds,
+      host: host,
+      onceApplied: onceApplied,
+    );
+  }
 
   Future<SetupResult> apply({
     bool force = false,
@@ -400,35 +489,21 @@ class SetupConfigApplier {
       () async {
         final build = await _build(profile, inputs);
         profileFailed = build is _Unbuilt;
-        final CoreOptions options;
-        final TailscaleInbound tailscaleInbound;
-        final HostSettings host;
-        final AppliedConfig onceApplied;
+        final ({
+          CoreOptions options,
+          TailscaleInbound tailscaleInbound,
+          Map<String, TailscaleInbound> tailscaleInbounds,
+          HostSettings host,
+          AppliedConfig onceApplied,
+        })
+        prepared;
         final void Function() keep;
         try {
-          options = _ref.read(coreOptionsProvider);
-          tailscaleInbound = switch (build) {
-            _Built() => inputs.tailscale.openInbound(
-              developerBuild: _ref.read(isDeveloperBuildProvider),
-            ),
-            _Unbuilt() => const TailscaleInbound(),
-          };
-          host = hostSettingsOf(
-            _ref.read(patchClashConfigProvider),
-            credential: _ref.read(hostCredentialProvider),
-            developerBuild: _ref.read(isDeveloperBuildProvider),
-          );
-          onceApplied = _appliedOf(
-            build,
-            inputs: inputs,
-            options: options,
-            tailscaleInbound: tailscaleInbound,
-            host: host,
-          );
-          if (onceApplied case AppliedRunning(
+          prepared = _prepareApplied(build, inputs);
+          if (prepared.onceApplied case AppliedRunning(
             :final key,
           ) when !force && canSkipApply(globalState.appliedConfig, key)) {
-            unchanged = onceApplied;
+            unchanged = prepared.onceApplied;
             return;
           }
           keep = _markUnknown(session);
@@ -442,9 +517,10 @@ class SetupConfigApplier {
           pushed = await _pushToCore(
             profile: profile,
             build: build,
-            options: options,
-            tailscaleInbound: tailscaleInbound,
-            host: host,
+            options: prepared.options,
+            tailscaleInbound: prepared.tailscaleInbound,
+            tailscaleInbounds: prepared.tailscaleInbounds,
+            host: prepared.host,
             session: session,
             keep: keep,
             preloadInvoke: preloadInvoke,
@@ -461,7 +537,7 @@ class SetupConfigApplier {
         handoffFailure = pushed.preloadFailure;
         _reportIgnoredInbounds(profile?.id, pushed.result.compose?.inbounds);
         await _recordApplied(
-          _pushedOf(onceApplied, build, inputs, pushed.result),
+          _pushedOf(prepared.onceApplied, build, inputs, pushed.result),
           onUpdated: onUpdated,
         );
       },

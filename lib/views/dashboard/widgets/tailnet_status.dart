@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/tailscale.dart';
@@ -18,24 +19,39 @@ import 'tailnet_hero.dart';
 export 'tailnet_hero.dart' show TailnetBadge;
 
 final class TailnetLiveStatus extends LiveStatus {
-  const TailnetLiveStatus(this.phase, {this.status, super.preview});
+  const TailnetLiveStatus(
+    this.phase, {
+    this.status,
+    this.accountId,
+    this.accountLabel,
+    super.preview,
+  });
 
   final TailnetPhase phase;
   final MeshStatus? status;
+  final String? accountId;
+  final String? accountLabel;
+
+  @override
+  Object get key => preview ?? (runtimeType, accountId);
 
   @override
   String? pillNumber(int count) => null;
 
-  String _title(AppLocalizations appLocalizations) => switch (phase) {
-    TailnetPhase.needsLogin => appLocalizations.tailnetSignInTitle,
-    TailnetPhase.needsApproval => appLocalizations.tailnetApprovalTitle,
-    TailnetPhase.connected => appLocalizations.tailnetConnectedTitle,
-    TailnetPhase.failed => appLocalizations.tailnetFailedTitle,
-    TailnetPhase.off ||
-    TailnetPhase.idle ||
-    TailnetPhase.suspended ||
-    TailnetPhase.connecting => appLocalizations.tailnetConnectingTitle,
-  };
+  String _title(AppLocalizations appLocalizations) {
+    final base = switch (phase) {
+      TailnetPhase.needsLogin => appLocalizations.tailnetSignInTitle,
+      TailnetPhase.needsApproval => appLocalizations.tailnetApprovalTitle,
+      TailnetPhase.connected => appLocalizations.tailnetConnectedTitle,
+      TailnetPhase.failed => appLocalizations.tailnetFailedTitle,
+      TailnetPhase.off ||
+      TailnetPhase.idle ||
+      TailnetPhase.suspended ||
+      TailnetPhase.connecting => appLocalizations.tailnetConnectingTitle,
+    };
+    final label = accountLabel;
+    return label == null || label.isEmpty ? base : '$base · $label';
+  }
 
   @override
   LiveStatusPill pillOf(BuildContext context) {
@@ -77,7 +93,7 @@ final class TailnetLiveStatus extends LiveStatus {
 
   void _openPage(BuildContext context) {
     Navigator.of(context).pop();
-    openTailnet(context);
+    openTailnet(context, accountId: accountId);
   }
 
   LiveStatusAction? _action(
@@ -87,13 +103,21 @@ final class TailnetLiveStatus extends LiveStatus {
   ) {
     final colorScheme = context.colorScheme;
     final appLocalizations = context.appLocalizations;
+    final id = accountId;
     return switch (phase) {
       TailnetPhase.needsLogin => (
-        label: ref.watch(tailnetSignInProvider)
+        label:
+            (id == null
+                ? ref.watch(tailnetSignInProvider)
+                : ref.watch(tailnetSignInForProvider(id)))
             ? appLocalizations.tailnetSignInPending
             : appLocalizations.signIn,
         onPressed: scope.effect(
-          () => unawaited(ref.read(tailnetSignInProvider.notifier).signIn()),
+          () => unawaited(
+            (id == null
+                ? ref.read(tailnetSignInProvider.notifier).signIn()
+                : ref.read(tailnetSignInForProvider(id).notifier).signIn()),
+          ),
         ),
         background: colorScheme.warningFill,
         foreground: colorScheme.onWarningFill,
@@ -132,6 +156,7 @@ final class TailnetLiveStatus extends LiveStatus {
           fill: Colors.transparent,
           onPressed: scope.effect(() => _openPage(context)),
           child: TailnetHero(
+            accountId: accountId,
             phase: phase,
             status: status,
             ring: scope.neutral,
@@ -148,11 +173,29 @@ final class TailnetLiveStatus extends LiveStatus {
 }
 
 List<LiveStatus> watchTailnetStatuses(WidgetRef ref) {
-  if (!ref.watch(tailnetLiveProvider)) return const [];
-  final phase = ref.watch(tailnetPhaseProvider);
-  if (phase == TailnetPhase.suspended) return const [];
+  final enabled = ref.watch(enabledTailscalesProvider);
+  final live =
+      <({Tailscale account, TailnetPhase phase, MeshStatus? status})>[];
+  for (final account in enabled) {
+    if (!ref.watch(tailnetLiveForProvider(account.id))) continue;
+    final phase = ref.watch(tailnetPhaseForProvider(account.id));
+    if (phase == TailnetPhase.suspended) continue;
+    live.add((
+      account: account,
+      phase: phase,
+      status: ref.watch(tailnetStatusForProvider(account.id)).current,
+    ));
+  }
+  if (live.isEmpty) return const [];
+  final showLabel = live.length >= 2;
   return [
-    TailnetLiveStatus(phase, status: ref.watch(tailnetStatusProvider).current),
+    for (final (:account, :phase, :status) in live)
+      TailnetLiveStatus(
+        phase,
+        status: status,
+        accountId: account.id,
+        accountLabel: showLabel ? account.displayName : null,
+      ),
   ];
 }
 

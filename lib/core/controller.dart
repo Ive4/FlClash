@@ -174,17 +174,35 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
     required CoreOptions options,
     required HostSettings host,
     required TailscaleInbound tailscaleInbound,
+    Map<String, TailscaleInbound>? tailscaleInbounds,
     Future<void> Function()? preloadInvoke,
     int? generation,
   }) async {
-    final apply = api.applyConfig(
-      profile: profile,
-      selection: selection,
-      options: coreOptionsArgOf(options),
-      host: host,
-      tailscaleInbound: tailscaleInbound.toJson(),
-      generation: generation,
-    );
+    final encodedInbounds =
+        tailscaleInbounds == null || tailscaleInbounds.isEmpty
+        ? null
+        : {
+            for (final MapEntry(:key, :value) in tailscaleInbounds.entries)
+              key: value.toJson(),
+          };
+    final apply = encodedInbounds == null
+        ? api.applyConfig(
+            profile: profile,
+            selection: selection,
+            options: coreOptionsArgOf(options),
+            host: host,
+            tailscaleInbound: tailscaleInbound.toJson(),
+            generation: generation,
+          )
+        : api.applyConfig(
+            profile: profile,
+            selection: selection,
+            options: coreOptionsArgOf(options),
+            host: host,
+            tailscaleInbound: tailscaleInbound.toJson(),
+            tailscaleInbounds: encodedInbounds,
+            generation: generation,
+          );
     try {
       final (result, _) = await (
         apply,

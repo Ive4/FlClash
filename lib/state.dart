@@ -33,6 +33,7 @@ typedef ApplyKey = ({
   String? digest,
   Recipe recipe,
   TailscaleInbound tailscaleInbound,
+  Map<String, TailscaleInbound> tailscaleInbounds,
   Map<String, Object?> host,
   CoreOptions options,
 });
@@ -44,6 +45,10 @@ bool canSkipApply(AppliedConfig applied, ApplyKey next) => switch (applied) {
         next.digest == last.digest &&
         next.recipe == last.recipe &&
         next.tailscaleInbound == last.tailscaleInbound &&
+        const DeepCollectionEquality().equals(
+          next.tailscaleInbounds,
+          last.tailscaleInbounds,
+        ) &&
         const DeepCollectionEquality().equals(next.host, last.host) &&
         next.options == last.options,
   _ => false,

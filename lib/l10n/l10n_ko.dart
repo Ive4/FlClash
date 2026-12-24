@@ -5220,6 +5220,62 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get tailscaleAccounts => '계정';
+
+  @override
+  String get tailscaleAddAccount => '계정 추가';
+
+  @override
+  String get tailscaleEditAccount => '계정 편집';
+
+  @override
+  String get tailscaleDeleteAccount => '계정 삭제';
+
+  @override
+  String tailscaleDeleteAccountConfirm(String name) {
+    return 'Tailscale 계정 “$name”을(를) 삭제할까요?';
+  }
+
+  @override
+  String get tailscaleAccountName => '계정 이름';
+
+  @override
+  String get tailscaleAccountId => '계정 ID';
+
+  @override
+  String get tailscaleAccountIdHint => '영문자, 숫자, -, _만 사용 가능';
+
+  @override
+  String get tailscaleAccountIdInvalid =>
+      '계정 ID는 영문자 또는 숫자로 시작해야 하며 영문자, 숫자, -, _만 포함할 수 있습니다.';
+
+  @override
+  String get tailscaleAccountIdDuplicate => '이 계정 ID는 이미 사용 중입니다.';
+
+  @override
+  String get tailscaleOutboundName => '아웃바운드 이름';
+
+  @override
+  String get tailscaleOutboundDuplicate => '이 아웃바운드 이름은 예약되어 있거나 이미 사용 중입니다.';
+
+  @override
+  String get tailscaleStateDir => '상태 디렉터리';
+
+  @override
+  String get tailscaleAutoClaimIp => 'Tailnet IP 자동 라우팅';
+
+  @override
+  String get tailscaleAutoClaimIpDesc =>
+      '끄면 여러 tailnet 간의 100.64.0.0/10 대역 충돌을 방지합니다. MagicDNS와 규칙 라우팅은 계속 작동합니다.';
+
+  @override
+  String get tailscaleMultiRoutingNote =>
+      '각 계정은 별도의 아웃바운드를 등록하며 DNS nameserver-policy에서 ts://<outbound>로 참조할 수 있습니다.';
+
+  @override
+  String get tailscaleNoAccounts => '설정된 Tailscale 계정이 없습니다.';
+
+  @override
   String get trustSubscription => '이 구독 신뢰';
 
   @override

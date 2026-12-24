@@ -810,6 +810,103 @@ void main() {
     });
   });
 
+  group('Tailscale multi-account model and migration', () {
+    test(
+      'defaults and helpers resolve outbound, state dir, and display name',
+      () {
+        const legacy = Tailscale();
+        expect(legacy.id, defaultTailscaleAccountId);
+        expect(legacy.outbound, tailscaleOutbound);
+        expect(legacy.effectiveOutbound, tailscaleOutbound);
+        expect(legacy.effectiveStateDir, 'tailscale');
+        expect(legacy.autoClaimIp, isTrue);
+        expect(legacy.isLegacyDefaultAccount, isTrue);
+        expect(legacy.displayName, 'default');
+        expect(legacy.coreJson(), {
+          'enable': true,
+          'accept-routes': false,
+          'ephemeral': false,
+          'exit-node-allow-lan-access': false,
+        });
+
+        const work = Tailscale(
+          id: 'work',
+          label: 'Work',
+          hostname: 'work-host',
+          enable: true,
+          autoClaimIp: false,
+        );
+        expect(work.effectiveOutbound, 'TAILSCALE-WORK');
+        expect(work.effectiveStateDir, 'tailscale/work');
+        expect(work.displayName, 'Work');
+        expect(work.isLegacyDefaultAccount, isFalse);
+        expect(work.coreJson(dialerProxy: 'ProxyA'), {
+          'enable': true,
+          'accept-routes': false,
+          'ephemeral': false,
+          'exit-node-allow-lan-access': false,
+          'hostname': 'work-host',
+          'auto-claim-ip': false,
+          'dialer-proxy': 'ProxyA',
+        });
+        expect(work.tailnetEntryJson(dialerProxy: 'ProxyA'), {
+          'id': 'work',
+          'outbound': 'TAILSCALE-WORK',
+          'enable': true,
+          'accept-routes': false,
+          'ephemeral': false,
+          'exit-node-allow-lan-access': false,
+          'hostname': 'work-host',
+          'auto-claim-ip': false,
+          'dialer-proxy': 'ProxyA',
+          'state-dir': 'tailscale/work',
+        });
+        expect(
+          meshOutboundsOfAccounts(const [
+            work,
+            Tailscale(id: 'off', outbound: 'TS-OFF'),
+            Tailscale(id: 'dup', outbound: 'TAILSCALE-WORK', enable: true),
+            Tailscale(id: 'lab', outbound: 'TS-LAB', enable: true),
+          ]),
+          ['TAILSCALE-WORK', 'TS-LAB'],
+        );
+      },
+    );
+
+    test('Config.fromJson migrates legacy tailscale and mirrors primary', () {
+      final legacy = Config.fromJson({
+        'themeProps': const ThemeProps().toJson(),
+        'tailscale': {'enable': true, 'hostname': 'home'},
+      });
+      expect(legacy.tailscales, hasLength(1));
+      expect(legacy.tailscales.single.id, defaultTailscaleAccountId);
+      expect(legacy.tailscales.single.effectiveOutbound, tailscaleOutbound);
+      expect(legacy.tailscales.single.hostname, 'home');
+      expect(legacy.resolvedTailscales, legacy.tailscales);
+
+      final multi = Config.fromJson({
+        'themeProps': const ThemeProps().toJson(),
+        'tailscale': {'enable': false, 'hostname': 'stale'},
+        'tailscales': [
+          {'id': 'work', 'enable': true, 'hostname': 'work-box'},
+          {'id': 'default', 'enable': true, 'hostname': 'primary-box'},
+        ],
+      });
+      expect(multi.tailscales, hasLength(2));
+      expect(multi.tailscale.id, defaultTailscaleAccountId);
+      expect(multi.tailscale.hostname, 'primary-box');
+
+      final noDefault = Config.fromJson({
+        'themeProps': const ThemeProps().toJson(),
+        'tailscales': [
+          {'id': 'alpha', 'enable': true, 'hostname': 'alpha-box'},
+          {'id': 'beta', 'enable': false, 'hostname': 'beta-box'},
+        ],
+      });
+      expect(noDefault.tailscale.id, 'alpha');
+    });
+  });
+
   group('PatchClashConfig JSON round-trip', () {
     test('defaults match Clash patch defaults', () {
       const config = PatchClashConfig();

@@ -5433,6 +5433,64 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get tailscaleAccounts => 'Comptes';
+
+  @override
+  String get tailscaleAddAccount => 'Ajouter un compte';
+
+  @override
+  String get tailscaleEditAccount => 'Modifier le compte';
+
+  @override
+  String get tailscaleDeleteAccount => 'Supprimer le compte';
+
+  @override
+  String tailscaleDeleteAccountConfirm(String name) {
+    return 'Supprimer le compte Tailscale « $name » ?';
+  }
+
+  @override
+  String get tailscaleAccountName => 'Nom du compte';
+
+  @override
+  String get tailscaleAccountId => 'ID du compte';
+
+  @override
+  String get tailscaleAccountIdHint => 'Lettres, chiffres, - et _';
+
+  @override
+  String get tailscaleAccountIdInvalid =>
+      'L’ID du compte doit commencer par une lettre ou un chiffre et ne contenir que des lettres, chiffres, - ou _.';
+
+  @override
+  String get tailscaleAccountIdDuplicate =>
+      'Cet ID de compte est déjà utilisé.';
+
+  @override
+  String get tailscaleOutboundName => 'Nom de sortie';
+
+  @override
+  String get tailscaleOutboundDuplicate =>
+      'Ce nom de sortie est réservé ou déjà utilisé.';
+
+  @override
+  String get tailscaleStateDir => 'Répertoire d’état';
+
+  @override
+  String get tailscaleAutoClaimIp => 'Routage auto des IP du tailnet';
+
+  @override
+  String get tailscaleAutoClaimIpDesc =>
+      'Désactivé, évite les conflits 100.64.0.0/10 entre plusieurs tailnets. MagicDNS et le routage par règles continuent de fonctionner.';
+
+  @override
+  String get tailscaleMultiRoutingNote =>
+      'Chaque compte enregistre sa propre sortie et peut être référencé via ts://<outbound> dans nameserver-policy (DNS).';
+
+  @override
+  String get tailscaleNoAccounts => 'Aucun compte Tailscale configuré.';
+
+  @override
   String get trustSubscription => 'Faire confiance à cet abonnement';
 
   @override

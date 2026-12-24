@@ -591,6 +591,11 @@ Map<String, dynamic> _$TailscaleInboundToJson(_TailscaleInbound instance) =>
     <String, dynamic>{'tcp': instance.tcp, 'udp': instance.udp};
 
 _Tailscale _$TailscaleFromJson(Map<String, dynamic> json) => _Tailscale(
+  id: json['id'] as String? ?? defaultTailscaleAccountId,
+  label: json['label'] as String? ?? '',
+  outbound: json['outbound'] as String? ?? tailscaleOutbound,
+  stateDir: json['stateDir'] as String? ?? '',
+  autoClaimIp: json['autoClaimIp'] as bool? ?? true,
   enable: json['enable'] as bool? ?? false,
   hostname: json['hostname'] as String? ?? '',
   authKey: json['authKey'] as String? ?? '',
@@ -606,6 +611,11 @@ _Tailscale _$TailscaleFromJson(Map<String, dynamic> json) => _Tailscale(
 
 Map<String, dynamic> _$TailscaleToJson(_Tailscale instance) =>
     <String, dynamic>{
+      'id': instance.id,
+      'label': instance.label,
+      'outbound': instance.outbound,
+      'stateDir': instance.stateDir,
+      'autoClaimIp': instance.autoClaimIp,
       'enable': instance.enable,
       'hostname': instance.hostname,
       'authKey': instance.authKey,
@@ -662,6 +672,11 @@ _Config _$ConfigFromJson(Map<String, dynamic> json) => _Config(
   tailscale: json['tailscale'] == null
       ? defaultTailscale
       : Tailscale.fromJson(json['tailscale'] as Map<String, dynamic>),
+  tailscales:
+      (json['tailscales'] as List<dynamic>?)
+          ?.map((e) => Tailscale.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <Tailscale>[],
   appProxyProps: json['appProxyProps'] == null
       ? defaultAppProxyProps
       : AppProxyProps.fromJson(json['appProxyProps'] as Map<String, dynamic>),
@@ -680,5 +695,6 @@ Map<String, dynamic> _$ConfigToJson(_Config instance) => <String, dynamic>{
   'patchClashConfig': instance.patchClashConfig,
   'excludeSSIDs': instance.excludeSSIDs,
   'tailscale': instance.tailscale,
+  'tailscales': instance.tailscales,
   'appProxyProps': instance.appProxyProps,
 };

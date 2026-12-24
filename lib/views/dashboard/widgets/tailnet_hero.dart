@@ -177,6 +177,7 @@ class TailnetScene extends StatelessWidget {
 class TailnetHero extends ConsumerStatefulWidget {
   const TailnetHero({
     super.key,
+    this.accountId,
     this.pageTitle,
     required this.phase,
     required this.status,
@@ -184,6 +185,7 @@ class TailnetHero extends ConsumerStatefulWidget {
     required this.live,
   });
 
+  final String? accountId;
   final TailnetPhase phase;
   final MeshStatus? status;
   final Color ring;
@@ -224,7 +226,11 @@ class _TailnetHeroState extends ConsumerState<TailnetHero>
   Future<void> poll(PollGuard isCurrent) async {
     final MeshStatus status;
     try {
-      status = await ref.read(coreHandlerProvider).api.tailnetStatus();
+      final accountId = widget.accountId;
+      final rpcId = accountId == null
+          ? null
+          : tailnetRpcId(ref.read(tailscalesSettingProvider), accountId);
+      status = await ref.read(coreHandlerProvider).api.tailnetStatus(id: rpcId);
     } catch (error) {
       if (isCurrent()) _unavailable();
       commonPrint.log('tailnet status: ${compactError(error)}');
@@ -272,7 +278,8 @@ class _TailnetHeroState extends ConsumerState<TailnetHero>
   @override
   void didUpdateWidget(TailnetHero oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.phase != widget.phase ||
+    if (oldWidget.accountId != widget.accountId ||
+        oldWidget.phase != widget.phase ||
         oldWidget.live != widget.live ||
         !_samePeers(oldWidget.status, widget.status)) {
       _traffic = null;

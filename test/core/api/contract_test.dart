@@ -63,12 +63,31 @@ final Map<String, _Call> _calls = {
   'debug.crash': (api) => api.debugCrash(),
   'engine.state': (api) => api.engineStatus(),
   'engine.start': (api) => api.startEngine(),
-  'mesh.status': (api) => api.tailnetStatus(),
-  'mesh.watch': (api) => _first(api.watchTailnet()),
-  'mesh.logout': (api) => api.logoutTailnet(),
-  'mesh.login': (api) => api.loginTailnet(),
-  'mesh.ping': (api) =>
-      api.pingPeer('100.64.0.1', timeout: const Duration(seconds: 5)),
+  'mesh.status': (api) async {
+    await api.tailnetStatus();
+    return api.tailnetStatus(id: 'work');
+  },
+  'mesh.list': (api) => api.listTailnets(),
+  'mesh.watch': (api) async {
+    await _first(api.watchTailnet());
+    return _first(api.watchTailnet(id: 'work'));
+  },
+  'mesh.logout': (api) async {
+    await api.logoutTailnet();
+    return api.logoutTailnet(id: 'work');
+  },
+  'mesh.login': (api) async {
+    await api.loginTailnet();
+    return api.loginTailnet(id: 'work');
+  },
+  'mesh.ping': (api) async {
+    await api.pingPeer('100.64.0.1', timeout: const Duration(seconds: 5));
+    return api.pingPeer(
+      '100.64.0.1',
+      timeout: const Duration(seconds: 5),
+      id: 'work',
+    );
+  },
   'engine.stop': (api) => api.stopEngine(),
   'config.apply': (api) => api.applyConfig(
     profile: ComposeProfile(
@@ -95,6 +114,12 @@ final Map<String, _Call> _calls = {
     tailscaleInbound: const {
       'tcp': [22],
       'udp': [53],
+    },
+    tailscaleInbounds: const {
+      'work': {
+        'tcp': [2222],
+        'udp': [5353],
+      },
     },
   ),
   'config.patch': (api) => api.patchConfig(

@@ -1438,21 +1438,34 @@ const _ntp = YamlSchema.map({
   'dialer-proxy': _outbound,
 }, concordSection: 'ntp');
 
+const _tailscaleFields = {
+  'enable': _bool,
+  'hostname': _str,
+  'auth-key': _str,
+  'control-url': _str,
+  'state-dir': _str,
+  'auto-claim-ip': _bool,
+  'ephemeral': _bool,
+  'accept-routes': _bool,
+  'exit-node': _str,
+  'exit-node-allow-lan-access': _bool,
+  'dialer-proxy': _outbound,
+  'interface-name': _str,
+  'routing-mark': _str,
+};
+
 const _mesh = YamlSchema.map({
-  'tailscale': YamlSchema.map({
-    'enable': _bool,
-    'hostname': _str,
-    'auth-key': _str,
-    'control-url': _str,
-    'state-dir': _str,
-    'ephemeral': _bool,
-    'accept-routes': _bool,
-    'exit-node': _str,
-    'exit-node-allow-lan-access': _bool,
-    'dialer-proxy': _outbound,
-    'interface-name': _str,
-    'routing-mark': _str,
-  }, concordSection: 'mesh.tailscale'),
+  'tailscale': YamlSchema.map(
+    _tailscaleFields,
+    concordSection: 'mesh.tailscale',
+  ),
+  'tailnets': YamlSchema.list(
+    YamlSchema.map({
+      'id': _str,
+      'outbound': _str,
+      ..._tailscaleFields,
+    }, concordSection: 'mesh.tailnets'),
+  ),
 }, concordSection: 'mesh');
 
 const _tun = YamlSchema.map({

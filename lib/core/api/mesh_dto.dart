@@ -103,6 +103,8 @@ final class MeshLoginFailed extends MeshLogin {
 
 @immutable
 class MeshStatus {
+  final String id;
+  final String outbound;
   final MeshState state;
   final MeshLogin login;
   final String error;
@@ -116,6 +118,8 @@ class MeshStatus {
   final List<MeshPeer> peers;
 
   const MeshStatus({
+    this.id = '',
+    this.outbound = '',
     required this.state,
     this.login = const MeshLoginIdle(),
     this.error = '',
@@ -126,6 +130,8 @@ class MeshStatus {
   });
 
   factory MeshStatus.fromJson(JsonMap json) => MeshStatus(
+    id: json['id'] as String? ?? '',
+    outbound: json['outbound'] as String? ?? '',
     state: MeshState.parse(json['state']),
     login: MeshLogin.fromJson(_map(json['login'])),
     error: json['error'] as String? ?? '',

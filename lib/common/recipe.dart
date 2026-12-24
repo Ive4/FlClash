@@ -221,6 +221,7 @@ final class PatchInputs {
     this.exitTargets = const {},
     this.mitmModules = const [],
     this.tailscale = defaultTailscale,
+    this.tailscales = const [],
   });
 
   final PatchClashConfig patchConfig;
@@ -236,6 +237,10 @@ final class PatchInputs {
   final Map<String, String> exitTargets;
   final List<MitmModuleSource> mitmModules;
   final Tailscale tailscale;
+  final List<Tailscale> tailscales;
+
+  List<Tailscale> get resolvedTailscales =>
+      tailscales.isNotEmpty ? tailscales : [tailscale];
 }
 
 List<PatchEntry> recipePatchOf(PatchInputs data) {
@@ -485,14 +490,24 @@ Object _ruleItem(Rule rule, Map<String, String> targets) {
 }
 
 Iterable<PatchEntry> _ruleEntries(PatchInputs data) {
+  final accounts = data.resolvedTailscales;
+  final enabledOutbounds = meshOutboundsOfAccounts(accounts).toSet();
+  final declaredOutbounds = {
+    tailscaleOutbound,
+    for (final account in accounts) account.effectiveOutbound,
+  };
+  bool keepsRule(Rule rule) {
+    final target = rule.customExit
+        ? data.exitTargets[rule.ruleTarget]
+        : rule.ruleTarget;
+    return target == null ||
+        enabledOutbounds.contains(target) ||
+        !declaredOutbounds.contains(target);
+  }
+
   final rules = [
     for (final rule in data.addedRules)
-      if (data.tailscale.enable ||
-          (rule.customExit
-                  ? data.exitTargets[rule.ruleTarget]
-                  : rule.ruleTarget) !=
-              tailscaleOutbound)
-        _ruleItem(rule, data.exitTargets),
+      if (keepsRule(rule)) _ruleItem(rule, data.exitTargets),
   ];
   return [
     if (rules.isNotEmpty) PatchEntry.prepend(['rules'], rules),
@@ -500,18 +515,35 @@ Iterable<PatchEntry> _ruleEntries(PatchInputs data) {
 }
 
 Iterable<PatchEntry> _meshEntries(PatchInputs data) {
-  final tailscale = data.tailscale;
-  if (!tailscale.enable) {
+  final enabled = [
+    for (final account in data.resolvedTailscales)
+      if (account.enable) account,
+  ];
+  if (enabled.isEmpty) {
     return const [
       PatchEntry.delete(['mesh']),
     ];
   }
-  final dialer = data.overrides.tailscaleDialerProxy;
+  if (enabled.length == 1 && enabled.single.isLegacyDefaultAccount) {
+    final account = enabled.single;
+    final dialer = data.overrides.dialerProxyFor(account.id);
+    return [
+      PatchEntry.replace(
+        ['mesh'],
+        {'tailscale': account.coreJson(dialerProxy: dialer)},
+      ),
+    ];
+  }
   return [
     PatchEntry.replace(
       ['mesh'],
       {
-        'tailscale': {...tailscale.coreJson(), 'dialer-proxy': ?dialer},
+        'tailnets': [
+          for (final account in enabled)
+            account.tailnetEntryJson(
+              dialerProxy: data.overrides.dialerProxyFor(account.id),
+            ),
+        ],
       },
     ),
   ];

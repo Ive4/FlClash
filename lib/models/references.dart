@@ -277,6 +277,10 @@ extension ProfileOverridesReferences on ProfileOverrides {
         proxyServerNameserverPolicy: policy(dns.proxyServerNameserverPolicy),
       ),
       tailscaleDialerProxy: names[tailscaleDialerProxy] ?? tailscaleDialerProxy,
+      tailscaleDialerProxies: {
+        for (final MapEntry(:key, :value) in tailscaleDialerProxies.entries)
+          key: names[value] ?? value,
+      },
       ntp: ntp.copyWith(dialerProxy: names[ntp.dialerProxy] ?? ntp.dialerProxy),
     );
   }
@@ -353,4 +357,5 @@ Set<String> proxyNamesInUse(
   ...overrides.dnsProxies,
   ?overrides.ntpProxy,
   ?overrides.tailscaleDialerProxy,
+  ...overrides.tailscaleDialerProxies.values,
 });

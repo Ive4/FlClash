@@ -9435,6 +9435,108 @@ abstract class AppLocalizations {
   /// **'Exit node: {name}'**
   String exitNodeNamed(Object name);
 
+  /// No description provided for @tailscaleAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get tailscaleAccounts;
+
+  /// No description provided for @tailscaleAddAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get tailscaleAddAccount;
+
+  /// No description provided for @tailscaleEditAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit account'**
+  String get tailscaleEditAccount;
+
+  /// No description provided for @tailscaleDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get tailscaleDeleteAccount;
+
+  /// No description provided for @tailscaleDeleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Tailscale account “{name}”?'**
+  String tailscaleDeleteAccountConfirm(String name);
+
+  /// No description provided for @tailscaleAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Account name'**
+  String get tailscaleAccountName;
+
+  /// No description provided for @tailscaleAccountId.
+  ///
+  /// In en, this message translates to:
+  /// **'Account ID'**
+  String get tailscaleAccountId;
+
+  /// No description provided for @tailscaleAccountIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters, numbers, - and _'**
+  String get tailscaleAccountIdHint;
+
+  /// No description provided for @tailscaleAccountIdInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Account ID must start with a letter or number and contain only letters, numbers, - or _.'**
+  String get tailscaleAccountIdInvalid;
+
+  /// No description provided for @tailscaleAccountIdDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This account ID is already in use.'**
+  String get tailscaleAccountIdDuplicate;
+
+  /// No description provided for @tailscaleOutboundName.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound name'**
+  String get tailscaleOutboundName;
+
+  /// No description provided for @tailscaleOutboundDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This outbound name is reserved or already in use.'**
+  String get tailscaleOutboundDuplicate;
+
+  /// No description provided for @tailscaleStateDir.
+  ///
+  /// In en, this message translates to:
+  /// **'State directory'**
+  String get tailscaleStateDir;
+
+  /// No description provided for @tailscaleAutoClaimIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-route tailnet IPs'**
+  String get tailscaleAutoClaimIp;
+
+  /// No description provided for @tailscaleAutoClaimIpDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, avoids 100.64.0.0/10 overlap across multiple tailnets. MagicDNS and rule routing still work.'**
+  String get tailscaleAutoClaimIpDesc;
+
+  /// No description provided for @tailscaleMultiRoutingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each account registers its own outbound and can be referenced as ts://<outbound> in DNS nameserver-policy.'**
+  String get tailscaleMultiRoutingNote;
+
+  /// No description provided for @tailscaleNoAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No Tailscale accounts configured.'**
+  String get tailscaleNoAccounts;
+
   /// No description provided for @trustSubscription.
   ///
   /// In en, this message translates to:

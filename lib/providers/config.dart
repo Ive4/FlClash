@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'generated/config.g.dart';
@@ -38,11 +39,80 @@ class NetworkSetting extends _$NetworkSetting with AutoDisposeNotifierMixin {
 }
 
 @riverpod
+class TailscalesSetting extends _$TailscalesSetting
+    with AutoDisposeNotifierMixin {
+  @override
+  List<Tailscale> build() {
+    return const [defaultTailscale];
+  }
+
+  void addAccount(Tailscale account) {
+    if (state.any((item) => item.id == account.id)) {
+      throw ArgumentError.value(account.id, 'id', 'Duplicate account id');
+    }
+    state = [...state, account];
+  }
+
+  void updateAccount(String id, Tailscale Function(Tailscale current) builder) {
+    final index = state.indexWhere((item) => item.id == id);
+    if (index < 0) return;
+    final current = state[index];
+    final next = builder(current);
+    if (next == current) return;
+    if (next.id != id && state.any((item) => item.id == next.id)) {
+      throw ArgumentError.value(next.id, 'id', 'Duplicate account id');
+    }
+    state = [
+      for (final (i, item) in state.indexed)
+        if (i == index) next else item,
+    ];
+  }
+
+  void removeAccount(String id) {
+    final next = [
+      for (final item in state)
+        if (item.id != id) item,
+    ];
+    if (next.length == state.length) return;
+    state = next;
+  }
+
+  void ensurePrimary() {
+    if (state.isNotEmpty) return;
+    state = const [defaultTailscale];
+  }
+
+  void upsertPrimary(Tailscale account) {
+    final current = state;
+    final defaultIndex = current.indexWhere(
+      (item) => item.id == defaultTailscaleAccountId,
+    );
+    if (defaultIndex >= 0) {
+      state = [
+        for (final (i, item) in current.indexed)
+          if (i == defaultIndex) account else item,
+      ];
+      return;
+    }
+    if (current.isNotEmpty) {
+      state = [account, ...current.skip(1)];
+      return;
+    }
+    state = [account];
+  }
+}
+
+@riverpod
 class TailscaleSetting extends _$TailscaleSetting
     with AutoDisposeNotifierMixin {
   @override
   Tailscale build() {
-    return const Tailscale();
+    return ref.watch(tailscalesSettingProvider.select(primaryTailscaleOf));
+  }
+
+  @override
+  set value(Tailscale value) {
+    ref.read(tailscalesSettingProvider.notifier).upsertPrimary(value);
   }
 }
 
@@ -139,7 +209,8 @@ Config _config(Ref ref) {
   final proxiesStyleProps = ref.watch(proxiesStyleSettingProvider);
   final patchClashConfig = ref.watch(patchClashConfigProvider);
   final excludeSSIDs = ref.watch(excludeSSIDsProvider);
-  final tailscale = ref.watch(tailscaleSettingProvider);
+  final tailscales = ref.watch(tailscalesSettingProvider);
+  final tailscale = primaryTailscaleOf(tailscales);
   final appProxyProps = ref.watch(appProxySettingProvider);
   return Config(
     appSettingProps: appSettingProps,
@@ -154,11 +225,13 @@ Config _config(Ref ref) {
     patchClashConfig: patchClashConfig,
     excludeSSIDs: excludeSSIDs,
     tailscale: tailscale,
+    tailscales: tailscales,
     appProxyProps: appProxyProps,
   );
 }
 
 void writeConfig(Ref ref, Config config) {
+  final tailscales = config.resolvedTailscales;
   ref.read(appSettingProvider.notifier).value = config.appSettingProps;
   ref.read(windowSettingProvider.notifier).value = config.windowProps;
   ref.read(vpnSettingProvider.notifier).value = config.vpnProps;
@@ -172,11 +245,12 @@ void writeConfig(Ref ref, Config config) {
   ref.read(patchClashConfigProvider.notifier).value = config.patchClashConfig
       .ensureControllerSecret();
   ref.read(excludeSSIDsProvider.notifier).value = config.excludeSSIDs;
-  ref.read(tailscaleSettingProvider.notifier).value = config.tailscale;
+  ref.read(tailscalesSettingProvider.notifier).value = tailscales;
   ref.read(appProxySettingProvider.notifier).value = config.appProxyProps;
 }
 
 List<Override> buildConfigOverrides(Config config) {
+  final tailscales = config.resolvedTailscales;
   return [
     appSettingProvider.overrideWithBuild((_, _) => config.appSettingProps),
     windowSettingProvider.overrideWithBuild((_, _) => config.windowProps),
@@ -195,7 +269,10 @@ List<Override> buildConfigOverrides(Config config) {
       (_, _) => config.patchClashConfig,
     ),
     excludeSSIDsProvider.overrideWithBuild((_, _) => config.excludeSSIDs),
-    tailscaleSettingProvider.overrideWithBuild((_, _) => config.tailscale),
+    tailscalesSettingProvider.overrideWithBuild((_, _) => tailscales),
+    tailscaleSettingProvider.overrideWithBuild(
+      (_, _) => primaryTailscaleOf(tailscales),
+    ),
     appProxySettingProvider.overrideWithBuild((_, _) => config.appProxyProps),
   ];
 }

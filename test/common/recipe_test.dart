@@ -702,5 +702,144 @@ void main() {
         'MATCH,DIRECT',
       ]);
     });
+
+    test('multi-account and custom tailscales emit mesh.tailnets', () {
+      const legacy = Tailscale(enable: true, hostname: 'legacy');
+      final legacyPatch = recipePatchOf(
+        const PatchInputs(
+          patchConfig: PatchClashConfig(),
+          overrides: ProfileOverrides(tailscaleDialerProxy: 'Exit'),
+          appendSystemDns: false,
+          defaultUA: 'FlClash-Test',
+          tailscales: [legacy],
+        ),
+      );
+      expect(legacyPatch.last.path, ['mesh']);
+      expect(legacyPatch.last.value, {
+        'tailscale': {
+          'enable': true,
+          'accept-routes': false,
+          'ephemeral': false,
+          'exit-node-allow-lan-access': false,
+          'hostname': 'legacy',
+          'dialer-proxy': 'Exit',
+        },
+      });
+
+      final zeroPatch = recipePatchOf(
+        const PatchInputs(
+          patchConfig: PatchClashConfig(),
+          appendSystemDns: false,
+          defaultUA: 'FlClash-Test',
+          tailscales: [Tailscale(id: 'work', enable: false)],
+          addedRules: [
+            Rule(
+              ruleAction: RuleAction.DOMAIN_SUFFIX,
+              content: 'corp.example',
+              ruleTarget: 'TAILSCALE-WORK',
+            ),
+            Rule(
+              ruleAction: RuleAction.DOMAIN_SUFFIX,
+              content: 'keep.example',
+              ruleTarget: 'DIRECT',
+            ),
+          ],
+        ),
+      );
+      expect(zeroPatch.last.op, PatchOp.delete);
+      expect(zeroPatch.last.path, ['mesh']);
+      final rulePatch = zeroPatch.firstWhere((e) => e.path.first == 'rules');
+      expect(rulePatch.value, ['DOMAIN-SUFFIX,keep.example,DIRECT']);
+
+      final multiPatch = recipePatchOf(
+        const PatchInputs(
+          patchConfig: PatchClashConfig(),
+          overrides: ProfileOverrides(
+            tailscaleDialerProxy: 'ExitDefault',
+            tailscaleDialerProxies: {'work': 'ExitWork'},
+          ),
+          appendSystemDns: false,
+          defaultUA: 'FlClash-Test',
+          tailscales: [
+            Tailscale(enable: true, hostname: 'home'),
+            Tailscale(
+              id: 'work',
+              enable: true,
+              hostname: 'office',
+              autoClaimIp: false,
+            ),
+            Tailscale(id: 'off', enable: false),
+          ],
+          addedRules: [
+            Rule(
+              ruleAction: RuleAction.DOMAIN_SUFFIX,
+              content: 'home.ts.net',
+              ruleTarget: 'TAILSCALE',
+            ),
+            Rule(
+              ruleAction: RuleAction.DOMAIN_SUFFIX,
+              content: 'work.ts.net',
+              ruleTarget: 'TAILSCALE-WORK',
+            ),
+            Rule(
+              ruleAction: RuleAction.DOMAIN_SUFFIX,
+              content: 'off.ts.net',
+              ruleTarget: 'TAILSCALE-OFF',
+            ),
+          ],
+        ),
+      );
+      expect(multiPatch.last.path, ['mesh']);
+      expect(multiPatch.last.value, {
+        'tailnets': [
+          {
+            'id': 'default',
+            'outbound': 'TAILSCALE',
+            'enable': true,
+            'accept-routes': false,
+            'ephemeral': false,
+            'exit-node-allow-lan-access': false,
+            'hostname': 'home',
+            'dialer-proxy': 'ExitDefault',
+            'state-dir': 'tailscale',
+          },
+          {
+            'id': 'work',
+            'outbound': 'TAILSCALE-WORK',
+            'enable': true,
+            'accept-routes': false,
+            'ephemeral': false,
+            'exit-node-allow-lan-access': false,
+            'hostname': 'office',
+            'auto-claim-ip': false,
+            'dialer-proxy': 'ExitWork',
+            'state-dir': 'tailscale/work',
+          },
+        ],
+      });
+      final multiRules = multiPatch.firstWhere((e) => e.path.first == 'rules');
+      expect(multiRules.value, [
+        'DOMAIN-SUFFIX,home.ts.net,TAILSCALE',
+        'DOMAIN-SUFFIX,work.ts.net,TAILSCALE-WORK',
+      ]);
+    });
+
+    test('tailnetProxiesOf excludes extraReserved outbounds', () {
+      final targets = tailnetProxiesOf(
+        {
+          'proxy-groups': [
+            {'name': 'TAILSCALE-WORK', 'type': 'select'},
+            {'name': 'Exit', 'type': 'select'},
+          ],
+          'proxies': [
+            {'name': 'TS-LAB', 'type': 'direct'},
+            {'name': 'Node', 'type': 'ss'},
+          ],
+        },
+        extraReserved: const ['TAILSCALE-WORK', 'TS-LAB'],
+      );
+      expect(targets.groups, {'Exit': 'select'});
+      expect(targets.nodes, {'Node': 'ss'});
+    });
   });
 }

@@ -1071,7 +1071,15 @@ void main() {
         overrides: [
           profilesProvider.overrideWith(() => TestProfiles([_profile])),
           mitmModulesToAgreeProvider.overrideWith((ref) => const []),
-          tailnetPhaseProvider.overrideWith((ref) => ref.watch(phase)),
+          tailscalesSettingProvider.overrideWithBuild(
+            (_, _) => const [Tailscale(enable: true)],
+          ),
+          tailnetLiveForProvider(
+            defaultTailscaleAccountId,
+          ).overrideWithValue(true),
+          tailnetPhaseForProvider(
+            defaultTailscaleAccountId,
+          ).overrideWith((ref) => ref.watch(phase)),
         ],
       );
       addTearDown(scoped.dispose);

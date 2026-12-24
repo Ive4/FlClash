@@ -10,8 +10,15 @@ extension TailnetTargets on TailnetProxies {
       groups.containsKey(name) || nodes.containsKey(name);
 }
 
-TailnetProxies tailnetProxiesOf(Map raw) {
-  const reserved = {tailscaleOutbound, ...RuleTarget.rejectReplies};
+TailnetProxies tailnetProxiesOf(
+  Map raw, {
+  Iterable<String> extraReserved = const [],
+}) {
+  final reserved = {
+    tailscaleOutbound,
+    ...RuleTarget.rejectReplies,
+    ...extraReserved,
+  };
   Map<String, String> names(String key, Set<String> builtins) => {
     for (final entry in raw[key] as List? ?? const [])
       if (entry case {'name': final String name, 'type': final String type})

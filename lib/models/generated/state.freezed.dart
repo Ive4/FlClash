@@ -5063,7 +5063,7 @@ $VpnOptionsCopyWith<$Res>? get vpnOptions {
 /// @nodoc
 mixin _$ConfigInputs {
 
- PatchClashConfig get patchConfig; bool get appendSystemDns; bool get bypassPrivateRoute; AuthenticationProps get authentication; Tailscale get tailscale; AppProxyProps get appProxy;
+ PatchClashConfig get patchConfig; bool get appendSystemDns; bool get bypassPrivateRoute; AuthenticationProps get authentication; Tailscale get tailscale; List<Tailscale> get tailscales; AppProxyProps get appProxy;
 /// Create a copy of ConfigInputs
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5075,20 +5075,20 @@ $ConfigInputsCopyWith<ConfigInputs> get copyWith => _$ConfigInputsCopyWithImpl<C
 @override
 bool operator ==(Object other) {
   final _this = this as ConfigInputs;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConfigInputs&&(identical(other.patchConfig, _this.patchConfig) || other.patchConfig == _this.patchConfig)&&(identical(other.appendSystemDns, _this.appendSystemDns) || other.appendSystemDns == _this.appendSystemDns)&&(identical(other.bypassPrivateRoute, _this.bypassPrivateRoute) || other.bypassPrivateRoute == _this.bypassPrivateRoute)&&(identical(other.authentication, _this.authentication) || other.authentication == _this.authentication)&&(identical(other.tailscale, _this.tailscale) || other.tailscale == _this.tailscale)&&const DeepCollectionEquality().equals(other.appProxy, _this.appProxy));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConfigInputs&&(identical(other.patchConfig, _this.patchConfig) || other.patchConfig == _this.patchConfig)&&(identical(other.appendSystemDns, _this.appendSystemDns) || other.appendSystemDns == _this.appendSystemDns)&&(identical(other.bypassPrivateRoute, _this.bypassPrivateRoute) || other.bypassPrivateRoute == _this.bypassPrivateRoute)&&(identical(other.authentication, _this.authentication) || other.authentication == _this.authentication)&&(identical(other.tailscale, _this.tailscale) || other.tailscale == _this.tailscale)&&const DeepCollectionEquality().equals(other.tailscales, _this.tailscales)&&(identical(other.appProxy, _this.appProxy) || other.appProxy == _this.appProxy));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ConfigInputs;
-  return Object.hash(runtimeType,_this.patchConfig,_this.appendSystemDns,_this.bypassPrivateRoute,_this.authentication,_this.tailscale,const DeepCollectionEquality().hash(_this.appProxy));
+  return Object.hash(runtimeType,_this.patchConfig,_this.appendSystemDns,_this.bypassPrivateRoute,_this.authentication,_this.tailscale,const DeepCollectionEquality().hash(_this.tailscales),_this.appProxy);
 }
 
 @override
 String toString() {
   final _this = this as ConfigInputs;
-  return 'ConfigInputs(patchConfig: ${_this.patchConfig}, appendSystemDns: ${_this.appendSystemDns}, bypassPrivateRoute: ${_this.bypassPrivateRoute}, authentication: ${_this.authentication}, tailscale: ${_this.tailscale}, appProxy: ${_this.appProxy})';
+  return 'ConfigInputs(patchConfig: ${_this.patchConfig}, appendSystemDns: ${_this.appendSystemDns}, bypassPrivateRoute: ${_this.bypassPrivateRoute}, authentication: ${_this.authentication}, tailscale: ${_this.tailscale}, tailscales: ${_this.tailscales}, appProxy: ${_this.appProxy})';
 }
 
 
@@ -5099,11 +5099,11 @@ abstract mixin class $ConfigInputsCopyWith<$Res>  {
   factory $ConfigInputsCopyWith(ConfigInputs value, $Res Function(ConfigInputs) _then) = _$ConfigInputsCopyWithImpl;
 @useResult
 $Res call({
- PatchClashConfig patchConfig, bool appendSystemDns, bool bypassPrivateRoute, AuthenticationProps authentication, Tailscale tailscale, AppProxyProps appProxy
+ PatchClashConfig patchConfig, bool appendSystemDns, bool bypassPrivateRoute, AuthenticationProps authentication, Tailscale tailscale, List<Tailscale> tailscales, AppProxyProps appProxy
 });
 
 
-$PatchClashConfigCopyWith<$Res> get patchConfig;$AuthenticationPropsCopyWith<$Res> get authentication;$TailscaleCopyWith<$Res> get tailscale;
+$PatchClashConfigCopyWith<$Res> get patchConfig;$AuthenticationPropsCopyWith<$Res> get authentication;$TailscaleCopyWith<$Res> get tailscale;$AppProxyPropsCopyWith<$Res> get appProxy;
 
 }
 /// @nodoc
@@ -5116,14 +5116,15 @@ class _$ConfigInputsCopyWithImpl<$Res>
 
 /// Create a copy of ConfigInputs
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? patchConfig = null,Object? appendSystemDns = null,Object? bypassPrivateRoute = null,Object? authentication = null,Object? tailscale = null,Object? appProxy = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? patchConfig = null,Object? appendSystemDns = null,Object? bypassPrivateRoute = null,Object? authentication = null,Object? tailscale = null,Object? tailscales = null,Object? appProxy = null,}) {
   return _then(ConfigInputs(
 patchConfig: null == patchConfig ? _self.patchConfig : patchConfig // ignore: cast_nullable_to_non_nullable
 as PatchClashConfig,appendSystemDns: null == appendSystemDns ? _self.appendSystemDns : appendSystemDns // ignore: cast_nullable_to_non_nullable
 as bool,bypassPrivateRoute: null == bypassPrivateRoute ? _self.bypassPrivateRoute : bypassPrivateRoute // ignore: cast_nullable_to_non_nullable
 as bool,authentication: null == authentication ? _self.authentication : authentication // ignore: cast_nullable_to_non_nullable
 as AuthenticationProps,tailscale: null == tailscale ? _self.tailscale : tailscale // ignore: cast_nullable_to_non_nullable
-as Tailscale,appProxy: freezed == appProxy ? _self.appProxy : appProxy // ignore: cast_nullable_to_non_nullable
+as Tailscale,tailscales: null == tailscales ? _self.tailscales : tailscales // ignore: cast_nullable_to_non_nullable
+as List<Tailscale>,appProxy: null == appProxy ? _self.appProxy : appProxy // ignore: cast_nullable_to_non_nullable
 as AppProxyProps,
   ));
 }
@@ -5153,6 +5154,15 @@ $TailscaleCopyWith<$Res> get tailscale {
   
   return $TailscaleCopyWith<$Res>(_self.tailscale, (value) {
     return _then(_self.copyWith(tailscale: value));
+  });
+}/// Create a copy of ConfigInputs
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AppProxyPropsCopyWith<$Res> get appProxy {
+  
+  return $AppProxyPropsCopyWith<$Res>(_self.appProxy, (value) {
+    return _then(_self.copyWith(appProxy: value));
   });
 }
 }
@@ -5236,10 +5246,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PatchClashConfig patchConfig,  bool appendSystemDns,  bool bypassPrivateRoute,  AuthenticationProps authentication,  Tailscale tailscale,  AppProxyProps appProxy)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PatchClashConfig patchConfig,  bool appendSystemDns,  bool bypassPrivateRoute,  AuthenticationProps authentication,  Tailscale tailscale,  List<Tailscale> tailscales,  AppProxyProps appProxy)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConfigInputs() when $default != null:
-return $default(_that.patchConfig,_that.appendSystemDns,_that.bypassPrivateRoute,_that.authentication,_that.tailscale,_that.appProxy);case _:
+return $default(_that.patchConfig,_that.appendSystemDns,_that.bypassPrivateRoute,_that.authentication,_that.tailscale,_that.tailscales,_that.appProxy);case _:
   return orElse();
 
 }
@@ -5257,10 +5267,10 @@ return $default(_that.patchConfig,_that.appendSystemDns,_that.bypassPrivateRoute
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PatchClashConfig patchConfig,  bool appendSystemDns,  bool bypassPrivateRoute,  AuthenticationProps authentication,  Tailscale tailscale,  AppProxyProps appProxy)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PatchClashConfig patchConfig,  bool appendSystemDns,  bool bypassPrivateRoute,  AuthenticationProps authentication,  Tailscale tailscale,  List<Tailscale> tailscales,  AppProxyProps appProxy)  $default,) {final _that = this;
 switch (_that) {
 case _ConfigInputs():
-return $default(_that.patchConfig,_that.appendSystemDns,_that.bypassPrivateRoute,_that.authentication,_that.tailscale,_that.appProxy);case _:
+return $default(_that.patchConfig,_that.appendSystemDns,_that.bypassPrivateRoute,_that.authentication,_that.tailscale,_that.tailscales,_that.appProxy);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -5277,10 +5287,10 @@ return $default(_that.patchConfig,_that.appendSystemDns,_that.bypassPrivateRoute
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PatchClashConfig patchConfig,  bool appendSystemDns,  bool bypassPrivateRoute,  AuthenticationProps authentication,  Tailscale tailscale,  AppProxyProps appProxy)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PatchClashConfig patchConfig,  bool appendSystemDns,  bool bypassPrivateRoute,  AuthenticationProps authentication,  Tailscale tailscale,  List<Tailscale> tailscales,  AppProxyProps appProxy)?  $default,) {final _that = this;
 switch (_that) {
 case _ConfigInputs() when $default != null:
-return $default(_that.patchConfig,_that.appendSystemDns,_that.bypassPrivateRoute,_that.authentication,_that.tailscale,_that.appProxy);case _:
+return $default(_that.patchConfig,_that.appendSystemDns,_that.bypassPrivateRoute,_that.authentication,_that.tailscale,_that.tailscales,_that.appProxy);case _:
   return null;
 
 }
@@ -5291,15 +5301,22 @@ return $default(_that.patchConfig,_that.appendSystemDns,_that.bypassPrivateRoute
 /// @nodoc
 
 
-class _ConfigInputs implements ConfigInputs {
-  const _ConfigInputs({required this.patchConfig, required this.appendSystemDns, required this.bypassPrivateRoute, required this.authentication, required this.tailscale, this.appProxy = defaultAppProxyProps});
+class _ConfigInputs extends ConfigInputs {
+  const _ConfigInputs({required this.patchConfig, required this.appendSystemDns, required this.bypassPrivateRoute, required this.authentication, this.tailscale = defaultTailscale,  List<Tailscale> tailscales = const <Tailscale>[], this.appProxy = defaultAppProxyProps}): _tailscales = tailscales,super._();
   
 
 @override final  PatchClashConfig patchConfig;
 @override final  bool appendSystemDns;
 @override final  bool bypassPrivateRoute;
 @override final  AuthenticationProps authentication;
-@override final  Tailscale tailscale;
+@override@JsonKey() final  Tailscale tailscale;
+ final  List<Tailscale> _tailscales;
+@override@JsonKey() List<Tailscale> get tailscales {
+  if (_tailscales is EqualUnmodifiableListView) return _tailscales;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_tailscales);
+}
+
 @override@JsonKey() final  AppProxyProps appProxy;
 
 /// Create a copy of ConfigInputs
@@ -5312,18 +5329,18 @@ _$ConfigInputsCopyWith<_ConfigInputs> get copyWith => __$ConfigInputsCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConfigInputs&&(identical(other.patchConfig, patchConfig) || other.patchConfig == patchConfig)&&(identical(other.appendSystemDns, appendSystemDns) || other.appendSystemDns == appendSystemDns)&&(identical(other.bypassPrivateRoute, bypassPrivateRoute) || other.bypassPrivateRoute == bypassPrivateRoute)&&(identical(other.authentication, authentication) || other.authentication == authentication)&&(identical(other.tailscale, tailscale) || other.tailscale == tailscale)&&const DeepCollectionEquality().equals(other.appProxy, appProxy));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConfigInputs&&(identical(other.patchConfig, patchConfig) || other.patchConfig == patchConfig)&&(identical(other.appendSystemDns, appendSystemDns) || other.appendSystemDns == appendSystemDns)&&(identical(other.bypassPrivateRoute, bypassPrivateRoute) || other.bypassPrivateRoute == bypassPrivateRoute)&&(identical(other.authentication, authentication) || other.authentication == authentication)&&(identical(other.tailscale, tailscale) || other.tailscale == tailscale)&&const DeepCollectionEquality().equals(other.tailscales, _tailscales)&&(identical(other.appProxy, appProxy) || other.appProxy == appProxy));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,patchConfig,appendSystemDns,bypassPrivateRoute,authentication,tailscale,const DeepCollectionEquality().hash(appProxy));
+    return Object.hash(runtimeType,patchConfig,appendSystemDns,bypassPrivateRoute,authentication,tailscale,const DeepCollectionEquality().hash(_tailscales),appProxy);
 }
 
 @override
 String toString() {
-    return 'ConfigInputs(patchConfig: $patchConfig, appendSystemDns: $appendSystemDns, bypassPrivateRoute: $bypassPrivateRoute, authentication: $authentication, tailscale: $tailscale, appProxy: $appProxy)';
+    return 'ConfigInputs(patchConfig: $patchConfig, appendSystemDns: $appendSystemDns, bypassPrivateRoute: $bypassPrivateRoute, authentication: $authentication, tailscale: $tailscale, tailscales: $tailscales, appProxy: $appProxy)';
 }
 
 
@@ -5334,11 +5351,11 @@ abstract mixin class _$ConfigInputsCopyWith<$Res> implements $ConfigInputsCopyWi
   factory _$ConfigInputsCopyWith(_ConfigInputs value, $Res Function(_ConfigInputs) _then) = __$ConfigInputsCopyWithImpl;
 @override @useResult
 $Res call({
- PatchClashConfig patchConfig, bool appendSystemDns, bool bypassPrivateRoute, AuthenticationProps authentication, Tailscale tailscale, AppProxyProps appProxy
+ PatchClashConfig patchConfig, bool appendSystemDns, bool bypassPrivateRoute, AuthenticationProps authentication, Tailscale tailscale, List<Tailscale> tailscales, AppProxyProps appProxy
 });
 
 
-@override $PatchClashConfigCopyWith<$Res> get patchConfig;@override $AuthenticationPropsCopyWith<$Res> get authentication;@override $TailscaleCopyWith<$Res> get tailscale;
+@override $PatchClashConfigCopyWith<$Res> get patchConfig;@override $AuthenticationPropsCopyWith<$Res> get authentication;@override $TailscaleCopyWith<$Res> get tailscale;@override $AppProxyPropsCopyWith<$Res> get appProxy;
 
 }
 /// @nodoc
@@ -5351,14 +5368,15 @@ class __$ConfigInputsCopyWithImpl<$Res>
 
 /// Create a copy of ConfigInputs
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? patchConfig = null,Object? appendSystemDns = null,Object? bypassPrivateRoute = null,Object? authentication = null,Object? tailscale = null,Object? appProxy = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? patchConfig = null,Object? appendSystemDns = null,Object? bypassPrivateRoute = null,Object? authentication = null,Object? tailscale = null,Object? tailscales = null,Object? appProxy = null,}) {
   return _then(_ConfigInputs(
 patchConfig: null == patchConfig ? _self.patchConfig : patchConfig // ignore: cast_nullable_to_non_nullable
 as PatchClashConfig,appendSystemDns: null == appendSystemDns ? _self.appendSystemDns : appendSystemDns // ignore: cast_nullable_to_non_nullable
 as bool,bypassPrivateRoute: null == bypassPrivateRoute ? _self.bypassPrivateRoute : bypassPrivateRoute // ignore: cast_nullable_to_non_nullable
 as bool,authentication: null == authentication ? _self.authentication : authentication // ignore: cast_nullable_to_non_nullable
 as AuthenticationProps,tailscale: null == tailscale ? _self.tailscale : tailscale // ignore: cast_nullable_to_non_nullable
-as Tailscale,appProxy: freezed == appProxy ? _self.appProxy : appProxy // ignore: cast_nullable_to_non_nullable
+as Tailscale,tailscales: null == tailscales ? _self._tailscales : tailscales // ignore: cast_nullable_to_non_nullable
+as List<Tailscale>,appProxy: null == appProxy ? _self.appProxy : appProxy // ignore: cast_nullable_to_non_nullable
 as AppProxyProps,
   ));
 }
@@ -5389,6 +5407,15 @@ $TailscaleCopyWith<$Res> get tailscale {
   
   return $TailscaleCopyWith<$Res>(_self.tailscale, (value) {
     return _then(_self.copyWith(tailscale: value));
+  });
+}/// Create a copy of ConfigInputs
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AppProxyPropsCopyWith<$Res> get appProxy {
+  
+  return $AppProxyPropsCopyWith<$Res>(_self.appProxy, (value) {
+    return _then(_self.copyWith(appProxy: value));
   });
 }
 }

@@ -6,6 +6,8 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yaml/yaml.dart';
 
+import 'config.dart' show defaultTailscaleAccountId;
+
 part 'generated/clash_config.freezed.dart';
 
 part 'generated/clash_config.g.dart';
@@ -1949,6 +1951,13 @@ abstract class ProfileOverrides with _$ProfileOverrides {
     Map<String, ProxyProviderOptions> proxyProviders,
     @JsonKey(name: 'tailscale-dialer-proxy', includeIfNull: false)
     String? tailscaleDialerProxy,
+    @Default(<String, String>{})
+    @JsonKey(
+      name: 'tailscale-dialer-proxies',
+      toJson: _nonEmptyStringMapOrNull,
+      includeIfNull: false,
+    )
+    Map<String, String> tailscaleDialerProxies,
   }) = _ProfileOverrides;
 
   factory ProfileOverrides.fromJson(Map<String, Object?> json) =>
@@ -1959,6 +1968,42 @@ abstract class ProfileOverrides with _$ProfileOverrides {
       'profile overrides',
       json,
       ProfileOverrides.fromJson,
+    );
+  }
+}
+
+Map<String, String>? _nonEmptyStringMapOrNull(Map<String, String> value) =>
+    value.isEmpty ? null : value;
+
+extension ProfileOverridesTailscaleExt on ProfileOverrides {
+  String? dialerProxyFor(String accountId) {
+    if (tailscaleDialerProxies[accountId] case final proxy?
+        when proxy.isNotEmpty) {
+      return proxy;
+    }
+    if (accountId == defaultTailscaleAccountId &&
+        tailscaleDialerProxy != null &&
+        tailscaleDialerProxy!.isNotEmpty) {
+      return tailscaleDialerProxy;
+    }
+    return null;
+  }
+
+  ProfileOverrides withTailscaleDialerProxy(String accountId, String? proxy) {
+    final normalized = (proxy == null || proxy.trim().isEmpty)
+        ? null
+        : proxy.trim();
+    final next = Map<String, String>.from(tailscaleDialerProxies);
+    if (normalized == null) {
+      next.remove(accountId);
+    } else {
+      next[accountId] = normalized;
+    }
+    return copyWith(
+      tailscaleDialerProxy: accountId == defaultTailscaleAccountId
+          ? normalized
+          : tailscaleDialerProxy,
+      tailscaleDialerProxies: next,
     );
   }
 }

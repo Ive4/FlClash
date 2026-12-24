@@ -4502,7 +4502,7 @@ as List<int>,
 /// @nodoc
 mixin _$Tailscale {
 
- bool get enable; String get hostname; String get authKey; String get controlUrl; bool get ephemeral; bool get acceptRoutes; String get exitNode; bool get exitNodeAllowLanAccess; TailscaleInbound get inbound;
+ String get id; String get label; String get outbound; String get stateDir; bool get autoClaimIp; bool get enable; String get hostname; String get authKey; String get controlUrl; bool get ephemeral; bool get acceptRoutes; String get exitNode; bool get exitNodeAllowLanAccess; TailscaleInbound get inbound;
 /// Create a copy of Tailscale
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4516,20 +4516,20 @@ $TailscaleCopyWith<Tailscale> get copyWith => _$TailscaleCopyWithImpl<Tailscale>
 @override
 bool operator ==(Object other) {
   final _this = this as Tailscale;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Tailscale&&(identical(other.enable, _this.enable) || other.enable == _this.enable)&&(identical(other.hostname, _this.hostname) || other.hostname == _this.hostname)&&(identical(other.authKey, _this.authKey) || other.authKey == _this.authKey)&&(identical(other.controlUrl, _this.controlUrl) || other.controlUrl == _this.controlUrl)&&(identical(other.ephemeral, _this.ephemeral) || other.ephemeral == _this.ephemeral)&&(identical(other.acceptRoutes, _this.acceptRoutes) || other.acceptRoutes == _this.acceptRoutes)&&(identical(other.exitNode, _this.exitNode) || other.exitNode == _this.exitNode)&&(identical(other.exitNodeAllowLanAccess, _this.exitNodeAllowLanAccess) || other.exitNodeAllowLanAccess == _this.exitNodeAllowLanAccess)&&(identical(other.inbound, _this.inbound) || other.inbound == _this.inbound));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Tailscale&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.outbound, _this.outbound) || other.outbound == _this.outbound)&&(identical(other.stateDir, _this.stateDir) || other.stateDir == _this.stateDir)&&(identical(other.autoClaimIp, _this.autoClaimIp) || other.autoClaimIp == _this.autoClaimIp)&&(identical(other.enable, _this.enable) || other.enable == _this.enable)&&(identical(other.hostname, _this.hostname) || other.hostname == _this.hostname)&&(identical(other.authKey, _this.authKey) || other.authKey == _this.authKey)&&(identical(other.controlUrl, _this.controlUrl) || other.controlUrl == _this.controlUrl)&&(identical(other.ephemeral, _this.ephemeral) || other.ephemeral == _this.ephemeral)&&(identical(other.acceptRoutes, _this.acceptRoutes) || other.acceptRoutes == _this.acceptRoutes)&&(identical(other.exitNode, _this.exitNode) || other.exitNode == _this.exitNode)&&(identical(other.exitNodeAllowLanAccess, _this.exitNodeAllowLanAccess) || other.exitNodeAllowLanAccess == _this.exitNodeAllowLanAccess)&&(identical(other.inbound, _this.inbound) || other.inbound == _this.inbound));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Tailscale;
-  return Object.hash(runtimeType,_this.enable,_this.hostname,_this.authKey,_this.controlUrl,_this.ephemeral,_this.acceptRoutes,_this.exitNode,_this.exitNodeAllowLanAccess,_this.inbound);
+  return Object.hash(runtimeType,_this.id,_this.label,_this.outbound,_this.stateDir,_this.autoClaimIp,_this.enable,_this.hostname,_this.authKey,_this.controlUrl,_this.ephemeral,_this.acceptRoutes,_this.exitNode,_this.exitNodeAllowLanAccess,_this.inbound);
 }
 
 @override
 String toString() {
   final _this = this as Tailscale;
-  return 'Tailscale(enable: ${_this.enable}, hostname: ${_this.hostname}, authKey: ${_this.authKey}, controlUrl: ${_this.controlUrl}, ephemeral: ${_this.ephemeral}, acceptRoutes: ${_this.acceptRoutes}, exitNode: ${_this.exitNode}, exitNodeAllowLanAccess: ${_this.exitNodeAllowLanAccess}, inbound: ${_this.inbound})';
+  return 'Tailscale(id: ${_this.id}, label: ${_this.label}, outbound: ${_this.outbound}, stateDir: ${_this.stateDir}, autoClaimIp: ${_this.autoClaimIp}, enable: ${_this.enable}, hostname: ${_this.hostname}, authKey: ${_this.authKey}, controlUrl: ${_this.controlUrl}, ephemeral: ${_this.ephemeral}, acceptRoutes: ${_this.acceptRoutes}, exitNode: ${_this.exitNode}, exitNodeAllowLanAccess: ${_this.exitNodeAllowLanAccess}, inbound: ${_this.inbound})';
 }
 
 
@@ -4540,7 +4540,7 @@ abstract mixin class $TailscaleCopyWith<$Res>  {
   factory $TailscaleCopyWith(Tailscale value, $Res Function(Tailscale) _then) = _$TailscaleCopyWithImpl;
 @useResult
 $Res call({
- bool enable, String hostname, String authKey, String controlUrl, bool ephemeral, bool acceptRoutes, String exitNode, bool exitNodeAllowLanAccess, TailscaleInbound inbound
+ String id, String label, String outbound, String stateDir, bool autoClaimIp, bool enable, String hostname, String authKey, String controlUrl, bool ephemeral, bool acceptRoutes, String exitNode, bool exitNodeAllowLanAccess, TailscaleInbound inbound
 });
 
 
@@ -4557,9 +4557,14 @@ class _$TailscaleCopyWithImpl<$Res>
 
 /// Create a copy of Tailscale
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? enable = null,Object? hostname = null,Object? authKey = null,Object? controlUrl = null,Object? ephemeral = null,Object? acceptRoutes = null,Object? exitNode = null,Object? exitNodeAllowLanAccess = null,Object? inbound = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? label = null,Object? outbound = null,Object? stateDir = null,Object? autoClaimIp = null,Object? enable = null,Object? hostname = null,Object? authKey = null,Object? controlUrl = null,Object? ephemeral = null,Object? acceptRoutes = null,Object? exitNode = null,Object? exitNodeAllowLanAccess = null,Object? inbound = null,}) {
   return _then(Tailscale(
-enable: null == enable ? _self.enable : enable // ignore: cast_nullable_to_non_nullable
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,outbound: null == outbound ? _self.outbound : outbound // ignore: cast_nullable_to_non_nullable
+as String,stateDir: null == stateDir ? _self.stateDir : stateDir // ignore: cast_nullable_to_non_nullable
+as String,autoClaimIp: null == autoClaimIp ? _self.autoClaimIp : autoClaimIp // ignore: cast_nullable_to_non_nullable
+as bool,enable: null == enable ? _self.enable : enable // ignore: cast_nullable_to_non_nullable
 as bool,hostname: null == hostname ? _self.hostname : hostname // ignore: cast_nullable_to_non_nullable
 as String,authKey: null == authKey ? _self.authKey : authKey // ignore: cast_nullable_to_non_nullable
 as String,controlUrl: null == controlUrl ? _self.controlUrl : controlUrl // ignore: cast_nullable_to_non_nullable
@@ -4662,10 +4667,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enable,  String hostname,  String authKey,  String controlUrl,  bool ephemeral,  bool acceptRoutes,  String exitNode,  bool exitNodeAllowLanAccess,  TailscaleInbound inbound)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String label,  String outbound,  String stateDir,  bool autoClaimIp,  bool enable,  String hostname,  String authKey,  String controlUrl,  bool ephemeral,  bool acceptRoutes,  String exitNode,  bool exitNodeAllowLanAccess,  TailscaleInbound inbound)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Tailscale() when $default != null:
-return $default(_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that.ephemeral,_that.acceptRoutes,_that.exitNode,_that.exitNodeAllowLanAccess,_that.inbound);case _:
+return $default(_that.id,_that.label,_that.outbound,_that.stateDir,_that.autoClaimIp,_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that.ephemeral,_that.acceptRoutes,_that.exitNode,_that.exitNodeAllowLanAccess,_that.inbound);case _:
   return orElse();
 
 }
@@ -4683,10 +4688,10 @@ return $default(_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enable,  String hostname,  String authKey,  String controlUrl,  bool ephemeral,  bool acceptRoutes,  String exitNode,  bool exitNodeAllowLanAccess,  TailscaleInbound inbound)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String label,  String outbound,  String stateDir,  bool autoClaimIp,  bool enable,  String hostname,  String authKey,  String controlUrl,  bool ephemeral,  bool acceptRoutes,  String exitNode,  bool exitNodeAllowLanAccess,  TailscaleInbound inbound)  $default,) {final _that = this;
 switch (_that) {
 case _Tailscale():
-return $default(_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that.ephemeral,_that.acceptRoutes,_that.exitNode,_that.exitNodeAllowLanAccess,_that.inbound);case _:
+return $default(_that.id,_that.label,_that.outbound,_that.stateDir,_that.autoClaimIp,_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that.ephemeral,_that.acceptRoutes,_that.exitNode,_that.exitNodeAllowLanAccess,_that.inbound);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4703,10 +4708,10 @@ return $default(_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enable,  String hostname,  String authKey,  String controlUrl,  bool ephemeral,  bool acceptRoutes,  String exitNode,  bool exitNodeAllowLanAccess,  TailscaleInbound inbound)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String label,  String outbound,  String stateDir,  bool autoClaimIp,  bool enable,  String hostname,  String authKey,  String controlUrl,  bool ephemeral,  bool acceptRoutes,  String exitNode,  bool exitNodeAllowLanAccess,  TailscaleInbound inbound)?  $default,) {final _that = this;
 switch (_that) {
 case _Tailscale() when $default != null:
-return $default(_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that.ephemeral,_that.acceptRoutes,_that.exitNode,_that.exitNodeAllowLanAccess,_that.inbound);case _:
+return $default(_that.id,_that.label,_that.outbound,_that.stateDir,_that.autoClaimIp,_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that.ephemeral,_that.acceptRoutes,_that.exitNode,_that.exitNodeAllowLanAccess,_that.inbound);case _:
   return null;
 
 }
@@ -4718,9 +4723,14 @@ return $default(_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that
 @JsonSerializable()
 
 class _Tailscale implements Tailscale {
-  const _Tailscale({this.enable = false, this.hostname = '', this.authKey = '', this.controlUrl = '', this.ephemeral = false, this.acceptRoutes = false, this.exitNode = '', this.exitNodeAllowLanAccess = false, this.inbound = const TailscaleInbound()});
+  const _Tailscale({this.id = defaultTailscaleAccountId, this.label = '', this.outbound = tailscaleOutbound, this.stateDir = '', this.autoClaimIp = true, this.enable = false, this.hostname = '', this.authKey = '', this.controlUrl = '', this.ephemeral = false, this.acceptRoutes = false, this.exitNode = '', this.exitNodeAllowLanAccess = false, this.inbound = const TailscaleInbound()});
   factory _Tailscale.fromJson(Map<String, dynamic> json) => _$TailscaleFromJson(json);
 
+@override@JsonKey() final  String id;
+@override@JsonKey() final  String label;
+@override@JsonKey() final  String outbound;
+@override@JsonKey() final  String stateDir;
+@override@JsonKey() final  bool autoClaimIp;
 @override@JsonKey() final  bool enable;
 @override@JsonKey() final  String hostname;
 @override@JsonKey() final  String authKey;
@@ -4744,18 +4754,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Tailscale&&(identical(other.enable, enable) || other.enable == enable)&&(identical(other.hostname, hostname) || other.hostname == hostname)&&(identical(other.authKey, authKey) || other.authKey == authKey)&&(identical(other.controlUrl, controlUrl) || other.controlUrl == controlUrl)&&(identical(other.ephemeral, ephemeral) || other.ephemeral == ephemeral)&&(identical(other.acceptRoutes, acceptRoutes) || other.acceptRoutes == acceptRoutes)&&(identical(other.exitNode, exitNode) || other.exitNode == exitNode)&&(identical(other.exitNodeAllowLanAccess, exitNodeAllowLanAccess) || other.exitNodeAllowLanAccess == exitNodeAllowLanAccess)&&(identical(other.inbound, inbound) || other.inbound == inbound));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Tailscale&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.outbound, outbound) || other.outbound == outbound)&&(identical(other.stateDir, stateDir) || other.stateDir == stateDir)&&(identical(other.autoClaimIp, autoClaimIp) || other.autoClaimIp == autoClaimIp)&&(identical(other.enable, enable) || other.enable == enable)&&(identical(other.hostname, hostname) || other.hostname == hostname)&&(identical(other.authKey, authKey) || other.authKey == authKey)&&(identical(other.controlUrl, controlUrl) || other.controlUrl == controlUrl)&&(identical(other.ephemeral, ephemeral) || other.ephemeral == ephemeral)&&(identical(other.acceptRoutes, acceptRoutes) || other.acceptRoutes == acceptRoutes)&&(identical(other.exitNode, exitNode) || other.exitNode == exitNode)&&(identical(other.exitNodeAllowLanAccess, exitNodeAllowLanAccess) || other.exitNodeAllowLanAccess == exitNodeAllowLanAccess)&&(identical(other.inbound, inbound) || other.inbound == inbound));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,enable,hostname,authKey,controlUrl,ephemeral,acceptRoutes,exitNode,exitNodeAllowLanAccess,inbound);
+    return Object.hash(runtimeType,id,label,outbound,stateDir,autoClaimIp,enable,hostname,authKey,controlUrl,ephemeral,acceptRoutes,exitNode,exitNodeAllowLanAccess,inbound);
 }
 
 @override
 String toString() {
-    return 'Tailscale(enable: $enable, hostname: $hostname, authKey: $authKey, controlUrl: $controlUrl, ephemeral: $ephemeral, acceptRoutes: $acceptRoutes, exitNode: $exitNode, exitNodeAllowLanAccess: $exitNodeAllowLanAccess, inbound: $inbound)';
+    return 'Tailscale(id: $id, label: $label, outbound: $outbound, stateDir: $stateDir, autoClaimIp: $autoClaimIp, enable: $enable, hostname: $hostname, authKey: $authKey, controlUrl: $controlUrl, ephemeral: $ephemeral, acceptRoutes: $acceptRoutes, exitNode: $exitNode, exitNodeAllowLanAccess: $exitNodeAllowLanAccess, inbound: $inbound)';
 }
 
 
@@ -4766,7 +4776,7 @@ abstract mixin class _$TailscaleCopyWith<$Res> implements $TailscaleCopyWith<$Re
   factory _$TailscaleCopyWith(_Tailscale value, $Res Function(_Tailscale) _then) = __$TailscaleCopyWithImpl;
 @override @useResult
 $Res call({
- bool enable, String hostname, String authKey, String controlUrl, bool ephemeral, bool acceptRoutes, String exitNode, bool exitNodeAllowLanAccess, TailscaleInbound inbound
+ String id, String label, String outbound, String stateDir, bool autoClaimIp, bool enable, String hostname, String authKey, String controlUrl, bool ephemeral, bool acceptRoutes, String exitNode, bool exitNodeAllowLanAccess, TailscaleInbound inbound
 });
 
 
@@ -4783,9 +4793,14 @@ class __$TailscaleCopyWithImpl<$Res>
 
 /// Create a copy of Tailscale
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? enable = null,Object? hostname = null,Object? authKey = null,Object? controlUrl = null,Object? ephemeral = null,Object? acceptRoutes = null,Object? exitNode = null,Object? exitNodeAllowLanAccess = null,Object? inbound = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? label = null,Object? outbound = null,Object? stateDir = null,Object? autoClaimIp = null,Object? enable = null,Object? hostname = null,Object? authKey = null,Object? controlUrl = null,Object? ephemeral = null,Object? acceptRoutes = null,Object? exitNode = null,Object? exitNodeAllowLanAccess = null,Object? inbound = null,}) {
   return _then(_Tailscale(
-enable: null == enable ? _self.enable : enable // ignore: cast_nullable_to_non_nullable
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,outbound: null == outbound ? _self.outbound : outbound // ignore: cast_nullable_to_non_nullable
+as String,stateDir: null == stateDir ? _self.stateDir : stateDir // ignore: cast_nullable_to_non_nullable
+as String,autoClaimIp: null == autoClaimIp ? _self.autoClaimIp : autoClaimIp // ignore: cast_nullable_to_non_nullable
+as bool,enable: null == enable ? _self.enable : enable // ignore: cast_nullable_to_non_nullable
 as bool,hostname: null == hostname ? _self.hostname : hostname // ignore: cast_nullable_to_non_nullable
 as String,authKey: null == authKey ? _self.authKey : authKey // ignore: cast_nullable_to_non_nullable
 as String,controlUrl: null == controlUrl ? _self.controlUrl : controlUrl // ignore: cast_nullable_to_non_nullable
@@ -4814,7 +4829,7 @@ $TailscaleInboundCopyWith<$Res> get inbound {
 /// @nodoc
 mixin _$Config {
 
- int? get currentProfileId; List<HotKeyAction> get hotKeyActions;@JsonKey(fromJson: AppSettingProps.safeFromJson) AppSettingProps get appSettingProps; DAVProps? get davProps; NetworkProps get networkProps; VpnProps get vpnProps;@JsonKey(fromJson: ThemeProps.safeFromJson) ThemeProps get themeProps; ProxiesStyleProps get proxiesStyleProps;@JsonKey(name: 'windowGeometry') WindowProps get windowProps; PatchClashConfig get patchClashConfig; List<String> get excludeSSIDs; Tailscale get tailscale; AppProxyProps get appProxyProps;
+ int? get currentProfileId; List<HotKeyAction> get hotKeyActions;@JsonKey(fromJson: AppSettingProps.safeFromJson) AppSettingProps get appSettingProps; DAVProps? get davProps; NetworkProps get networkProps; VpnProps get vpnProps;@JsonKey(fromJson: ThemeProps.safeFromJson) ThemeProps get themeProps; ProxiesStyleProps get proxiesStyleProps;@JsonKey(name: 'windowGeometry') WindowProps get windowProps; PatchClashConfig get patchClashConfig; List<String> get excludeSSIDs; Tailscale get tailscale; List<Tailscale> get tailscales; AppProxyProps get appProxyProps;
 /// Create a copy of Config
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4828,20 +4843,20 @@ $ConfigCopyWith<Config> get copyWith => _$ConfigCopyWithImpl<Config>(this as Con
 @override
 bool operator ==(Object other) {
   final _this = this as Config;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Config&&(identical(other.currentProfileId, _this.currentProfileId) || other.currentProfileId == _this.currentProfileId)&&const DeepCollectionEquality().equals(other.hotKeyActions, _this.hotKeyActions)&&(identical(other.appSettingProps, _this.appSettingProps) || other.appSettingProps == _this.appSettingProps)&&(identical(other.davProps, _this.davProps) || other.davProps == _this.davProps)&&(identical(other.networkProps, _this.networkProps) || other.networkProps == _this.networkProps)&&(identical(other.vpnProps, _this.vpnProps) || other.vpnProps == _this.vpnProps)&&(identical(other.themeProps, _this.themeProps) || other.themeProps == _this.themeProps)&&(identical(other.proxiesStyleProps, _this.proxiesStyleProps) || other.proxiesStyleProps == _this.proxiesStyleProps)&&(identical(other.windowProps, _this.windowProps) || other.windowProps == _this.windowProps)&&(identical(other.patchClashConfig, _this.patchClashConfig) || other.patchClashConfig == _this.patchClashConfig)&&const DeepCollectionEquality().equals(other.excludeSSIDs, _this.excludeSSIDs)&&(identical(other.tailscale, _this.tailscale) || other.tailscale == _this.tailscale)&&(identical(other.appProxyProps, _this.appProxyProps) || other.appProxyProps == _this.appProxyProps));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Config&&(identical(other.currentProfileId, _this.currentProfileId) || other.currentProfileId == _this.currentProfileId)&&const DeepCollectionEquality().equals(other.hotKeyActions, _this.hotKeyActions)&&(identical(other.appSettingProps, _this.appSettingProps) || other.appSettingProps == _this.appSettingProps)&&(identical(other.davProps, _this.davProps) || other.davProps == _this.davProps)&&(identical(other.networkProps, _this.networkProps) || other.networkProps == _this.networkProps)&&(identical(other.vpnProps, _this.vpnProps) || other.vpnProps == _this.vpnProps)&&(identical(other.themeProps, _this.themeProps) || other.themeProps == _this.themeProps)&&(identical(other.proxiesStyleProps, _this.proxiesStyleProps) || other.proxiesStyleProps == _this.proxiesStyleProps)&&(identical(other.windowProps, _this.windowProps) || other.windowProps == _this.windowProps)&&(identical(other.patchClashConfig, _this.patchClashConfig) || other.patchClashConfig == _this.patchClashConfig)&&const DeepCollectionEquality().equals(other.excludeSSIDs, _this.excludeSSIDs)&&(identical(other.tailscale, _this.tailscale) || other.tailscale == _this.tailscale)&&const DeepCollectionEquality().equals(other.tailscales, _this.tailscales)&&(identical(other.appProxyProps, _this.appProxyProps) || other.appProxyProps == _this.appProxyProps));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Config;
-  return Object.hash(runtimeType,_this.currentProfileId,const DeepCollectionEquality().hash(_this.hotKeyActions),_this.appSettingProps,_this.davProps,_this.networkProps,_this.vpnProps,_this.themeProps,_this.proxiesStyleProps,_this.windowProps,_this.patchClashConfig,const DeepCollectionEquality().hash(_this.excludeSSIDs),_this.tailscale,_this.appProxyProps);
+  return Object.hash(runtimeType,_this.currentProfileId,const DeepCollectionEquality().hash(_this.hotKeyActions),_this.appSettingProps,_this.davProps,_this.networkProps,_this.vpnProps,_this.themeProps,_this.proxiesStyleProps,_this.windowProps,_this.patchClashConfig,const DeepCollectionEquality().hash(_this.excludeSSIDs),_this.tailscale,const DeepCollectionEquality().hash(_this.tailscales),_this.appProxyProps);
 }
 
 @override
 String toString() {
   final _this = this as Config;
-  return 'Config(currentProfileId: ${_this.currentProfileId}, hotKeyActions: ${_this.hotKeyActions}, appSettingProps: ${_this.appSettingProps}, davProps: ${_this.davProps}, networkProps: ${_this.networkProps}, vpnProps: ${_this.vpnProps}, themeProps: ${_this.themeProps}, proxiesStyleProps: ${_this.proxiesStyleProps}, windowProps: ${_this.windowProps}, patchClashConfig: ${_this.patchClashConfig}, excludeSSIDs: ${_this.excludeSSIDs}, tailscale: ${_this.tailscale}, appProxyProps: ${_this.appProxyProps})';
+  return 'Config(currentProfileId: ${_this.currentProfileId}, hotKeyActions: ${_this.hotKeyActions}, appSettingProps: ${_this.appSettingProps}, davProps: ${_this.davProps}, networkProps: ${_this.networkProps}, vpnProps: ${_this.vpnProps}, themeProps: ${_this.themeProps}, proxiesStyleProps: ${_this.proxiesStyleProps}, windowProps: ${_this.windowProps}, patchClashConfig: ${_this.patchClashConfig}, excludeSSIDs: ${_this.excludeSSIDs}, tailscale: ${_this.tailscale}, tailscales: ${_this.tailscales}, appProxyProps: ${_this.appProxyProps})';
 }
 
 
@@ -4852,7 +4867,7 @@ abstract mixin class $ConfigCopyWith<$Res>  {
   factory $ConfigCopyWith(Config value, $Res Function(Config) _then) = _$ConfigCopyWithImpl;
 @useResult
 $Res call({
- int? currentProfileId, List<HotKeyAction> hotKeyActions,@JsonKey(fromJson: AppSettingProps.safeFromJson) AppSettingProps appSettingProps, DAVProps? davProps, NetworkProps networkProps, VpnProps vpnProps,@JsonKey(fromJson: ThemeProps.safeFromJson) ThemeProps themeProps, ProxiesStyleProps proxiesStyleProps,@JsonKey(name: 'windowGeometry') WindowProps windowProps, PatchClashConfig patchClashConfig, List<String> excludeSSIDs, Tailscale tailscale, AppProxyProps appProxyProps
+ int? currentProfileId, List<HotKeyAction> hotKeyActions,@JsonKey(fromJson: AppSettingProps.safeFromJson) AppSettingProps appSettingProps, DAVProps? davProps, NetworkProps networkProps, VpnProps vpnProps,@JsonKey(fromJson: ThemeProps.safeFromJson) ThemeProps themeProps, ProxiesStyleProps proxiesStyleProps,@JsonKey(name: 'windowGeometry') WindowProps windowProps, PatchClashConfig patchClashConfig, List<String> excludeSSIDs, Tailscale tailscale, List<Tailscale> tailscales, AppProxyProps appProxyProps
 });
 
 
@@ -4869,7 +4884,7 @@ class _$ConfigCopyWithImpl<$Res>
 
 /// Create a copy of Config
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? currentProfileId = freezed,Object? hotKeyActions = null,Object? appSettingProps = null,Object? davProps = freezed,Object? networkProps = null,Object? vpnProps = null,Object? themeProps = null,Object? proxiesStyleProps = null,Object? windowProps = null,Object? patchClashConfig = null,Object? excludeSSIDs = null,Object? tailscale = null,Object? appProxyProps = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? currentProfileId = freezed,Object? hotKeyActions = null,Object? appSettingProps = null,Object? davProps = freezed,Object? networkProps = null,Object? vpnProps = null,Object? themeProps = null,Object? proxiesStyleProps = null,Object? windowProps = null,Object? patchClashConfig = null,Object? excludeSSIDs = null,Object? tailscale = null,Object? tailscales = null,Object? appProxyProps = null,}) {
   return _then(Config(
 currentProfileId: freezed == currentProfileId ? _self.currentProfileId : currentProfileId // ignore: cast_nullable_to_non_nullable
 as int?,hotKeyActions: null == hotKeyActions ? _self.hotKeyActions : hotKeyActions // ignore: cast_nullable_to_non_nullable
@@ -4883,7 +4898,8 @@ as ProxiesStyleProps,windowProps: null == windowProps ? _self.windowProps : wind
 as WindowProps,patchClashConfig: null == patchClashConfig ? _self.patchClashConfig : patchClashConfig // ignore: cast_nullable_to_non_nullable
 as PatchClashConfig,excludeSSIDs: null == excludeSSIDs ? _self.excludeSSIDs : excludeSSIDs // ignore: cast_nullable_to_non_nullable
 as List<String>,tailscale: null == tailscale ? _self.tailscale : tailscale // ignore: cast_nullable_to_non_nullable
-as Tailscale,appProxyProps: null == appProxyProps ? _self.appProxyProps : appProxyProps // ignore: cast_nullable_to_non_nullable
+as Tailscale,tailscales: null == tailscales ? _self.tailscales : tailscales // ignore: cast_nullable_to_non_nullable
+as List<Tailscale>,appProxyProps: null == appProxyProps ? _self.appProxyProps : appProxyProps // ignore: cast_nullable_to_non_nullable
 as AppProxyProps,
   ));
 }
@@ -5062,10 +5078,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? currentProfileId,  List<HotKeyAction> hotKeyActions, @JsonKey(fromJson: AppSettingProps.safeFromJson)  AppSettingProps appSettingProps,  DAVProps? davProps,  NetworkProps networkProps,  VpnProps vpnProps, @JsonKey(fromJson: ThemeProps.safeFromJson)  ThemeProps themeProps,  ProxiesStyleProps proxiesStyleProps, @JsonKey(name: 'windowGeometry')  WindowProps windowProps,  PatchClashConfig patchClashConfig,  List<String> excludeSSIDs,  Tailscale tailscale,  AppProxyProps appProxyProps)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? currentProfileId,  List<HotKeyAction> hotKeyActions, @JsonKey(fromJson: AppSettingProps.safeFromJson)  AppSettingProps appSettingProps,  DAVProps? davProps,  NetworkProps networkProps,  VpnProps vpnProps, @JsonKey(fromJson: ThemeProps.safeFromJson)  ThemeProps themeProps,  ProxiesStyleProps proxiesStyleProps, @JsonKey(name: 'windowGeometry')  WindowProps windowProps,  PatchClashConfig patchClashConfig,  List<String> excludeSSIDs,  Tailscale tailscale,  List<Tailscale> tailscales,  AppProxyProps appProxyProps)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Config() when $default != null:
-return $default(_that.currentProfileId,_that.hotKeyActions,_that.appSettingProps,_that.davProps,_that.networkProps,_that.vpnProps,_that.themeProps,_that.proxiesStyleProps,_that.windowProps,_that.patchClashConfig,_that.excludeSSIDs,_that.tailscale,_that.appProxyProps);case _:
+return $default(_that.currentProfileId,_that.hotKeyActions,_that.appSettingProps,_that.davProps,_that.networkProps,_that.vpnProps,_that.themeProps,_that.proxiesStyleProps,_that.windowProps,_that.patchClashConfig,_that.excludeSSIDs,_that.tailscale,_that.tailscales,_that.appProxyProps);case _:
   return orElse();
 
 }
@@ -5083,10 +5099,10 @@ return $default(_that.currentProfileId,_that.hotKeyActions,_that.appSettingProps
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? currentProfileId,  List<HotKeyAction> hotKeyActions, @JsonKey(fromJson: AppSettingProps.safeFromJson)  AppSettingProps appSettingProps,  DAVProps? davProps,  NetworkProps networkProps,  VpnProps vpnProps, @JsonKey(fromJson: ThemeProps.safeFromJson)  ThemeProps themeProps,  ProxiesStyleProps proxiesStyleProps, @JsonKey(name: 'windowGeometry')  WindowProps windowProps,  PatchClashConfig patchClashConfig,  List<String> excludeSSIDs,  Tailscale tailscale,  AppProxyProps appProxyProps)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? currentProfileId,  List<HotKeyAction> hotKeyActions, @JsonKey(fromJson: AppSettingProps.safeFromJson)  AppSettingProps appSettingProps,  DAVProps? davProps,  NetworkProps networkProps,  VpnProps vpnProps, @JsonKey(fromJson: ThemeProps.safeFromJson)  ThemeProps themeProps,  ProxiesStyleProps proxiesStyleProps, @JsonKey(name: 'windowGeometry')  WindowProps windowProps,  PatchClashConfig patchClashConfig,  List<String> excludeSSIDs,  Tailscale tailscale,  List<Tailscale> tailscales,  AppProxyProps appProxyProps)  $default,) {final _that = this;
 switch (_that) {
 case _Config():
-return $default(_that.currentProfileId,_that.hotKeyActions,_that.appSettingProps,_that.davProps,_that.networkProps,_that.vpnProps,_that.themeProps,_that.proxiesStyleProps,_that.windowProps,_that.patchClashConfig,_that.excludeSSIDs,_that.tailscale,_that.appProxyProps);case _:
+return $default(_that.currentProfileId,_that.hotKeyActions,_that.appSettingProps,_that.davProps,_that.networkProps,_that.vpnProps,_that.themeProps,_that.proxiesStyleProps,_that.windowProps,_that.patchClashConfig,_that.excludeSSIDs,_that.tailscale,_that.tailscales,_that.appProxyProps);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -5103,10 +5119,10 @@ return $default(_that.currentProfileId,_that.hotKeyActions,_that.appSettingProps
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? currentProfileId,  List<HotKeyAction> hotKeyActions, @JsonKey(fromJson: AppSettingProps.safeFromJson)  AppSettingProps appSettingProps,  DAVProps? davProps,  NetworkProps networkProps,  VpnProps vpnProps, @JsonKey(fromJson: ThemeProps.safeFromJson)  ThemeProps themeProps,  ProxiesStyleProps proxiesStyleProps, @JsonKey(name: 'windowGeometry')  WindowProps windowProps,  PatchClashConfig patchClashConfig,  List<String> excludeSSIDs,  Tailscale tailscale,  AppProxyProps appProxyProps)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? currentProfileId,  List<HotKeyAction> hotKeyActions, @JsonKey(fromJson: AppSettingProps.safeFromJson)  AppSettingProps appSettingProps,  DAVProps? davProps,  NetworkProps networkProps,  VpnProps vpnProps, @JsonKey(fromJson: ThemeProps.safeFromJson)  ThemeProps themeProps,  ProxiesStyleProps proxiesStyleProps, @JsonKey(name: 'windowGeometry')  WindowProps windowProps,  PatchClashConfig patchClashConfig,  List<String> excludeSSIDs,  Tailscale tailscale,  List<Tailscale> tailscales,  AppProxyProps appProxyProps)?  $default,) {final _that = this;
 switch (_that) {
 case _Config() when $default != null:
-return $default(_that.currentProfileId,_that.hotKeyActions,_that.appSettingProps,_that.davProps,_that.networkProps,_that.vpnProps,_that.themeProps,_that.proxiesStyleProps,_that.windowProps,_that.patchClashConfig,_that.excludeSSIDs,_that.tailscale,_that.appProxyProps);case _:
+return $default(_that.currentProfileId,_that.hotKeyActions,_that.appSettingProps,_that.davProps,_that.networkProps,_that.vpnProps,_that.themeProps,_that.proxiesStyleProps,_that.windowProps,_that.patchClashConfig,_that.excludeSSIDs,_that.tailscale,_that.tailscales,_that.appProxyProps);case _:
   return null;
 
 }
@@ -5117,8 +5133,8 @@ return $default(_that.currentProfileId,_that.hotKeyActions,_that.appSettingProps
 /// @nodoc
 @JsonSerializable()
 
-class _Config implements Config {
-  const _Config({this.currentProfileId,  List<HotKeyAction> hotKeyActions = const [], @JsonKey(fromJson: AppSettingProps.safeFromJson) this.appSettingProps = defaultAppSettingProps, this.davProps, this.networkProps = defaultNetworkProps, this.vpnProps = defaultVpnProps, @JsonKey(fromJson: ThemeProps.safeFromJson) required this.themeProps, this.proxiesStyleProps = defaultProxiesStyleProps, @JsonKey(name: 'windowGeometry') this.windowProps = defaultWindowProps, this.patchClashConfig = defaultClashConfig,  List<String> excludeSSIDs = const [], this.tailscale = defaultTailscale, this.appProxyProps = defaultAppProxyProps}): _hotKeyActions = hotKeyActions,_excludeSSIDs = excludeSSIDs;
+class _Config extends Config {
+  const _Config({this.currentProfileId,  List<HotKeyAction> hotKeyActions = const [], @JsonKey(fromJson: AppSettingProps.safeFromJson) this.appSettingProps = defaultAppSettingProps, this.davProps, this.networkProps = defaultNetworkProps, this.vpnProps = defaultVpnProps, @JsonKey(fromJson: ThemeProps.safeFromJson) required this.themeProps, this.proxiesStyleProps = defaultProxiesStyleProps, @JsonKey(name: 'windowGeometry') this.windowProps = defaultWindowProps, this.patchClashConfig = defaultClashConfig,  List<String> excludeSSIDs = const [], this.tailscale = defaultTailscale,  List<Tailscale> tailscales = const <Tailscale>[], this.appProxyProps = defaultAppProxyProps}): _hotKeyActions = hotKeyActions,_excludeSSIDs = excludeSSIDs,_tailscales = tailscales,super._();
   factory _Config.fromJson(Map<String, dynamic> json) => _$ConfigFromJson(json);
 
 @override final  int? currentProfileId;
@@ -5145,6 +5161,13 @@ class _Config implements Config {
 }
 
 @override@JsonKey() final  Tailscale tailscale;
+ final  List<Tailscale> _tailscales;
+@override@JsonKey() List<Tailscale> get tailscales {
+  if (_tailscales is EqualUnmodifiableListView) return _tailscales;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_tailscales);
+}
+
 @override@JsonKey() final  AppProxyProps appProxyProps;
 
 /// Create a copy of Config
@@ -5160,18 +5183,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Config&&(identical(other.currentProfileId, currentProfileId) || other.currentProfileId == currentProfileId)&&const DeepCollectionEquality().equals(other.hotKeyActions, _hotKeyActions)&&(identical(other.appSettingProps, appSettingProps) || other.appSettingProps == appSettingProps)&&(identical(other.davProps, davProps) || other.davProps == davProps)&&(identical(other.networkProps, networkProps) || other.networkProps == networkProps)&&(identical(other.vpnProps, vpnProps) || other.vpnProps == vpnProps)&&(identical(other.themeProps, themeProps) || other.themeProps == themeProps)&&(identical(other.proxiesStyleProps, proxiesStyleProps) || other.proxiesStyleProps == proxiesStyleProps)&&(identical(other.windowProps, windowProps) || other.windowProps == windowProps)&&(identical(other.patchClashConfig, patchClashConfig) || other.patchClashConfig == patchClashConfig)&&const DeepCollectionEquality().equals(other.excludeSSIDs, _excludeSSIDs)&&(identical(other.tailscale, tailscale) || other.tailscale == tailscale)&&(identical(other.appProxyProps, appProxyProps) || other.appProxyProps == appProxyProps));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Config&&(identical(other.currentProfileId, currentProfileId) || other.currentProfileId == currentProfileId)&&const DeepCollectionEquality().equals(other.hotKeyActions, _hotKeyActions)&&(identical(other.appSettingProps, appSettingProps) || other.appSettingProps == appSettingProps)&&(identical(other.davProps, davProps) || other.davProps == davProps)&&(identical(other.networkProps, networkProps) || other.networkProps == networkProps)&&(identical(other.vpnProps, vpnProps) || other.vpnProps == vpnProps)&&(identical(other.themeProps, themeProps) || other.themeProps == themeProps)&&(identical(other.proxiesStyleProps, proxiesStyleProps) || other.proxiesStyleProps == proxiesStyleProps)&&(identical(other.windowProps, windowProps) || other.windowProps == windowProps)&&(identical(other.patchClashConfig, patchClashConfig) || other.patchClashConfig == patchClashConfig)&&const DeepCollectionEquality().equals(other.excludeSSIDs, _excludeSSIDs)&&(identical(other.tailscale, tailscale) || other.tailscale == tailscale)&&const DeepCollectionEquality().equals(other.tailscales, _tailscales)&&(identical(other.appProxyProps, appProxyProps) || other.appProxyProps == appProxyProps));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,currentProfileId,const DeepCollectionEquality().hash(_hotKeyActions),appSettingProps,davProps,networkProps,vpnProps,themeProps,proxiesStyleProps,windowProps,patchClashConfig,const DeepCollectionEquality().hash(_excludeSSIDs),tailscale,appProxyProps);
+    return Object.hash(runtimeType,currentProfileId,const DeepCollectionEquality().hash(_hotKeyActions),appSettingProps,davProps,networkProps,vpnProps,themeProps,proxiesStyleProps,windowProps,patchClashConfig,const DeepCollectionEquality().hash(_excludeSSIDs),tailscale,const DeepCollectionEquality().hash(_tailscales),appProxyProps);
 }
 
 @override
 String toString() {
-    return 'Config(currentProfileId: $currentProfileId, hotKeyActions: $hotKeyActions, appSettingProps: $appSettingProps, davProps: $davProps, networkProps: $networkProps, vpnProps: $vpnProps, themeProps: $themeProps, proxiesStyleProps: $proxiesStyleProps, windowProps: $windowProps, patchClashConfig: $patchClashConfig, excludeSSIDs: $excludeSSIDs, tailscale: $tailscale, appProxyProps: $appProxyProps)';
+    return 'Config(currentProfileId: $currentProfileId, hotKeyActions: $hotKeyActions, appSettingProps: $appSettingProps, davProps: $davProps, networkProps: $networkProps, vpnProps: $vpnProps, themeProps: $themeProps, proxiesStyleProps: $proxiesStyleProps, windowProps: $windowProps, patchClashConfig: $patchClashConfig, excludeSSIDs: $excludeSSIDs, tailscale: $tailscale, tailscales: $tailscales, appProxyProps: $appProxyProps)';
 }
 
 
@@ -5182,7 +5205,7 @@ abstract mixin class _$ConfigCopyWith<$Res> implements $ConfigCopyWith<$Res> {
   factory _$ConfigCopyWith(_Config value, $Res Function(_Config) _then) = __$ConfigCopyWithImpl;
 @override @useResult
 $Res call({
- int? currentProfileId, List<HotKeyAction> hotKeyActions,@JsonKey(fromJson: AppSettingProps.safeFromJson) AppSettingProps appSettingProps, DAVProps? davProps, NetworkProps networkProps, VpnProps vpnProps,@JsonKey(fromJson: ThemeProps.safeFromJson) ThemeProps themeProps, ProxiesStyleProps proxiesStyleProps,@JsonKey(name: 'windowGeometry') WindowProps windowProps, PatchClashConfig patchClashConfig, List<String> excludeSSIDs, Tailscale tailscale, AppProxyProps appProxyProps
+ int? currentProfileId, List<HotKeyAction> hotKeyActions,@JsonKey(fromJson: AppSettingProps.safeFromJson) AppSettingProps appSettingProps, DAVProps? davProps, NetworkProps networkProps, VpnProps vpnProps,@JsonKey(fromJson: ThemeProps.safeFromJson) ThemeProps themeProps, ProxiesStyleProps proxiesStyleProps,@JsonKey(name: 'windowGeometry') WindowProps windowProps, PatchClashConfig patchClashConfig, List<String> excludeSSIDs, Tailscale tailscale, List<Tailscale> tailscales, AppProxyProps appProxyProps
 });
 
 
@@ -5199,7 +5222,7 @@ class __$ConfigCopyWithImpl<$Res>
 
 /// Create a copy of Config
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? currentProfileId = freezed,Object? hotKeyActions = null,Object? appSettingProps = null,Object? davProps = freezed,Object? networkProps = null,Object? vpnProps = null,Object? themeProps = null,Object? proxiesStyleProps = null,Object? windowProps = null,Object? patchClashConfig = null,Object? excludeSSIDs = null,Object? tailscale = null,Object? appProxyProps = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? currentProfileId = freezed,Object? hotKeyActions = null,Object? appSettingProps = null,Object? davProps = freezed,Object? networkProps = null,Object? vpnProps = null,Object? themeProps = null,Object? proxiesStyleProps = null,Object? windowProps = null,Object? patchClashConfig = null,Object? excludeSSIDs = null,Object? tailscale = null,Object? tailscales = null,Object? appProxyProps = null,}) {
   return _then(_Config(
 currentProfileId: freezed == currentProfileId ? _self.currentProfileId : currentProfileId // ignore: cast_nullable_to_non_nullable
 as int?,hotKeyActions: null == hotKeyActions ? _self._hotKeyActions : hotKeyActions // ignore: cast_nullable_to_non_nullable
@@ -5213,7 +5236,8 @@ as ProxiesStyleProps,windowProps: null == windowProps ? _self.windowProps : wind
 as WindowProps,patchClashConfig: null == patchClashConfig ? _self.patchClashConfig : patchClashConfig // ignore: cast_nullable_to_non_nullable
 as PatchClashConfig,excludeSSIDs: null == excludeSSIDs ? _self._excludeSSIDs : excludeSSIDs // ignore: cast_nullable_to_non_nullable
 as List<String>,tailscale: null == tailscale ? _self.tailscale : tailscale // ignore: cast_nullable_to_non_nullable
-as Tailscale,appProxyProps: null == appProxyProps ? _self.appProxyProps : appProxyProps // ignore: cast_nullable_to_non_nullable
+as Tailscale,tailscales: null == tailscales ? _self._tailscales : tailscales // ignore: cast_nullable_to_non_nullable
+as List<Tailscale>,appProxyProps: null == appProxyProps ? _self.appProxyProps : appProxyProps // ignore: cast_nullable_to_non_nullable
 as AppProxyProps,
   ));
 }

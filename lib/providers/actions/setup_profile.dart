@@ -69,6 +69,19 @@ class SetupProfileBuilder {
                 _ref.read(profileProvider(profileId))?.scriptId,
           )
         : Recipe(source: await _writeSource(setupState, customDoc!));
+    String? defaultHostname;
+    Future<String> readDefaultHostname() async {
+      final cached = defaultHostname;
+      if (cached != null) return cached;
+      final resolved = await _ref.read(tailnetDefaultHostnameProvider.future);
+      defaultHostname = resolved;
+      return resolved;
+    }
+
+    final tailscales = <Tailscale>[
+      for (final account in inputs.resolvedTailscales)
+        await account.withDefaultHostname(readDefaultHostname),
+    ];
     final basePatch = recipePatchOf(
       PatchInputs(
         patchConfig: inputs.patchConfig,
@@ -80,9 +93,8 @@ class SetupProfileBuilder {
         authentication: inputs.authentication.credentials,
         exitTargets: setupState.exitTargets,
         mitmModules: setupState.mitmModules,
-        tailscale: await inputs.tailscale.withDefaultHostname(
-          () => _ref.read(tailnetDefaultHostnameProvider.future),
-        ),
+        tailscale: primaryTailscaleOf(tailscales),
+        tailscales: tailscales,
       ),
     );
     final appProxyPatches = await _buildAppProxyPatches(

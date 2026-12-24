@@ -1759,6 +1759,30 @@
       "total": {}
     }
   },
+  "tailscaleAccounts": "Accounts",
+  "tailscaleAddAccount": "Add account",
+  "tailscaleEditAccount": "Edit account",
+  "tailscaleDeleteAccount": "Delete account",
+  "tailscaleDeleteAccountConfirm": "Delete Tailscale account “{name}”?",
+  "@tailscaleDeleteAccountConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tailscaleAccountName": "Account name",
+  "tailscaleAccountId": "Account ID",
+  "tailscaleAccountIdHint": "Letters, numbers, - and _",
+  "tailscaleAccountIdInvalid": "Account ID must start with a letter or number and contain only letters, numbers, - or _.",
+  "tailscaleAccountIdDuplicate": "This account ID is already in use.",
+  "tailscaleOutboundName": "Outbound name",
+  "tailscaleOutboundDuplicate": "This outbound name is reserved or already in use.",
+  "tailscaleStateDir": "State directory",
+  "tailscaleAutoClaimIp": "Auto-route tailnet IPs",
+  "tailscaleAutoClaimIpDesc": "When off, avoids 100.64.0.0/10 overlap across multiple tailnets. MagicDNS and rule routing still work.",
+  "tailscaleMultiRoutingNote": "Each account registers its own outbound and can be referenced as ts://<outbound> in DNS nameserver-policy.",
+  "tailscaleNoAccounts": "No Tailscale accounts configured.",
   "trustSubscription": "Trust this subscription",
   "trustSubscriptionDesc": "A trusted subscription keeps its inbounds, which may be open to your local network without authentication. Trust only your own config or a source you trust.",
   "ignoredInbounds": "{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}",

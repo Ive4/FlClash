@@ -6,6 +6,7 @@ const ApplyKey appliedKey = (
   digest: 'd',
   recipe: Recipe(source: 'profile.yaml'),
   tailscaleInbound: TailscaleInbound(),
+  tailscaleInbounds: <String, TailscaleInbound>{},
   host: <String, Object?>{},
   options: CoreOptions(testUrl: 'https://a.test'),
 );

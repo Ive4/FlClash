@@ -5086,6 +5086,61 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get tailscaleAccounts => '账号';
+
+  @override
+  String get tailscaleAddAccount => '添加账号';
+
+  @override
+  String get tailscaleEditAccount => '编辑账号';
+
+  @override
+  String get tailscaleDeleteAccount => '删除账号';
+
+  @override
+  String tailscaleDeleteAccountConfirm(String name) {
+    return '删除 Tailscale 账号「$name」？';
+  }
+
+  @override
+  String get tailscaleAccountName => '账号名称';
+
+  @override
+  String get tailscaleAccountId => '账号 ID';
+
+  @override
+  String get tailscaleAccountIdHint => '仅限字母、数字、- 和 _';
+
+  @override
+  String get tailscaleAccountIdInvalid => '账号 ID 需以字母或数字开头，且只能包含字母、数字、- 或 _。';
+
+  @override
+  String get tailscaleAccountIdDuplicate => '此账号 ID 已被使用。';
+
+  @override
+  String get tailscaleOutboundName => '出站名称';
+
+  @override
+  String get tailscaleOutboundDuplicate => '此出站名称为保留名称或已被使用。';
+
+  @override
+  String get tailscaleStateDir => '状态目录';
+
+  @override
+  String get tailscaleAutoClaimIp => '自动接管 Tailnet IP';
+
+  @override
+  String get tailscaleAutoClaimIpDesc =>
+      '关闭后可避免多个 tailnet 之间的 100.64.0.0/10 地址冲突，MagicDNS 与规则分流仍正常工作。';
+
+  @override
+  String get tailscaleMultiRoutingNote =>
+      '每个账号会注册独立出站，并可在 DNS nameserver-policy 中使用 ts://<outbound> 引用。';
+
+  @override
+  String get tailscaleNoAccounts => '尚未配置 Tailscale 账号。';
+
+  @override
   String get trustSubscription => '信任此订阅';
 
   @override

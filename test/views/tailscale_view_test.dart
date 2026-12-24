@@ -1,15 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/core/core.dart';
-import 'package:fl_clash/models/models.dart'
-    show
-        Tailscale,
-        TailscaleInbound,
-        Profile,
-        ProfileOverrides,
-        SetupState,
-        CoreOptions,
-        TunDisabled;
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/ui/scaffold/scaffold.dart';
 import 'package:mocktail/mocktail.dart';
@@ -42,13 +34,15 @@ void _apply(ProviderContainer scoped, Tailscale active) {
         script: null,
         overrides: ProfileOverrides(),
       ),
-      scoped.read(configInputsProvider).copyWith(tailscale: active),
+      scoped
+          .read(configInputsProvider)
+          .copyWith(tailscale: active, tailscales: [active]),
       const CoreOptions(testUrl: 'https://example.org'),
     ),
   ));
 }
 
-class _ExitSelection extends TailnetExit {
+class _ExitSelection extends TailnetExitFor {
   final selected = <String?>[];
 
   @override
@@ -68,7 +62,10 @@ void main() {
   Future<ProviderContainer> pumpView(
     WidgetTester tester, {
     List<Override> overrides = const [],
-    Widget view = const TailscaleView(isAndroid: true),
+    Widget view = const TailscaleAccountView(
+      accountId: defaultTailscaleAccountId,
+      isAndroid: true,
+    ),
   }) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1;
@@ -105,11 +102,14 @@ void main() {
   testWidgets('the TUN off note follows the saved TUN option', (tester) async {
     final container = await pumpView(
       tester,
-      view: const TailscaleView(isAndroid: false),
+      view: const TailscaleAccountView(
+        accountId: defaultTailscaleAccountId,
+        isAndroid: false,
+      ),
     );
     final note = find.text(
       tester
-          .element(find.byType(TailscaleView))
+          .element(find.byType(TailscaleAccountView))
           .appLocalizations
           .meshTunOffNote,
     );
@@ -131,20 +131,21 @@ void main() {
     final container = await pumpView(
       tester,
       overrides: [
-        tailscaleSettingProvider.overrideWithBuild(
-          (_, _) => const Tailscale(
-            enable: true,
-            inbound: TailscaleInbound(tcp: [22]),
-          ),
+        tailscalesSettingProvider.overrideWithBuild(
+          (_, _) => const [
+            Tailscale(enable: true, inbound: TailscaleInbound(tcp: [22])),
+          ],
         ),
-        tailnetStatusProvider.overrideWith(
+        tailnetStatusForProvider(defaultTailscaleAccountId).overrideWith(
           (_) => Stream.value(const MeshStatus(state: MeshState.running)),
         ),
       ],
     );
     TailscaleInbound saved() =>
         container.read(tailscaleSettingProvider).inbound;
-    final l = tester.element(find.byType(TailscaleView)).appLocalizations;
+    final l = tester
+        .element(find.byType(TailscaleAccountView))
+        .appLocalizations;
     expect(find.text(l.tailnetInboundPortsNote), findsOneWidget);
     expect(find.text('22'), findsOneWidget);
     expect(find.text(l.none), findsOneWidget);
@@ -310,7 +311,10 @@ void main() {
         );
     await tester.pumpAndSettle();
 
-    expect(find.text('laptop'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(ListRow), matching: find.text('laptop')),
+      findsOneWidget,
+    );
     expect(find.text('https://hs.example.com'), findsOneWidget);
     expect(find.text('••••••••'), findsOneWidget);
     expect(find.textContaining('empty uses'), findsNothing);
@@ -323,10 +327,10 @@ void main() {
       final container = await pumpView(
         tester,
         overrides: [
-          tailscaleSettingProvider.overrideWithBuild(
-            (_, _) => const Tailscale(enable: true),
+          tailscalesSettingProvider.overrideWithBuild(
+            (_, _) => const [Tailscale(enable: true)],
           ),
-          tailnetStatusProvider.overrideWith(
+          tailnetStatusForProvider(defaultTailscaleAccountId).overrideWith(
             (_) => Stream.value(const MeshStatus(state: MeshState.running)),
           ),
         ],
@@ -377,13 +381,20 @@ void main() {
         final scoped = await pumpView(
           tester,
           view: menu
-              ? const TailnetView()
-              : const TailscaleView(isAndroid: true),
+              ? const TailnetView(accountId: defaultTailscaleAccountId)
+              : const TailscaleAccountView(
+                  accountId: defaultTailscaleAccountId,
+                  isAndroid: true,
+                ),
           overrides: [
-            tailscaleSettingProvider.overrideWithBuild((_, _) => active),
-            tailnetStatusProvider.overrideWith((_) => events.stream),
+            tailscalesSettingProvider.overrideWithBuild((_, _) => [active]),
+            tailnetStatusForProvider(
+              defaultTailscaleAccountId,
+            ).overrideWith((_) => events.stream),
             isStartProvider.overrideWithValue(true),
-            tailnetExitProvider.overrideWith(() => exit),
+            tailnetExitForProvider(
+              defaultTailscaleAccountId,
+            ).overrideWith(() => exit),
           ],
         );
         _apply(scoped, active);
@@ -445,8 +456,8 @@ void main() {
     final container = await pumpView(
       tester,
       overrides: [
-        tailscaleSettingProvider.overrideWithBuild((_, _) => active),
-        tailnetStatusProvider.overrideWith(
+        tailscalesSettingProvider.overrideWithBuild((_, _) => [active]),
+        tailnetStatusForProvider(defaultTailscaleAccountId).overrideWith(
           (_) => Stream.value(const MeshStatus(state: MeshState.running)),
         ),
       ],
@@ -469,8 +480,10 @@ void main() {
       final scoped = await pumpView(
         tester,
         overrides: [
-          tailscaleSettingProvider.overrideWithBuild((_, _) => active),
-          tailnetStatusProvider.overrideWith((_) => events.stream),
+          tailscalesSettingProvider.overrideWithBuild((_, _) => [active]),
+          tailnetStatusForProvider(
+            defaultTailscaleAccountId,
+          ).overrideWith((_) => events.stream),
         ],
       );
       _apply(scoped, active);
@@ -484,7 +497,11 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(scoped.read(tailscaleSettingProvider), active);
-      await tester.drag(find.byType(Switch).at(2), const Offset(60, 0));
+      final acceptSwitch = find.descendant(
+        of: find.ancestor(of: title, matching: find.byType(ListRow)).first,
+        matching: find.byType(Switch),
+      );
+      await tester.drag(acceptSwitch, const Offset(60, 0));
       await tester.pumpAndSettle();
       expect(find.text('Change and reconnect'), findsOneWidget);
       await tester.tap(find.text('Change and reconnect'));
@@ -497,7 +514,7 @@ void main() {
         find.textContaining('192.168.0.0/16', findRichText: true),
         findsNothing,
       );
-      final root = tester.element(find.byType(TailscaleView));
+      final root = tester.element(find.byType(TailscaleAccountView));
       final scaffold = tester.element(find.byType(Scaffold).last);
       final rebuilt = <Element>[];
       debugOnRebuildDirtyWidget = (element, _) => rebuilt.add(element);
@@ -525,8 +542,8 @@ void main() {
     final scoped = await pumpView(
       tester,
       overrides: [
-        tailscaleSettingProvider.overrideWithBuild((_, _) => saved),
-        tailnetStatusProvider.overrideWith(
+        tailscalesSettingProvider.overrideWithBuild((_, _) => [saved]),
+        tailnetStatusForProvider(defaultTailscaleAccountId).overrideWith(
           (_) => Stream.value(const MeshStatus(state: MeshState.running)),
         ),
       ],
@@ -563,7 +580,7 @@ void main() {
         tester,
         view: const TailnetView(),
         overrides: [
-          tailscaleSettingProvider.overrideWithBuild((_, _) => saved),
+          tailscalesSettingProvider.overrideWithBuild((_, _) => [saved]),
         ],
       );
       await tester.tap(find.text('Clear'));

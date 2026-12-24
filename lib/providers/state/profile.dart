@@ -77,6 +77,7 @@ Future<ClashConfig> clashConfig(Ref ref, int profileId) async {
 
 @Riverpod(retry: _noRetry)
 Future<TailnetProxies> tailnetTargets(Ref ref, int id) async {
+  final extraReserved = ref.watch(meshOutboundsProvider);
   final type = ref.watch(profileProvider(id).select((p) => p?.type));
   if (type == ProfileType.custom) {
     final groups = ref.watch(proxyGroupsProvider(id)).requireValue;
@@ -90,10 +91,13 @@ Future<TailnetProxies> tailnetTargets(Ref ref, int id) async {
         for (final p in proxies)
           if (names.contains(p.name)) p.definition,
       ],
-    });
+    }, extraReserved: extraReserved);
   }
   final preview = await ref.watch(sourcePreviewProvider(id).future);
-  return tailnetProxiesOf(preview == null ? const {} : _outboundsOf(preview));
+  return tailnetProxiesOf(
+    preview == null ? const {} : _outboundsOf(preview),
+    extraReserved: extraReserved,
+  );
 }
 
 @Riverpod(retry: _noRetry)
@@ -120,6 +124,8 @@ ProfileOverrides profileOverrides(Ref ref, int? profileId) {
           patchClashConfigProvider.select(
             (state) => ProfileOverrides(
               tailscaleDialerProxy: profile?.overrides.tailscaleDialerProxy,
+              tailscaleDialerProxies:
+                  profile?.overrides.tailscaleDialerProxies ?? const {},
               dns: state.dns,
               dnsOverrideKeys: state.dnsOverrideKeys.intersection(
                 DnsOverrideKey.normalProfileKeys,

@@ -194,14 +194,20 @@ abstract class SharedState with _$SharedState {
 /// Everything the profile build takes from the settings.
 @freezed
 abstract class ConfigInputs with _$ConfigInputs {
+  const ConfigInputs._();
+
   const factory ConfigInputs({
     required PatchClashConfig patchConfig,
     required bool appendSystemDns,
     required bool bypassPrivateRoute,
     required AuthenticationProps authentication,
-    required Tailscale tailscale,
+    @Default(defaultTailscale) Tailscale tailscale,
+    @Default(<Tailscale>[]) List<Tailscale> tailscales,
     @Default(defaultAppProxyProps) AppProxyProps appProxy,
   }) = _ConfigInputs;
+
+  List<Tailscale> get resolvedTailscales =>
+      tailscales.isNotEmpty ? tailscales : [tailscale];
 }
 
 /// A module as the Core is handed it in `mitm.modules`, with what the profile

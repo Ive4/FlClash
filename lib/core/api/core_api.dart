@@ -231,16 +231,22 @@ abstract interface class CoreApi {
 
   /// The tailnet as it stands, with traffic counters, which change without a
   /// [watchTailnet] event.
-  Future<MeshStatus> tailnetStatus();
+  Future<MeshStatus> tailnetStatus({String? id});
 
-  Stream<MeshStatus> watchTailnet();
+  Future<List<MeshStatus>> listTailnets();
 
-  Future<void> logoutTailnet();
+  Stream<MeshStatus> watchTailnet({String? id});
+
+  Future<void> logoutTailnet({String? id});
 
   /// Asks for a new login link, which arrives through [watchTailnet].
-  Future<void> loginTailnet();
+  Future<void> loginTailnet({String? id});
 
-  Future<MeshPingResult> pingPeer(String addr, {required Duration timeout});
+  Future<MeshPingResult> pingPeer(
+    String addr, {
+    required Duration timeout,
+    String? id,
+  });
 
   Future<void> startEngine();
 
@@ -253,6 +259,7 @@ abstract interface class CoreApi {
     required CoreOptionsArg options,
     required HostSettings host,
     required JsonMap tailscaleInbound,
+    Map<String, JsonMap>? tailscaleInbounds,
     int? generation,
   });
 

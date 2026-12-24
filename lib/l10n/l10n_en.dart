@@ -5375,6 +5375,64 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tailscaleAccounts => 'Accounts';
+
+  @override
+  String get tailscaleAddAccount => 'Add account';
+
+  @override
+  String get tailscaleEditAccount => 'Edit account';
+
+  @override
+  String get tailscaleDeleteAccount => 'Delete account';
+
+  @override
+  String tailscaleDeleteAccountConfirm(String name) {
+    return 'Delete Tailscale account “$name”?';
+  }
+
+  @override
+  String get tailscaleAccountName => 'Account name';
+
+  @override
+  String get tailscaleAccountId => 'Account ID';
+
+  @override
+  String get tailscaleAccountIdHint => 'Letters, numbers, - and _';
+
+  @override
+  String get tailscaleAccountIdInvalid =>
+      'Account ID must start with a letter or number and contain only letters, numbers, - or _.';
+
+  @override
+  String get tailscaleAccountIdDuplicate =>
+      'This account ID is already in use.';
+
+  @override
+  String get tailscaleOutboundName => 'Outbound name';
+
+  @override
+  String get tailscaleOutboundDuplicate =>
+      'This outbound name is reserved or already in use.';
+
+  @override
+  String get tailscaleStateDir => 'State directory';
+
+  @override
+  String get tailscaleAutoClaimIp => 'Auto-route tailnet IPs';
+
+  @override
+  String get tailscaleAutoClaimIpDesc =>
+      'When off, avoids 100.64.0.0/10 overlap across multiple tailnets. MagicDNS and rule routing still work.';
+
+  @override
+  String get tailscaleMultiRoutingNote =>
+      'Each account registers its own outbound and can be referenced as ts://<outbound> in DNS nameserver-policy.';
+
+  @override
+  String get tailscaleNoAccounts => 'No Tailscale accounts configured.';
+
+  @override
   String get trustSubscription => 'Trust this subscription';
 
   @override

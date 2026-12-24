@@ -21,6 +21,9 @@ JsonMap _object(Object? value) => value as JsonMap;
 
 const _tailnet = {'network': 'tailscale'};
 
+JsonMap _tailnetParams({String? id}) =>
+    id == null ? _tailnet : {..._tailnet, 'id': id};
+
 /// [CoreApi] over a JSON-RPC session.
 final class RpcCoreApi implements CoreApi {
   final CoreClient client;
@@ -107,18 +110,28 @@ final class RpcCoreApi implements CoreApi {
   }
 
   @override
-  Future<MeshStatus> tailnetStatus() => _call(
+  Future<MeshStatus> tailnetStatus({String? id}) => _call(
     'mesh.status',
     (r) => MeshStatus.fromJson(_object(r)),
+    params: _tailnetParams(id: id),
+  );
+
+  @override
+  Future<List<MeshStatus>> listTailnets() => _call(
+    'mesh.list',
+    (r) => [
+      for (final item in _object(r)['accounts'] as List? ?? const [])
+        MeshStatus.fromJson(_object(item)),
+    ],
     params: _tailnet,
   );
 
   @override
-  Stream<MeshStatus> watchTailnet() {
+  Stream<MeshStatus> watchTailnet({String? id}) {
     return client
         .watch<MeshStatus, MeshStatus>(
           'mesh.watch',
-          params: _tailnet,
+          params: _tailnetParams(id: id),
           decodeSnapshot: (r) => MeshStatus.fromJson(_object(r)),
           decodeEvent: MeshStatus.fromJson,
         )
@@ -126,22 +139,27 @@ final class RpcCoreApi implements CoreApi {
   }
 
   @override
-  Future<void> logoutTailnet() => _command('mesh.logout', params: _tailnet);
+  Future<void> logoutTailnet({String? id}) =>
+      _command('mesh.logout', params: _tailnetParams(id: id));
 
   @override
-  Future<void> loginTailnet() => _command('mesh.login', params: _tailnet);
+  Future<void> loginTailnet({String? id}) =>
+      _command('mesh.login', params: _tailnetParams(id: id));
 
   @override
-  Future<MeshPingResult> pingPeer(String addr, {required Duration timeout}) =>
-      _call(
-        'mesh.ping',
-        (r) => MeshPingResult.fromJson(_object(r)),
-        params: {
-          ..._tailnet,
-          'addr': addr,
-          'timeoutMs': timeout.inMilliseconds,
-        },
-      );
+  Future<MeshPingResult> pingPeer(
+    String addr, {
+    required Duration timeout,
+    String? id,
+  }) => _call(
+    'mesh.ping',
+    (r) => MeshPingResult.fromJson(_object(r)),
+    params: {
+      ..._tailnetParams(id: id),
+      'addr': addr,
+      'timeoutMs': timeout.inMilliseconds,
+    },
+  );
 
   @override
   Future<void> startEngine() => _command('engine.start');
@@ -156,6 +174,7 @@ final class RpcCoreApi implements CoreApi {
     required CoreOptionsArg options,
     required HostSettings host,
     required JsonMap tailscaleInbound,
+    Map<String, JsonMap>? tailscaleInbounds,
     int? generation,
   }) {
     final (kind, fields) = profile.source;
@@ -171,6 +190,8 @@ final class RpcCoreApi implements CoreApi {
             'options': options.toJson(),
             'host': host.toJson(),
             'tailscaleInbound': tailscaleInbound,
+            if (tailscaleInbounds != null && tailscaleInbounds.isNotEmpty)
+              'tailscaleInbounds': tailscaleInbounds,
           },
         },
       },

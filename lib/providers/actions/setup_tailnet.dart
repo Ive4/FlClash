@@ -9,13 +9,15 @@ mixin _SetupTailnet on _$SetupAction {
   CoreController get _core;
   Future<SetupResult> _applyQueued({bool silence});
 
-  bool _accepts(TailnetPick pick) {
+  String get _primaryTailscaleId => ref.read(tailscaleSettingProvider).id;
+
+  bool _accepts(TailnetPick pick, String accountId) {
     final (:profile, :name, :valid) = pick;
     final row = ref.read(currentProfileProvider);
     if (!valid() ||
         row?.id != profile.id ||
-        row?.overrides.tailscaleDialerProxy !=
-            profile.overrides.tailscaleDialerProxy) {
+        row?.overrides.dialerProxyFor(accountId) !=
+            profile.overrides.dialerProxyFor(accountId)) {
       return false;
     }
     if (name == null) return true;
@@ -26,6 +28,7 @@ mixin _SetupTailnet on _$SetupAction {
   Future<void> updateTailnet(
     Object Function(Tailscale) select,
     Tailscale Function(Tailscale) edit, {
+    String? accountId,
     TailnetPick? pick,
     required Future<bool> Function(
       MeshState? state,
@@ -34,14 +37,16 @@ mixin _SetupTailnet on _$SetupAction {
     )
     confirm,
   }) async {
-    final original = ref.read(tailscaleSettingProvider);
+    final targetId = accountId ?? _primaryTailscaleId;
+    final original = ref.read(tailnetAccountProvider(targetId));
+    if (original == null) return;
     final proposed = edit(original);
     if (pick == null && original == proposed) return;
     final asked = _runMark;
     final session = _core.session;
     if (proposed.enable &&
         (proposed.hostname.isEmpty ||
-            appliedTailnet?.hostname.isEmpty == true)) {
+            appliedTailnetFor(targetId)?.hostname.isEmpty == true)) {
       try {
         await ref.read(tailnetDefaultHostnameProvider.future);
       } catch (_) {
@@ -65,7 +70,8 @@ mixin _SetupTailnet on _$SetupAction {
             _core.session != session) {
           return null;
         }
-        final current = ref.read(tailscaleSettingProvider);
+        final current = ref.read(tailnetAccountProvider(targetId));
+        if (current == null) return null;
         final boundToNetwork =
             original.enable ||
             current.enable ||
@@ -74,17 +80,20 @@ mixin _SetupTailnet on _$SetupAction {
             boundToNetwork && current.registration != original.registration) {
           return null;
         }
-        if (pick != null && !_accepts(pick)) return null;
+        if (pick != null && !_accepts(pick, targetId)) return null;
         final next = edit(current);
         final active =
             ref.read(coreStatusProvider) == CoreStatus.connected && run.settled
-            ? appliedTailnet
+            ? appliedTailnetFor(targetId)
             : null;
         final status = active?.enable == true
-            ? ref.read(tailnetStatusProvider).current
+            ? ref.read(tailnetStatusForProvider(targetId)).current
             : null;
         final via = switch (globalState.appliedConfig) {
-          AppliedRunning(:final via) when pick != null => via,
+          AppliedRunning(:final built, :final via) when pick != null =>
+            targetId == _primaryTailscaleId
+                ? via
+                : built.inputs.$1.overrides.dialerProxyFor(targetId),
           _ => null,
         };
         final evidence = (
@@ -106,13 +115,18 @@ mixin _SetupTailnet on _$SetupAction {
           return evidence;
         }
         if (pick == null) {
-          ref.read(tailscaleSettingProvider.notifier).value = next;
+          ref
+              .read(tailscalesSettingProvider.notifier)
+              .updateAccount(targetId, (_) => next);
         } else {
           final profiles = ref.read(profilesProvider.notifier);
           profiles.updateProfile(
             pick.profile.id,
             (p) => p.copyWith(
-              overrides: p.overrides.copyWith(tailscaleDialerProxy: pick.name),
+              overrides: p.overrides.withTailscaleDialerProxy(
+                targetId,
+                pick.name,
+              ),
             ),
           );
           if (current.enable) applyProfileDebounce(silence: true);
@@ -146,14 +160,35 @@ mixin _SetupTailnet on _$SetupAction {
     return resolve(active) == resolve(next);
   }
 
-  Future<bool> selectTailnetExit(MeshPeer? peer) async {
-    final wanted = ref.read(tailscaleSettingProvider);
+  Future<void> logoutTailnet({String? accountId}) async {
+    final targetId = accountId ?? _primaryTailscaleId;
+    final rpcId = tailnetRpcId(ref.read(tailscalesSettingProvider), targetId);
+    await _core.api.logoutTailnet(id: rpcId);
+  }
+
+  Future<void> removeTailscaleAccount(String accountId) async {
+    await _setupScheduler.run(() async {
+      final accounts = ref.read(tailscalesSettingProvider);
+      final removed = accounts.where((a) => a.id == accountId).firstOrNull;
+      if (removed == null) return;
+      ref.read(tailscalesSettingProvider.notifier).removeAccount(accountId);
+      if (removed.enable && ref.read(isStartProvider)) {
+        applyProfileDebounce(silence: true);
+      }
+    });
+  }
+
+  Future<bool> selectTailnetExit(MeshPeer? peer, {String? accountId}) async {
+    final targetId = accountId ?? _primaryTailscaleId;
+    final wanted = ref.read(tailnetAccountProvider(targetId));
+    if (wanted == null) return false;
     final address = peer?.addrs.firstOrNull ?? '';
     final run = _runMark.request;
     final session = _core.session;
-    final node = ref.read(tailnetStatusProvider).current?.localNode;
+    final statusProvider = tailnetStatusForProvider(targetId);
+    final node = ref.read(statusProvider).current?.localNode;
     late final ProviderSubscription<AsyncValue<MeshStatus?>> watch;
-    watch = ref.listen(tailnetStatusProvider, (_, next) {
+    watch = ref.listen(statusProvider, (_, next) {
       if (next.current?.state != MeshState.running ||
           next.current?.localNode != node) {
         watch.close();
@@ -163,8 +198,8 @@ mixin _SetupTailnet on _$SetupAction {
       if (watch.closed ||
           run != _runMark.request ||
           _core.session != session ||
-          ref.read(tailscaleSettingProvider) != wanted ||
-          !ref.read(tailnetAppliedProvider)) {
+          ref.read(tailnetAccountProvider(targetId)) != wanted ||
+          !ref.read(tailnetAppliedForProvider(targetId))) {
         return false;
       }
       final status = watch.read().current;
@@ -184,12 +219,16 @@ mixin _SetupTailnet on _$SetupAction {
     try {
       return await _setupScheduler.run(() async {
         if (!eligible()) return false;
-        final settings = ref.read(tailscaleSettingProvider.notifier);
-        settings.update((current) => current.copyWith(exitNode: address));
+        final settings = ref.read(tailscalesSettingProvider.notifier);
+        settings.updateAccount(
+          targetId,
+          (current) => current.copyWith(exitNode: address),
+        );
         if (await _applyQueued(silence: true) is SetupApplied) return true;
         // A Core that never answered may have taken it.
         if (globalState.appliedConfig is! AppliedUnknown) {
-          settings.update(
+          settings.updateAccount(
+            targetId,
             (current) => current.exitNode == address
                 ? current.copyWith(exitNode: wanted.exitNode)
                 : current,

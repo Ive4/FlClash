@@ -65,12 +65,14 @@ ConfigInputs configInputs(Ref ref) {
       ),
     ),
   );
+  final tailscales = ref.watch(tailscalesSettingProvider);
   return ConfigInputs(
     patchConfig: ref.watch(patchClashConfigProvider),
     appendSystemDns: network.appendSystemDns,
     bypassPrivateRoute: network.bypassPrivateRoute,
     authentication: network.authentication,
-    tailscale: ref.watch(tailscaleSettingProvider),
+    tailscale: primaryTailscaleOf(tailscales),
+    tailscales: tailscales,
     appProxy: ref.watch(appProxySettingProvider),
   );
 }

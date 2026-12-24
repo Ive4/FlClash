@@ -641,6 +641,11 @@ abstract class TailscaleInbound with _$TailscaleInbound {
 @freezed
 abstract class Tailscale with _$Tailscale {
   const factory Tailscale({
+    @Default(defaultTailscaleAccountId) String id,
+    @Default('') String label,
+    @Default(tailscaleOutbound) String outbound,
+    @Default('') String stateDir,
+    @Default(true) bool autoClaimIp,
     @Default(false) bool enable,
     @Default('') String hostname,
     @Default('') String authKey,
@@ -656,14 +661,71 @@ abstract class Tailscale with _$Tailscale {
       _$TailscaleFromJson(json);
 }
 
+const defaultTailscaleAccountId = 'default';
 const tailscaleOutbound = 'TAILSCALE';
+const reservedTailscaleOutbounds = {
+  'DIRECT',
+  'REJECT',
+  'REJECT-DROP',
+  'PASS',
+  'COMPATIBLE',
+  'GLOBAL',
+};
+final tailscaleAccountIdPattern = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$');
 
 List<String> meshOutboundsOf(bool tailscale) => [
   if (tailscale) tailscaleOutbound,
 ];
 
+Tailscale primaryTailscaleOf(List<Tailscale> accounts) => accounts.firstWhere(
+  (account) => account.id == defaultTailscaleAccountId,
+  orElse: () => accounts.isEmpty ? const Tailscale() : accounts.first,
+);
+
+List<String> meshOutboundsOfAccounts(List<Tailscale> accounts) {
+  final seen = <String>{};
+  return [
+    for (final account in accounts)
+      if (account.enable && seen.add(account.effectiveOutbound))
+        account.effectiveOutbound,
+  ];
+}
+
 extension TailscaleExt on Tailscale {
-  List<String> get outbounds => meshOutboundsOf(enable);
+  String get effectiveOutbound {
+    final trimmed = outbound.trim();
+    if (trimmed.isNotEmpty &&
+        (trimmed != tailscaleOutbound || id == defaultTailscaleAccountId)) {
+      return trimmed;
+    }
+    return id == defaultTailscaleAccountId
+        ? tailscaleOutbound
+        : '$tailscaleOutbound-${id.toUpperCase()}';
+  }
+
+  String get effectiveStateDir {
+    final trimmed = stateDir.trim();
+    if (trimmed.isNotEmpty) return trimmed;
+    return id == defaultTailscaleAccountId ? 'tailscale' : 'tailscale/$id';
+  }
+
+  String get displayName {
+    final trimmedLabel = label.trim();
+    if (trimmedLabel.isNotEmpty) return trimmedLabel;
+    final trimmedHost = hostname.trim();
+    if (trimmedHost.isNotEmpty) return trimmedHost;
+    return id;
+  }
+
+  bool get isLegacyDefaultAccount {
+    final trimmedDir = stateDir.trim();
+    return id == defaultTailscaleAccountId &&
+        effectiveOutbound == tailscaleOutbound &&
+        (trimmedDir.isEmpty || trimmedDir == 'tailscale') &&
+        autoClaimIp;
+  }
+
+  List<String> get outbounds => [if (enable) effectiveOutbound];
 
   TailscaleInbound openInbound({required bool developerBuild}) =>
       enable && !developerBuild ? inbound : const TailscaleInbound();
@@ -677,15 +739,29 @@ extension TailscaleExt on Tailscale {
     return copyWith(hostname: await defaultHostname());
   }
 
-  Map<String, Object> coreJson() => {
-    'enable': true,
-    'accept-routes': acceptRoutes,
-    'ephemeral': ephemeral,
-    'exit-node-allow-lan-access': exitNodeAllowLanAccess,
-    if (hostname.isNotEmpty) 'hostname': hostname,
-    if (authKey.isNotEmpty) 'auth-key': authKey,
-    if (controlUrl.isNotEmpty) 'control-url': controlUrl,
-    if (exitNode.isNotEmpty) 'exit-node': exitNode,
+  Map<String, Object> coreJson({String? dialerProxy}) {
+    final trimmedDir = stateDir.trim();
+    return {
+      'enable': true,
+      'accept-routes': acceptRoutes,
+      'ephemeral': ephemeral,
+      'exit-node-allow-lan-access': exitNodeAllowLanAccess,
+      if (hostname.isNotEmpty) 'hostname': hostname,
+      if (authKey.isNotEmpty) 'auth-key': authKey,
+      if (controlUrl.isNotEmpty) 'control-url': controlUrl,
+      if (exitNode.isNotEmpty) 'exit-node': exitNode,
+      if (trimmedDir.isNotEmpty) 'state-dir': trimmedDir,
+      if (!autoClaimIp) 'auto-claim-ip': false,
+      if (dialerProxy != null && dialerProxy.isNotEmpty)
+        'dialer-proxy': dialerProxy,
+    };
+  }
+
+  Map<String, Object> tailnetEntryJson({String? dialerProxy}) => {
+    'id': id,
+    'outbound': effectiveOutbound,
+    ...coreJson(dialerProxy: dialerProxy),
+    if (stateDir.trim().isEmpty) 'state-dir': effectiveStateDir,
   };
 }
 
@@ -702,6 +778,8 @@ String _dnsLabel(String name) => String.fromCharCodes(name.codeUnits.take(63))
 
 @freezed
 abstract class Config with _$Config {
+  const Config._();
+
   const factory Config({
     int? currentProfileId,
     @Default([]) List<HotKeyAction> hotKeyActions,
@@ -720,16 +798,22 @@ abstract class Config with _$Config {
     @Default(defaultClashConfig) PatchClashConfig patchClashConfig,
     @Default([]) List<String> excludeSSIDs,
     @Default(defaultTailscale) Tailscale tailscale,
+    @Default(<Tailscale>[]) List<Tailscale> tailscales,
     @Default(defaultAppProxyProps) AppProxyProps appProxyProps,
   }) = _Config;
+
+  List<Tailscale> get resolvedTailscales =>
+      tailscales.isNotEmpty ? tailscales : [tailscale];
 
   factory Config.fromJson(Map<String, Object?> json) =>
       decodeSalvaging('config', json, Config.strictFromJson);
 
   factory Config.strictFromJson(Map<String, Object?> json) =>
-      _withLegacyOverrideDns(
-        _$ConfigFromJson(_withLegacyTestUrl(_withLegacyRouteMode(json))),
-        json,
+      _withResolvedTailscales(
+        _withLegacyOverrideDns(
+          _$ConfigFromJson(_withLegacyTestUrl(_withLegacyRouteMode(json))),
+          json,
+        ),
       );
 
   factory Config.realFromJson(Map<String, Object?>? json) {
@@ -745,6 +829,14 @@ abstract class Config with _$Config {
     }
     return Config.fromJson(json);
   }
+}
+
+Config _withResolvedTailscales(Config config) {
+  if (config.tailscales.isEmpty) {
+    final primary = config.tailscale;
+    return config.copyWith(tailscale: primary, tailscales: [primary]);
+  }
+  return config.copyWith(tailscale: primaryTailscaleOf(config.tailscales));
 }
 
 const _legacyOverrideDnsKey = 'overrideDns';

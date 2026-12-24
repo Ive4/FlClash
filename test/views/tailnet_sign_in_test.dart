@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/models/models.dart' show defaultTailscaleAccountId;
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -82,7 +83,9 @@ void main() {
         mitmModulesToAgreeProvider.overrideWith((ref) => []),
         tailnetDefaultHostnameProvider.overrideWith((_) async => 'mi-11'),
         isStartProvider.overrideWithValue(true),
-        tailnetAppliedProvider.overrideWithValue(true),
+        tailnetAppliedForProvider(
+          defaultTailscaleAccountId,
+        ).overrideWithValue(true),
       ],
     );
     addTearDown(container.dispose);

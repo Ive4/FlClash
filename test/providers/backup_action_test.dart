@@ -863,6 +863,89 @@ void main() {
       }
     });
 
+    test(
+      'strips auth keys on export and preserves secrets per account id on restore',
+      () async {
+        const localDefault = Tailscale(
+          id: 'default',
+          enable: true,
+          authKey: 'local-default-key',
+          inbound: TailscaleInbound(tcp: [22]),
+        );
+        const localWork = Tailscale(
+          id: 'work',
+          enable: true,
+          authKey: 'local-work-key',
+          inbound: TailscaleInbound(udp: [5353]),
+        );
+        final source = buildContainer();
+        source.read(tailscalesSettingProvider.notifier).value = const [
+          Tailscale(
+            id: 'default',
+            enable: true,
+            hostname: 'home-new',
+            authKey: 'export-default-secret',
+            inbound: TailscaleInbound(tcp: [99]),
+          ),
+          Tailscale(
+            id: 'work',
+            enable: true,
+            hostname: 'work-new',
+            authKey: 'export-work-secret',
+            inbound: TailscaleInbound(tcp: [88]),
+          ),
+          Tailscale(
+            id: 'guest',
+            enable: true,
+            hostname: 'guest-box',
+            authKey: 'export-guest-secret',
+            inbound: TailscaleInbound(tcp: [77]),
+          ),
+        ];
+        final kept = Directory.systemTemp.createTempSync('flclash-backup-ts-');
+        addTearDown(() => kept.deleteSync(recursive: true));
+        final archivePath = join(kept.path, 'ts.zip');
+        await actionOf(source).backup((path) async {
+          File(path).copySync(archivePath);
+          return true;
+        });
+        final archive = ZipDecoder().decodeBytes(
+          File(archivePath).readAsBytesSync(),
+        );
+        final jsonText = utf8.decode(
+          archive.findFile(configJsonName)!.content as List<int>,
+        );
+        final exported = jsonDecode(jsonText) as Map<String, Object?>;
+        final exportedAccounts = (exported['tailscales']! as List)
+            .cast<Map<String, Object?>>();
+        for (final account in exportedAccounts) {
+          expect(account['authKey'], '');
+        }
+
+        final target = buildContainer();
+        target.read(tailscalesSettingProvider.notifier).value = const [
+          localDefault,
+          localWork,
+        ];
+        await actionOf(
+          target,
+        ).applyRestore(MigrationData(configMap: exported), RestoreOption.all);
+        final restored = {
+          for (final account in target.read(tailscalesSettingProvider))
+            account.id: account,
+        };
+        expect(restored['default']?.hostname, 'home-new');
+        expect(restored['default']?.authKey, 'local-default-key');
+        expect(restored['default']?.inbound, const TailscaleInbound(tcp: [22]));
+        expect(restored['work']?.hostname, 'work-new');
+        expect(restored['work']?.authKey, 'local-work-key');
+        expect(restored['work']?.inbound, const TailscaleInbound(udp: [5353]));
+        expect(restored['guest']?.hostname, 'guest-box');
+        expect(restored['guest']?.authKey, '');
+        expect(restored['guest']?.inbound, const TailscaleInbound());
+      },
+    );
+
     test('keeps the picked apps when the backup lists none', () async {
       final configMap = configMapOf(buildContainer());
       const picked = AccessControlProps(

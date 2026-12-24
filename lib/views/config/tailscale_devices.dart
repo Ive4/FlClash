@@ -14,12 +14,16 @@ const _pingTimeout = Duration(seconds: 5);
 DateTime _time(int millis) => DateTime.fromMillisecondsSinceEpoch(millis);
 
 class TailnetDevices extends ConsumerWidget {
-  const TailnetDevices({super.key});
+  const TailnetDevices({super.key, this.accountId});
+
+  final String? accountId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
-    final status = ref.watch(tailnetStatusProvider).current;
+    final String effectiveId =
+        accountId ?? ref.watch(tailscaleSettingProvider.select((s) => s.id));
+    final status = ref.watch(tailnetStatusForProvider(effectiveId)).current;
     final names = {
       if (status != null)
         for (final peer in status.peers) peer.id: status.nameOf(peer),
@@ -42,6 +46,7 @@ class TailnetDevices extends ConsumerWidget {
     final online = peers.where((p) => p.online).toList();
     final offline = peers.where((p) => !p.online).toList();
     Widget row(MeshPeer peer) => _PeerItem(
+      accountId: effectiveId,
       peer: peer,
       name: names[peer.id]!,
       isExit: peer.id == status?.exitNode,
@@ -67,12 +72,14 @@ class TailnetDevices extends ConsumerWidget {
 
 class _PeerItem extends StatelessWidget {
   const _PeerItem({
+    required this.accountId,
     required this.peer,
     required this.name,
     required this.isExit,
     super.key,
   });
 
+  final String accountId;
   final MeshPeer peer;
   final String name;
   final bool isExit;
@@ -107,21 +114,25 @@ class _PeerItem extends StatelessWidget {
         ],
       ),
       onTap: () => unawaited(
-        showNestedSheet<void>(context, builder: (_) => _PeerSheet(id: peer.id)),
+        showNestedSheet<void>(
+          context,
+          builder: (_) => _PeerSheet(accountId: accountId, id: peer.id),
+        ),
       ),
     );
   }
 }
 
 class _PeerSheet extends ConsumerWidget {
-  const _PeerSheet({required this.id});
+  const _PeerSheet({required this.accountId, required this.id});
 
+  final String accountId;
   final String id;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final status = ref.watch(tailnetStatusProvider).current;
+    final status = ref.watch(tailnetStatusForProvider(accountId)).current;
     final peer = status?.peers.where((item) => item.id == id).firstOrNull;
     if (status == null || peer == null) {
       return DetailSheet(
@@ -194,7 +205,13 @@ class _PeerSheet extends ConsumerWidget {
             if (peer.online && address != null)
               generateSection(
                 last: true,
-                items: [_PingItem(address, key: ValueKey(address))],
+                items: [
+                  _PingItem(
+                    address,
+                    accountId: accountId,
+                    key: ValueKey((accountId, address)),
+                  ),
+                ],
               ),
           ],
         ),
@@ -204,9 +221,10 @@ class _PeerSheet extends ConsumerWidget {
 }
 
 class _PingItem extends ConsumerStatefulWidget {
-  const _PingItem(this.address, {super.key});
+  const _PingItem(this.address, {required this.accountId, super.key});
 
   final String address;
+  final String accountId;
 
   @override
   ConsumerState<_PingItem> createState() => _PingItemState();
@@ -225,10 +243,14 @@ class _PingItemState extends ConsumerState<_PingItem> {
     MeshPingResult? result;
     String? error;
     try {
+      final rpcId = tailnetRpcId(
+        ref.read(tailscalesSettingProvider),
+        widget.accountId,
+      );
       result = await ref
           .read(coreHandlerProvider)
           .api
-          .pingPeer(widget.address, timeout: _pingTimeout);
+          .pingPeer(widget.address, timeout: _pingTimeout, id: rpcId);
     } catch (e) {
       error = compactError(e);
     }

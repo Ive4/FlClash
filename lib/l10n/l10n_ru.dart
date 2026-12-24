@@ -5377,6 +5377,64 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get tailscaleAccounts => 'Аккаунты';
+
+  @override
+  String get tailscaleAddAccount => 'Добавить аккаунт';
+
+  @override
+  String get tailscaleEditAccount => 'Изменить аккаунт';
+
+  @override
+  String get tailscaleDeleteAccount => 'Удалить аккаунт';
+
+  @override
+  String tailscaleDeleteAccountConfirm(String name) {
+    return 'Удалить аккаунт Tailscale «$name»?';
+  }
+
+  @override
+  String get tailscaleAccountName => 'Название аккаунта';
+
+  @override
+  String get tailscaleAccountId => 'ID аккаунта';
+
+  @override
+  String get tailscaleAccountIdHint => 'Латинские буквы, цифры, - и _';
+
+  @override
+  String get tailscaleAccountIdInvalid =>
+      'ID аккаунта должен начинаться с латинской буквы или цифры и содержать только латинские буквы, цифры, - или _.';
+
+  @override
+  String get tailscaleAccountIdDuplicate =>
+      'Этот ID аккаунта уже используется.';
+
+  @override
+  String get tailscaleOutboundName => 'Имя выхода';
+
+  @override
+  String get tailscaleOutboundDuplicate =>
+      'Это имя выхода зарезервировано или уже используется.';
+
+  @override
+  String get tailscaleStateDir => 'Каталог состояния';
+
+  @override
+  String get tailscaleAutoClaimIp => 'Автомаршрутизация IP tailnet';
+
+  @override
+  String get tailscaleAutoClaimIpDesc =>
+      'При выключении предотвращает конфликт 100.64.0.0/10 между несколькими tailnet. MagicDNS и маршрутизация по правилам продолжают работать.';
+
+  @override
+  String get tailscaleMultiRoutingNote =>
+      'Каждый аккаунт регистрирует отдельный выход и доступен как ts://<outbound> в DNS nameserver-policy.';
+
+  @override
+  String get tailscaleNoAccounts => 'Аккаунты Tailscale не настроены.';
+
+  @override
   String get trustSubscription => 'Доверять этой подписке';
 
   @override

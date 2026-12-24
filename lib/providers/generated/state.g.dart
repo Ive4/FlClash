@@ -540,7 +540,7 @@ final class ConfigInputsProvider
   }
 }
 
-String _$configInputsHash() => r'c39c12d8226c80a74d5b2f30a6f24bec9aae87be';
+String _$configInputsHash() => r'deeb3a3a1839befd11c8a47e04ffc41b9f21894a';
 
 @ProviderFor(setupPatch)
 final setupPatchProvider = SetupPatchProvider._();
@@ -3764,7 +3764,7 @@ final class TailnetTargetsProvider
   }
 }
 
-String _$tailnetTargetsHash() => r'ef2942e7df2dee559ab9388c3e523f16b00d64e4';
+String _$tailnetTargetsHash() => r'4a9abf2f81c1ba9ae3dfb8c76576daba837b62fe';
 
 final class TailnetTargetsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<TailnetProxies>, int> {
@@ -3924,7 +3924,7 @@ final class ProfileOverridesProvider
   }
 }
 
-String _$profileOverridesHash() => r'4d29bd542231d1982668b2661aec39882d2a0297';
+String _$profileOverridesHash() => r'43c092895891928765356aef66bced3e5327a074';
 
 /// What the user set over the profile: a custom profile's own settings over
 /// the app's TUN overrides, or the app's overrides for any other profile.

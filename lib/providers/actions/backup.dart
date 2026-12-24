@@ -80,10 +80,16 @@ class BackupAction extends _$BackupAction {
       database.clashProvidersDao.query().get(),
       database.mitmModulesDao.query().get(),
     ).wait;
-    final configMap = ref
-        .read(configProvider)
-        .copyWith
-        .tailscale(authKey: '')
+    final config = ref.read(configProvider);
+    final sanitizedAccounts = [
+      for (final account in config.resolvedTailscales)
+        account.copyWith(authKey: ''),
+    ];
+    final configMap = config
+        .copyWith(
+          tailscale: primaryTailscaleOf(sanitizedAccounts),
+          tailscales: sanitizedAccounts,
+        )
         .toJson();
     configMap['version'] = await preferences.getVersion();
     final archivePath = join(workDir, 'backup.zip');
@@ -155,16 +161,23 @@ class BackupAction extends _$BackupAction {
       ref.read(appProxySettingProvider),
       isAndroid: system.isAndroid,
     );
+    final localById = {
+      for (final account in ref.read(tailscalesSettingProvider))
+        account.id: account,
+    };
+    final restoredAccounts = [
+      for (final account in config.resolvedTailscales)
+        if (localById[account.id] case final local?)
+          account.copyWith(authKey: local.authKey, inbound: local.inbound)
+        else
+          account.copyWith(authKey: '', inbound: const TailscaleInbound()),
+    ];
     writeConfig(
       ref,
       config.copyWith(
         davProps: config.davProps ?? ref.read(davSettingProvider),
-        // A backup carries no auth key, and another device's inbound ports
-        // grant nothing on this one.
-        tailscale: config.tailscale.copyWith(
-          authKey: ref.read(tailscaleSettingProvider).authKey,
-          inbound: ref.read(tailscaleSettingProvider).inbound,
-        ),
+        tailscale: primaryTailscaleOf(restoredAccounts),
+        tailscales: restoredAccounts,
         vpnProps: config.vpnProps.copyWith(
           accessControlProps: accessControlProps,
         ),

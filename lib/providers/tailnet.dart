@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -20,15 +21,39 @@ import 'state.dart';
 
 part 'generated/tailnet.g.dart';
 
+String? tailnetRpcId(List<Tailscale> accounts, String accountId) =>
+    accounts.length == 1 &&
+        accountId == defaultTailscaleAccountId &&
+        accounts.single.isLegacyDefaultAccount
+    ? null
+    : accountId;
+
+@riverpod
+List<Tailscale> enabledTailscales(Ref ref) {
+  return [
+    for (final account in ref.watch(tailscalesSettingProvider))
+      if (account.enable) account,
+  ];
+}
+
+@riverpod
+Tailscale? tailnetAccount(Ref ref, String accountId) {
+  return ref.watch(
+    tailscalesSettingProvider.select(
+      (list) => list.firstWhereOrNull((account) => account.id == accountId),
+    ),
+  );
+}
+
 @riverpod
 bool tailnetEnabled(Ref ref) {
-  return ref.watch(tailscaleSettingProvider.select((state) => state.enable));
+  return ref.watch(enabledTailscalesProvider.select((list) => list.isNotEmpty));
 }
 
 /// The outbounds the Core adds for the joined networks.
 @riverpod
 List<String> meshOutbounds(Ref ref) {
-  return meshOutboundsOf(ref.watch(tailnetEnabledProvider));
+  return meshOutboundsOfAccounts(ref.watch(tailscalesSettingProvider));
 }
 
 @riverpod
@@ -55,44 +80,96 @@ extension TailnetConfig on Tailscale {
   Tailscale get nodeSettings => withoutInbound.copyWith(exitNode: '');
 }
 
+List<Tailscale> get appliedTailnets => switch (globalState.appliedConfig) {
+  AppliedRunning(:final built) => built.inputs.$2.resolvedTailscales,
+  _ => const [],
+};
+
+Tailscale? appliedTailnetFor(String accountId) =>
+    appliedTailnets.firstWhereOrNull((account) => account.id == accountId);
+
 Tailscale? get appliedTailnet => switch (globalState.appliedConfig) {
-  AppliedRunning(:final built) => built.inputs.$2.tailscale,
+  AppliedRunning(:final built) => primaryTailscaleOf(
+    built.inputs.$2.resolvedTailscales,
+  ),
   _ => null,
 };
 
 @riverpod
-bool tailnetApplied(Ref ref) {
+bool tailnetAppliedFor(Ref ref, String accountId) {
   final wanted = ref.watch(
-    tailscaleSettingProvider.select((s) => s.nodeSettings),
+    tailnetAccountProvider(accountId).select((s) => s?.nodeSettings),
   );
-  return wanted.enable && appliedTailnet?.nodeSettings == wanted;
+  return wanted != null &&
+      wanted.enable &&
+      appliedTailnetFor(accountId)?.nodeSettings == wanted;
+}
+
+@riverpod
+bool tailnetApplied(Ref ref) {
+  final id = ref.watch(tailscaleSettingProvider.select((s) => s.id));
+  return ref.watch(tailnetAppliedForProvider(id));
+}
+
+@riverpod
+Stream<MeshStatus?> tailnetStatusFor(Ref ref, String accountId) {
+  final settings = ref.watch(
+    tailnetAccountProvider(accountId).select((s) => s?.nodeSettings),
+  );
+  if (settings == null ||
+      !settings.enable ||
+      !ref.watch(isStartProvider) ||
+      ref.watch(coreStatusProvider) != CoreStatus.connected ||
+      !ref.watch(tailnetAppliedForProvider(accountId))) {
+    return Stream.value(null);
+  }
+  final isLegacySingle = ref.watch(
+    tailscalesSettingProvider.select(
+      (list) =>
+          list.length == 1 &&
+          accountId == defaultTailscaleAccountId &&
+          list.single.isLegacyDefaultAccount,
+    ),
+  );
+  return ref
+      .watch(coreHandlerProvider)
+      .api
+      .watchTailnet(id: isLegacySingle ? null : accountId);
 }
 
 @riverpod
 Stream<MeshStatus?> tailnetStatus(Ref ref) {
-  final settings = ref.watch(
-    tailscaleSettingProvider.select((s) => s.nodeSettings),
-  );
-  if (!settings.enable ||
-      !ref.watch(isStartProvider) ||
-      ref.watch(coreStatusProvider) != CoreStatus.connected ||
-      !ref.watch(tailnetAppliedProvider)) {
-    return Stream.value(null);
+  final id = ref.watch(tailscaleSettingProvider.select((s) => s.id));
+  final controller = StreamController<MeshStatus?>();
+  void emit(AsyncValue<MeshStatus?> next) {
+    if (controller.isClosed) return;
+    switch (next) {
+      case AsyncData(:final value):
+        controller.add(value);
+      case AsyncError(:final error, :final stackTrace):
+        controller.addError(error, stackTrace);
+      case AsyncLoading():
+        break;
+    }
   }
-  return ref.watch(coreHandlerProvider).api.watchTailnet();
+
+  emit(ref.read(tailnetStatusForProvider(id)));
+  ref.listen(tailnetStatusForProvider(id), (_, next) => emit(next));
+  ref.onDispose(() => unawaited(controller.close()));
+  return controller.stream;
 }
 
 const _linkTimeout = Duration(seconds: 30);
 
 @Riverpod(keepAlive: true)
-class TailnetSignIn extends _$TailnetSignIn {
+class TailnetSignInFor extends _$TailnetSignInFor {
   @override
-  bool build() => false;
+  bool build(String accountId) => false;
 
   Future<void> signIn() async {
+    final statusProvider = tailnetStatusForProvider(accountId);
     if (state ||
-        ref.read(tailnetStatusProvider).current?.state !=
-            MeshState.needsLogin) {
+        ref.read(statusProvider).current?.state != MeshState.needsLogin) {
       return;
     }
     state = true;
@@ -107,7 +184,7 @@ class TailnetSignIn extends _$TailnetSignIn {
       if (ref.mounted) state = false;
     }
 
-    watch = ref.listen(tailnetStatusProvider, (previous, next) {
+    watch = ref.listen(statusProvider, (previous, next) {
       final status = next.current;
       if (status == null || status.state != MeshState.needsLogin) {
         stop();
@@ -123,7 +200,11 @@ class TailnetSignIn extends _$TailnetSignIn {
       if (!ready.isCompleted) ready.complete(null);
     });
     try {
-      await ref.read(coreHandlerProvider).api.loginTailnet();
+      final rpcId = tailnetRpcId(
+        ref.read(tailscalesSettingProvider),
+        accountId,
+      );
+      await ref.read(coreHandlerProvider).api.loginTailnet(id: rpcId);
       final url = await ready.future;
       timeout.cancel();
       if (watch.closed ||
@@ -162,19 +243,37 @@ class TailnetSignIn extends _$TailnetSignIn {
 }
 
 @Riverpod(keepAlive: true)
-class TailnetExit extends _$TailnetExit {
+class TailnetSignIn extends _$TailnetSignIn {
   @override
-  String? build() => null;
+  bool build() {
+    final id = ref.watch(tailscaleSettingProvider.select((s) => s.id));
+    return ref.watch(tailnetSignInForProvider(id));
+  }
+
+  Future<void> signIn() => ref
+      .read(
+        tailnetSignInForProvider(
+          ref.read(tailscaleSettingProvider).id,
+        ).notifier,
+      )
+      .signIn();
+}
+
+@Riverpod(keepAlive: true)
+class TailnetExitFor extends _$TailnetExitFor {
+  @override
+  String? build(String accountId) => null;
 
   Future<void> select(MeshPeer? peer) async {
     if (state != null) return;
     state = peer == null
         ? ''
-        : ref.read(tailnetStatusProvider).current?.nameOf(peer) ?? peer.name;
+        : ref.read(tailnetStatusForProvider(accountId)).current?.nameOf(peer) ??
+              peer.name;
     try {
       final applied = await ref
           .read(setupActionProvider.notifier)
-          .selectTailnetExit(peer);
+          .selectTailnetExit(peer, accountId: accountId);
       if (!applied) {
         dialogs.showBanner(
           currentAppLocalizations.tailnetCheckExit,
@@ -189,15 +288,33 @@ class TailnetExit extends _$TailnetExit {
   }
 }
 
+@Riverpod(keepAlive: true)
+class TailnetExit extends _$TailnetExit {
+  @override
+  String? build() {
+    final id = ref.watch(tailscaleSettingProvider.select((s) => s.id));
+    return ref.watch(tailnetExitForProvider(id));
+  }
+
+  Future<void> select(MeshPeer? peer) => ref
+      .read(
+        tailnetExitForProvider(ref.read(tailscaleSettingProvider).id).notifier,
+      )
+      .select(peer);
+}
+
 @riverpod
-TailnetPhase tailnetPhase(Ref ref) {
-  if (!ref.watch(tailnetEnabledProvider)) {
+TailnetPhase tailnetPhaseFor(Ref ref, String accountId) {
+  final enabled = ref.watch(
+    tailnetAccountProvider(accountId).select((s) => s?.enable ?? false),
+  );
+  if (!enabled) {
     return TailnetPhase.off;
   }
   if (!ref.watch(isStartProvider)) {
     return TailnetPhase.idle;
   }
-  final status = ref.watch(tailnetStatusProvider);
+  final status = ref.watch(tailnetStatusForProvider(accountId));
   if (status.hasError) return TailnetPhase.failed;
   return switch (status.current?.state) {
     null || MeshState.starting || MeshState.stopped =>
@@ -212,9 +329,21 @@ TailnetPhase tailnetPhase(Ref ref) {
 }
 
 @riverpod
-bool tailnetLive(Ref ref) {
-  final phase = ref.watch(tailnetPhaseProvider);
+TailnetPhase tailnetPhase(Ref ref) {
+  final id = ref.watch(tailscaleSettingProvider.select((s) => s.id));
+  return ref.watch(tailnetPhaseForProvider(id));
+}
+
+@riverpod
+bool tailnetLiveFor(Ref ref, String accountId) {
+  final phase = ref.watch(tailnetPhaseForProvider(accountId));
   return phase != TailnetPhase.off &&
       phase != TailnetPhase.idle &&
       ref.watch(heldCoreStatusProvider) != CoreStatus.disconnected;
+}
+
+@riverpod
+bool tailnetLive(Ref ref) {
+  final id = ref.watch(tailscaleSettingProvider.select((s) => s.id));
+  return ref.watch(tailnetLiveForProvider(id));
 }

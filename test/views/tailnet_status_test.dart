@@ -3,19 +3,17 @@ import 'dart:async';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/common/common.dart' show TailnetPhaseL10n;
 import 'package:fl_clash/enum/enum.dart' show CoreStatus, TailnetPhase;
-import 'package:fl_clash/models/models.dart' show Tailscale;
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/config/tailscale.dart';
 import 'package:fl_clash/views/dashboard/widgets/tailnet_hero.dart';
 import 'package:fl_clash/views/dashboard/widgets/tailnet_status.dart';
-import 'package:fl_clash/widgets/widgets.dart'
-    show Card, FigureCard, pushNestedPage;
+import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:prism_ui/prism_ui.dart' show ItemPosition, ItemPositionProvider;
 
 import '../helpers/core_mocks.dart';
 import '../helpers/test_app.dart';
@@ -43,18 +41,22 @@ void main() {
   late CoreMocks core;
   late StreamController<MeshStatus> snapshots;
 
-  Future<void> pump(
+  Future<ProviderContainer> pump(
     WidgetTester tester,
     Size size,
     MeshStatus status, {
     Widget view = const TailnetView(),
     bool paused = false,
+    List<Tailscale> accounts = const [Tailscale(enable: true)],
+    List<String> statusIds = const [defaultTailscaleAccountId],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     core = coreMocks();
     snapshots = StreamController.broadcast();
+    var latest = status;
+    addTearDown(snapshots.stream.listen((next) => latest = next).cancel);
     addTearDown(snapshots.close);
     when(() => core.api.tailnetStatus()).thenAnswer((_) async => status);
     final scoped = ProviderContainer(
@@ -64,10 +66,16 @@ void main() {
         isStartProvider.overrideWithValue(true),
         servicePausedProvider.overrideWithValue(paused),
         coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
-        tailscaleSettingProvider.overrideWithBuild(
-          (_, _) => const Tailscale(enable: true),
-        ),
-        tailnetStatusProvider.overrideWith((_) => snapshots.stream),
+        tailscalesSettingProvider.overrideWithBuild((_, _) => accounts),
+        for (final id in statusIds)
+          tailnetStatusForProvider(id).overrideWith(
+            (_) => Stream.multi((c) {
+              c.add(latest);
+              c.onCancel = snapshots.stream
+                  .listen(c.add, onError: c.addError)
+                  .cancel;
+            }),
+          ),
       ],
     );
     globalState.container = scoped;
@@ -81,6 +89,7 @@ void main() {
     );
     snapshots.add(status);
     await tester.pumpAndSettle();
+    return scoped;
   }
 
   for (final wide in [true, false]) {
@@ -126,7 +135,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Open settings'));
         await tester.pumpAndSettle();
-        expect(tester.getSize(find.byType(TailscaleView)).width, width);
+        expect(tester.getSize(find.byType(TailscaleAccountView)).width, width);
       },
     );
   }
@@ -165,7 +174,10 @@ void main() {
       const Size(390, 844),
       const MeshStatus(state: MeshState.starting),
       paused: true,
-      view: const TailscaleView(isAndroid: true),
+      view: const TailscaleAccountView(
+        accountId: defaultTailscaleAccountId,
+        isAndroid: true,
+      ),
     );
     expect(find.text('Suspended…'), findsOneWidget);
     expect(find.text('Connecting…'), findsNothing);
@@ -207,6 +219,9 @@ void main() {
     await tester.tap(find.text('Tailscale'));
     await tester.pumpAndSettle();
     expect(find.byType(TailscaleView), findsOneWidget);
+    await tester.tap(find.text(defaultTailscaleAccountId));
+    await tester.pumpAndSettle();
+    expect(find.byType(TailscaleAccountView), findsOneWidget);
     expect(find.byType(TailnetView), findsNothing);
     await tester.tap(find.text('Status'));
     await tester.pumpAndSettle();
@@ -217,7 +232,7 @@ void main() {
     await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();
     expect(find.byType(TailnetView), findsNothing);
-    expect(find.byType(TailscaleView), findsOneWidget);
+    expect(find.byType(TailscaleAccountView), findsOneWidget);
     expect(find.text('Error'), findsOneWidget);
   });
 
@@ -226,7 +241,10 @@ void main() {
       tester,
       const Size(390, 844),
       _connected,
-      view: const TailscaleView(isAndroid: true),
+      view: const TailscaleAccountView(
+        accountId: defaultTailscaleAccountId,
+        isAndroid: true,
+      ),
     );
     ItemPosition toggle() => tester
         .widget<ItemPositionProvider>(
@@ -284,11 +302,11 @@ void main() {
     unawaited(
       pushNestedPage<void>(
         tester.element(find.byType(TailnetView)),
-        const TailscaleView(),
+        const TailscaleAccountView(accountId: defaultTailscaleAccountId),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(TailscaleView), findsOneWidget);
+    expect(find.byType(TailscaleAccountView), findsOneWidget);
     clearInteractions(core.api);
     await tester.pump(const Duration(seconds: 4));
     verifyNever(() => core.api.tailnetStatus());
@@ -444,4 +462,133 @@ void main() {
       );
     },
   );
+
+  testWidgets('multi-account list adds with validation, toggles, and deletes', (
+    tester,
+  ) async {
+    final scoped = await pump(
+      tester,
+      const Size(800, 1600),
+      _connected,
+      view: const TailscaleView(isAndroid: true),
+      accounts: const [],
+      statusIds: const ['work-net', 'home'],
+    );
+    expect(find.text('No Tailscale accounts configured.'), findsOneWidget);
+    Future<void> tapSave() async {
+      await tester.tap(find.widgetWithText(TextButton, 'Save'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.byTooltip('Add account'));
+    await tester.pumpAndSettle();
+    await tapSave();
+    expect(
+      find.textContaining('must start with a letter or number'),
+      findsOneWidget,
+    );
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Work Net');
+    await tester.pumpAndSettle();
+    expect(find.text('work-net'), findsOneWidget);
+    expect(find.text('TAILSCALE-WORK-NET'), findsOneWidget);
+    await tester.enterText(fields.at(2), 'DIRECT');
+    await tapSave();
+    expect(find.textContaining('reserved or already in use'), findsOneWidget);
+    await tester.enterText(fields.at(2), 'TAILSCALE-WORK');
+    await tapSave();
+    expect(scoped.read(tailscalesSettingProvider).map((a) => a.id), [
+      'work-net',
+    ]);
+    await tester.tap(find.byTooltip('Add account'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(1), 'work-net');
+    await tapSave();
+    expect(find.text('This account ID is already in use.'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(1), 'home');
+    await tapSave();
+    scoped.read(tailscalesSettingProvider.notifier)
+      ..updateAccount('work-net', (s) => s.copyWith(enable: true))
+      ..updateAccount('home', (s) => s.copyWith(enable: true));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ts://<outbound>'), findsOneWidget);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Turn off'));
+    await tester.pumpAndSettle();
+    expect(scoped.read(tailscalesSettingProvider)[0].enable, isFalse);
+    expect(scoped.read(tailscalesSettingProvider)[1].enable, isTrue);
+    await tester.tap(find.text('Work Net'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Delete account'), 200);
+    await tester.tap(find.text('Delete account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(scoped.read(tailscalesSettingProvider).map((a) => a.id), ['home']);
+  });
+
+  testWidgets('outbound row and live cards support multiple accounts', (
+    tester,
+  ) async {
+    const work = Tailscale(id: 'work', label: 'Work', enable: true);
+    const home = Tailscale(id: 'home', label: 'Home', enable: true);
+    const workStatus = MeshStatus(
+      id: 'work',
+      outbound: 'TAILSCALE-WORK',
+      state: MeshState.running,
+      name: 'work.net',
+      own: MeshPeer(id: '1', name: 'laptop', addrs: ['100.64.0.1']),
+    );
+    core = coreMocks();
+    when(
+      () => core.api.tailnetStatus(id: any(named: 'id')),
+    ).thenAnswer((_) async => workStatus);
+    final scoped = ProviderContainer(
+      overrides: [
+        coreHandlerProvider.overrideWithValue(core.controller),
+        isStartProvider.overrideWithValue(true),
+        coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
+        tailscalesSettingProvider.overrideWithBuild((_, _) => [work, home]),
+        tailnetStatusForProvider(
+          'work',
+        ).overrideWith((_) => Stream.value(workStatus)),
+        tailnetStatusForProvider('home').overrideWith(
+          (_) => Stream.value(
+            const MeshStatus(
+              id: 'home',
+              outbound: 'TAILSCALE-HOME',
+              state: MeshState.needsLogin,
+            ),
+          ),
+        ),
+      ],
+    );
+    globalState.container = scoped;
+    addTearDown(scoped.dispose);
+    var cards = const <TailnetLiveStatus>[];
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: scoped,
+        child: TestApp(
+          locale: const Locale('en'),
+          child: Consumer(
+            builder: (_, ref, _) {
+              cards = watchTailnetStatuses(
+                ref,
+              ).whereType<TailnetLiveStatus>().toList();
+              return const TailnetView(accountId: 'work');
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('TAILSCALE-WORK'), findsOneWidget);
+    expect(cards.map((c) => (c.accountId, c.accountLabel)), [
+      ('work', 'Work'),
+      ('home', 'Home'),
+    ]);
+    expect(cards.first.key, isNot(cards.last.key));
+  });
 }

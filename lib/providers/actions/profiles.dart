@@ -410,6 +410,7 @@ class ProfilesAction extends _$ProfilesAction {
       (profile) => profile.copyWith(
         overrides: config.overrides.copyWith(
           tailscaleDialerProxy: profile.overrides.tailscaleDialerProxy,
+          tailscaleDialerProxies: profile.overrides.tailscaleDialerProxies,
         ),
       ),
     );
