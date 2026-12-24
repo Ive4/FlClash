@@ -85,6 +85,12 @@ class _GeometryWindowPort implements WindowPort {
   Future<void> close() async {}
 
   @override
+  Future<void> releaseSurface() async {}
+
+  @override
+  Future<void> restoreSurface() async {}
+
+  @override
   void forceExit() {}
 
   @override

@@ -279,6 +279,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get minimizeOnExit => 'Minimizar al salir';
 
   @override
+  String get releaseMemoryOnClose => 'Liberar memoria al cerrar la ventana';
+
+  @override
   String get autoLaunch => 'Inicio automático';
 
   @override
@@ -5473,4 +5476,279 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'No generado';
+
+  @override
+  String get appProxy => 'Proxy por app';
+
+  @override
+  String get appProxyOff => 'Desactivado';
+
+  @override
+  String get appProxyWhitelist => 'Lista blanca';
+
+  @override
+  String get appProxyBlacklist => 'Lista negra';
+
+  @override
+  String get appProxyOffDesc =>
+      'No anular el enrutamiento del tráfico por app.';
+
+  @override
+  String get appProxyRulesDesc =>
+      'Enrutar las apps seleccionadas según su propia regla, con una salida predeterminada opcional para las demás.';
+
+  @override
+  String get appProxyWhitelistDesc =>
+      'Solo las apps de la lista usan el proxy; las demás se conectan directamente.';
+
+  @override
+  String get appProxyBlacklistDesc =>
+      'Las apps de la lista se conectan directamente; las demás siguen las reglas normales.';
+
+  @override
+  String get appProxyGlobalScope => 'Global';
+
+  @override
+  String get appProxySubscriptionScope => 'Esta suscripción';
+
+  @override
+  String get appProxyGlobalTakesPrecedence =>
+      'Para una misma app, las reglas globales prevalecen sobre las de la suscripción.';
+
+  @override
+  String get appProxyRuleModeHint =>
+      'Las reglas de proxy por app solo tienen efecto cuando el modo de enrutamiento está en Reglas.';
+
+  @override
+  String get appProxySwitchToRuleMode => 'Cambiar a Reglas';
+
+  @override
+  String get appProxyIngressHint =>
+      'Activa TUN o mantén el proxy del sistema en ejecución para que el tráfico de las apps llegue al núcleo.';
+
+  @override
+  String get appProxyAndroidAccessHint =>
+      'El control de acceso por app de la VPN de Android está activado y puede excluir apps antes de que se ejecuten las reglas del núcleo.';
+
+  @override
+  String appProxyMissingTargets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reglas hacen referencia a destinos faltantes.',
+      one: '1 regla hace referencia a un destino faltante.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyDefaultOutbound => 'Predeterminado para otras apps';
+
+  @override
+  String get appProxyFollowPrimary => 'Seguir el perfil activo';
+
+  @override
+  String get appProxyReject => 'Rechazar';
+
+  @override
+  String get appProxyRouteMode => 'Modo de enrutamiento';
+
+  @override
+  String get appProxyFollowRules => 'Seguir reglas del destino';
+
+  @override
+  String get appProxyForceOutbound => 'Forzar salida';
+
+  @override
+  String get appProxyMatchMode => 'Modo de coincidencia';
+
+  @override
+  String get appProxyExactPath => 'Ruta exacta';
+
+  @override
+  String get appProxyDirectoryImage => 'Directorio + ejecutable';
+
+  @override
+  String get appProxyProcessName => 'Nombre del proceso';
+
+  @override
+  String get appProxyPackageName => 'Nombre del paquete';
+
+  @override
+  String get appProxyMatchDirectory => 'Directorio de coincidencia';
+
+  @override
+  String get appProxyParentDirectory => 'Carpeta principal';
+
+  @override
+  String get appProxyResetDirectory => 'Restablecer carpeta';
+
+  @override
+  String get appProxyVersionedDirHint =>
+      'Se detectó una carpeta con versión; coincidir con la carpeta principal mantiene esta regla activa tras las actualizaciones.';
+
+  @override
+  String get appProxyWindowsAppsHint =>
+      'Las apps de la Store se encuentran en carpetas WindowsApps con versión; coincidir por carpeta del paquete o nombre del proceso evita fallos al actualizar.';
+
+  @override
+  String get appProxyRejectIfMissing => 'Rechazar si falta el destino';
+
+  @override
+  String get appProxyAllowUdp => 'Permitir UDP';
+
+  @override
+  String get appProxyCustomRules => 'Reglas por app';
+
+  @override
+  String get appProxyAddCustomRule => 'Añadir regla personalizada';
+
+  @override
+  String get appProxyCustomRuleDomainSuffix => 'Sufijo de dominio';
+
+  @override
+  String get appProxyCustomRuleDomainKeyword => 'Palabra clave de dominio';
+
+  @override
+  String get appProxyCustomRuleIpCidr => 'IP CIDR';
+
+  @override
+  String get appProxyCustomRuleDstPort => 'Puerto de destino';
+
+  @override
+  String get appProxyRuleContentHint => 'p. ej., example.com, 1.1.1.1/32 o 443';
+
+  @override
+  String get appProxyTargetPickerTitle => 'Seleccionar salida';
+
+  @override
+  String get appProxyBasicTargets => 'Básicos';
+
+  @override
+  String get appProxyCurrentSubscription => 'Suscripción actual';
+
+  @override
+  String get appProxyOtherSubscriptions => 'Otras suscripciones';
+
+  @override
+  String get appProxyUseEntireSubscription => 'Usar toda la suscripción';
+
+  @override
+  String get appProxyGroupBadge => 'Grupo';
+
+  @override
+  String get appProxyNodeBadge => 'Nodo';
+
+  @override
+  String get appProxySubBadge => 'Suscripción';
+
+  @override
+  String get appProxyMissingBadge => 'Faltante';
+
+  @override
+  String get appProxyTestSubscriptionDelays =>
+      'Probar latencias de la suscripción';
+
+  @override
+  String get appProxySaveToTestDelayHint =>
+      'Guarda los cambios para probar la latencia de este destino.';
+
+  @override
+  String get appProxyAddFromRunning => 'Apps en ejecución';
+
+  @override
+  String get appProxyChooseExecutable => 'Elegir ejecutable';
+
+  @override
+  String get appProxyAddManually => 'Añadir manualmente';
+
+  @override
+  String get appProxyChooseInstalledApps => 'Apps instaladas';
+
+  @override
+  String get appProxyRecentConnections => 'Conexiones recientes';
+
+  @override
+  String get appProxyAlreadyAdded => 'Ya añadido';
+
+  @override
+  String get appProxyAll => 'Todos';
+
+  @override
+  String get appProxyProxy => 'Proxy';
+
+  @override
+  String get appProxyEmptyRules => 'Aún no hay reglas de apps.';
+
+  @override
+  String get appProxyAppKeyLabel =>
+      'Ruta de la app, nombre del proceso o paquete';
+
+  @override
+  String get appProxyDisplayLabel => 'Etiqueta (opcional)';
+
+  @override
+  String appProxyRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reglas',
+      one: '1 regla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyValidationEmptyKey =>
+      'Introduce una ruta de app, un nombre de proceso o un nombre de paquete.';
+
+  @override
+  String get appProxyValidationInvalidDir =>
+      'El directorio de coincidencia debe ser una ruta absoluta.';
+
+  @override
+  String get appProxyValidationInvalidCustomRule =>
+      'Introduce un valor para cada regla por app activada.';
+
+  @override
+  String get appProxySaveFailed =>
+      'No se pudieron guardar las reglas de proxy por app.';
+
+  @override
+  String appProxyCatalogLoadError(String error) {
+    return 'No se pudieron cargar los destinos: $error';
+  }
+
+  @override
+  String get appProxyCrossSubBadge => 'Otra suscr.';
+
+  @override
+  String get appProxyShowSystemApps => 'Mostrar apps del sistema';
+
+  @override
+  String get appProxyNoMatchingTargets => 'No hay destinos coincidentes';
+
+  @override
+  String get appProxyEditRule => 'Editar regla de app';
+
+  @override
+  String get appProxyAddRule => 'Añadir regla de app';
+
+  @override
+  String get appProxyScope => 'Ámbito';
+
+  @override
+  String get appProxyNewRuleTarget => 'Salida para las apps añadidas';
+
+  @override
+  String get appProxyMatchingSection => 'Coincidencia de app';
+
+  @override
+  String get appProxyRefreshList => 'Actualizar lista';
+
+  @override
+  String get appProxyEnableRulesMode => 'Activar modo de reglas';
+
+  @override
+  String get updateAllProfiles => 'Actualizar todos los perfiles';
 }

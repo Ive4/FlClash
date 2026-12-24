@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -13,6 +15,8 @@ import 'print.dart';
 import 'provider_reader.dart';
 import 'system.dart';
 import 'window.dart';
+
+part 'tray_extras.dart';
 
 /// Past about 40 rows macOS scrolls a menu; 100 is a submenu's usable limit.
 const trayGroupItemLimit = 100;
@@ -48,7 +52,7 @@ class AppTray implements TrayPort {
   }
 
   @override
-  bool get listsGroups => isMacOS;
+  bool get listsGroups => true;
 
   bool _isTemplate(bool monochrome) => isMacOS && monochrome;
 
@@ -151,7 +155,8 @@ class AppTray implements TrayPort {
       label: appLocalizations.show,
       detail: shortcut(HotAction.view),
       onSelected: () {
-        window?.show();
+        systemAction.restoreWindow();
+        (windowPort ?? window)?.show();
       },
     );
     final exitItem = TrayMenuAction(
@@ -200,6 +205,8 @@ class AppTray implements TrayPort {
         ),
       const TrayMenuSeparator(),
       if (listsGroups) ..._buildGroupMenu(trayState: trayState, read: read),
+      ..._buildProfilesMenu(trayState: trayState, read: read),
+      ..._buildAppProxyMenu(trayState: trayState, read: read),
       if (trayState.isStart) ...[
         TrayMenuCheckbox(
           label: appLocalizations.tun,
@@ -213,6 +220,7 @@ class AppTray implements TrayPort {
           detail: shortcut(HotAction.proxy),
           onSelected: systemAction.updateSystemProxy,
         ),
+        ..._buildRuntimeExtras(trayState: trayState, read: read),
         const TrayMenuSeparator(),
       ],
       TrayMenuCheckbox(
@@ -260,6 +268,7 @@ class AppTray implements TrayPort {
     }
     final delays = read(trayDelaysProvider);
     final proxiesAction = read(proxiesActionProvider.notifier);
+    final systemAction = read(systemActionProvider.notifier);
     return [
       for (final group in trayState.groups)
         _buildGroupSubmenu(
@@ -273,7 +282,8 @@ class AppTray implements TrayPort {
             );
           },
           onShowAll: () {
-            window?.show();
+            systemAction.restoreWindow();
+            (windowPort ?? window)?.show();
             read(currentPageLabelProvider.notifier).toPage(PageLabel.proxies);
           },
         ),

@@ -544,26 +544,18 @@ void main() {
       windows = AppTray.forPlatform(isMacOS: false, isWindows: true);
     });
 
-    test('gets a plain icon, no group submenus and no speed toggle', () async {
+    test('gets a plain icon, group submenus and no speed toggle', () async {
       await update(
-        _trayState(
-          isStart: true,
-          groups: [
-            const Group(
-              name: 'Proxy',
-              type: GroupType.Selector,
-              all: [Proxy(name: 'A', type: 'Direct')],
-            ),
-          ],
-        ),
+        _trayState(isStart: true, groups: [_proxyGroup]),
         on: windows,
       );
 
       expect(showCall()!.image.template, isFalse);
-      expect(
-        _items(showCall()).where((item) => item['type'] == 'submenu'),
-        isEmpty,
-      );
+      final submenus = _items(
+        showCall(),
+      ).where((item) => item['type'] == 'submenu').map((item) => item['label']);
+      expect(submenus, contains('Proxy'));
+      expect(_labels(showCall()), contains(HotAction.delayTest.label));
       expect(
         _labels(showCall()),
         isNot(contains(currentAppLocalizations.speedStatistics)),
@@ -572,7 +564,6 @@ void main() {
         _labels(showCall()),
         isNot(contains(currentAppLocalizations.monochromeIcon)),
       );
-      expect(_labels(showCall()), isNot(contains(HotAction.delayTest.label)));
     });
 
     test('joins modifiers with + in the hotkey hints', () async {

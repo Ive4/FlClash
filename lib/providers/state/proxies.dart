@@ -15,8 +15,10 @@ GroupsState currentGroupsState(Ref ref) {
 
 Iterable<Group> _shownGroups(Mode mode, List<Group> groups) => switch (mode) {
   Mode.direct => const <Group>[],
-  Mode.global => groups,
-  Mode.rule => groups.where((item) => item.hidden == false),
+  Mode.global => groups.where((item) => !isSynthesizedAppProxyName(item.name)),
+  Mode.rule => groups.where(
+    (item) => item.hidden == false && !isSynthesizedAppProxyName(item.name),
+  ),
 };
 
 Group _withoutSelection(Group group) {

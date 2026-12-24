@@ -97,13 +97,14 @@ typedef WindowBlurRequest = ({bool enabled, Brightness brightness, Color tint});
 
 @riverpod
 WindowBlurRequest windowBlurRequest(Ref ref) {
-  final enabled = ref.watch(
+  final released = ref.watch(windowReleasedProvider);
+  final sidebarBlur = ref.watch(
     themeSettingProvider.select((state) => state.sidebarBlur),
   );
   final brightness = ref.watch(currentBrightnessProvider);
   final colorScheme = ref.watch(genColorSchemeProvider(brightness));
   return (
-    enabled: enabled,
+    enabled: !released && sidebarBlur,
     brightness: brightness,
     tint: colorScheme.surfaceContainer,
   );

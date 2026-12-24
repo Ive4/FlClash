@@ -326,6 +326,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     bool sidebarExpanded,
     @Default(0) int acceptedDisclaimerVersion,
     @Default(true) bool minimizeOnExit,
+    @Default(true) bool releaseMemoryOnClose,
     @Default(false) bool hidden,
     @Default(false) bool developerMode,
     @Default(RestoreStrategy.compatible) RestoreStrategy restoreStrategy,
@@ -719,6 +720,7 @@ abstract class Config with _$Config {
     @Default(defaultClashConfig) PatchClashConfig patchClashConfig,
     @Default([]) List<String> excludeSSIDs,
     @Default(defaultTailscale) Tailscale tailscale,
+    @Default(defaultAppProxyProps) AppProxyProps appProxyProps,
   }) = _Config;
 
   factory Config.fromJson(Map<String, Object?> json) =>

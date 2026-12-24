@@ -150,6 +150,11 @@ class BackupAction extends _$BackupAction {
     final accessControlProps = config.vpnProps.accessControlProps.hasPackages
         ? config.vpnProps.accessControlProps
         : ref.read(vpnSettingProvider).accessControlProps;
+    final appProxyProps = _mergeAppProxyForPlatform(
+      config.appProxyProps,
+      ref.read(appProxySettingProvider),
+      isAndroid: system.isAndroid,
+    );
     writeConfig(
       ref,
       config.copyWith(
@@ -163,11 +168,62 @@ class BackupAction extends _$BackupAction {
         vpnProps: config.vpnProps.copyWith(
           accessControlProps: accessControlProps,
         ),
+        appProxyProps: appProxyProps,
       ),
     );
     if (unusableMixedPort(patchJson) case final value?) {
       dialogs.showMixedPortReset(value, config.patchClashConfig.mixedPort);
     }
+  }
+
+  AppProxyProps _mergeAppProxyForPlatform(
+    AppProxyProps restored,
+    AppProxyProps current, {
+    required bool isAndroid,
+  }) {
+    bool isThisPlatform(AppProxyRule rule) => isAndroid
+        ? rule.matchMode == AppProxyMatchMode.packageName
+        : rule.matchMode != AppProxyMatchMode.packageName;
+    bool hasRulesForThisPlatform(AppProxyProps props) =>
+        props.globalScope.rules.any(isThisPlatform) ||
+        props.profileScopes.values.any((s) => s.rules.any(isThisPlatform));
+    final restoredHasRules = hasRulesForThisPlatform(restored);
+    final currentHasRules = hasRulesForThisPlatform(current);
+    final preservedMode =
+        !restoredHasRules &&
+            restored.mode == AppProxyMode.off &&
+            current.mode != AppProxyMode.off
+        ? current.mode
+        : restored.mode;
+    if (restoredHasRules || !currentHasRules) {
+      return preservedMode == restored.mode
+          ? restored
+          : restored.copyWith(mode: preservedMode);
+    }
+    AppProxyScope mergeScope(AppProxyScope target, AppProxyScope existing) {
+      final kept = existing.rules.where(isThisPlatform).toList();
+      if (kept.isEmpty) return target;
+      return target.copyWith(rules: [...target.rules, ...kept]);
+    }
+
+    final mergedProfiles = Map<String, AppProxyScope>.from(
+      restored.profileScopes,
+    );
+    for (final entry in current.profileScopes.entries) {
+      final merged = mergeScope(
+        mergedProfiles[entry.key] ?? const AppProxyScope(),
+        entry.value,
+      );
+      if (merged.rules.isNotEmpty ||
+          merged.defaultOutbound.target.kind != AppProxyTargetKind.follow) {
+        mergedProfiles[entry.key] = merged;
+      }
+    }
+    return restored.copyWith(
+      mode: preservedMode,
+      globalScope: mergeScope(restored.globalScope, current.globalScope),
+      profileScopes: mergedProfiles,
+    );
   }
 
   /// The files go in before the rows that name them, so the returned callback

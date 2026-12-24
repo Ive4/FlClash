@@ -378,6 +378,12 @@ class ScreensSeen extends _$ScreensSeen with AutoDisposeNotifierMixin {
 }
 
 @Riverpod(keepAlive: true)
+class WindowReleased extends _$WindowReleased with AutoDisposeNotifierMixin {
+  @override
+  bool build() => false;
+}
+
+@Riverpod(keepAlive: true)
 class ViewSize extends _$ViewSize with AutoDisposeNotifierMixin {
   @override
   Size build() {

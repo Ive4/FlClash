@@ -5,9 +5,18 @@ class SystemAction extends _$SystemAction {
   CoreController get _core => ref.read(coreHandlerProvider);
 
   SystemExitCoordinator? _exitCoordinator;
+  int _windowReleaseGeneration = 0;
+  Timer? _memoryReclaimTimer;
 
   @override
-  void build() {}
+  void build() {
+    ref.onDispose(_cancelMemoryReclaimTimer);
+  }
+
+  void _cancelMemoryReclaimTimer() {
+    _memoryReclaimTimer?.cancel();
+    _memoryReclaimTimer = null;
+  }
 
   Future<List<Package>> getPackages() async {
     final packages = await app?.getPackages() ?? [];
@@ -42,6 +51,7 @@ class SystemAction extends _$SystemAction {
   }
 
   Future<void> handleExit([bool needSave = true]) {
+    _cancelMemoryReclaimTimer();
     ref.read(runClockProvider.notifier).endFeedForExit();
     final coordinator = _exitCoordinator ??= SystemExitCoordinator(
       watchdogDuration: exitWatchdogDuration,
@@ -93,7 +103,7 @@ class SystemAction extends _$SystemAction {
   @protected
   Future<void> savePreferences() async {
     final port = windowPort;
-    if (port != null) {
+    if (port != null && !ref.read(windowReleasedProvider)) {
       try {
         final current = ref.read(windowSettingProvider);
         final geometry = await port.captureNormalGeometry(current);
@@ -128,6 +138,65 @@ class SystemAction extends _$SystemAction {
     windowPort?.forceExit();
   }
 
+  void restoreWindow() {
+    _windowReleaseGeneration++;
+    _cancelMemoryReclaimTimer();
+    if (ref.read(windowReleasedProvider)) {
+      ref.read(windowReleasedProvider.notifier).value = false;
+    }
+    unawaited(windowPort?.restoreSurface());
+  }
+
+  Future<void> releaseWindowMemory() async {
+    final generation = ++_windowReleaseGeneration;
+    _cancelMemoryReclaimTimer();
+    globalState.navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    ref.read(windowReleasedProvider.notifier).value = true;
+    await _flushUnmountFrame(generation);
+    if (!_isWindowReleaseActive(generation)) {
+      return;
+    }
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    await windowPort?.releaseSurface();
+    if (!_isWindowReleaseActive(generation)) {
+      return;
+    }
+    desktopMemoryReclaimer.releaseUnusedMemory();
+    _memoryReclaimTimer = Timer(const Duration(milliseconds: 500), () {
+      _memoryReclaimTimer = null;
+      if (_isWindowReleaseActive(generation)) {
+        desktopMemoryReclaimer.releaseUnusedMemory();
+      }
+    });
+  }
+
+  bool _isWindowReleaseActive(int generation) =>
+      ref.mounted &&
+      generation == _windowReleaseGeneration &&
+      ref.read(windowReleasedProvider);
+
+  Future<void> _flushUnmountFrame(int generation) async {
+    final frameDone = Completer<void>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!frameDone.isCompleted) {
+        frameDone.complete();
+      }
+    });
+    SchedulerBinding.instance.scheduleFrame();
+    await frameDone.future.timeout(
+      const Duration(milliseconds: 80),
+      onTimeout: () {},
+    );
+    if (!frameDone.isCompleted &&
+        _isWindowReleaseActive(generation) &&
+        SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle) {
+      WidgetsBinding.instance.handleBeginFrame(null);
+      WidgetsBinding.instance.handleDrawFrame();
+    }
+  }
+
   Future<void> handleClose([bool exit = true]) async {
     if (ref.read(appSettingProvider).minimizeOnExit || !exit) {
       if (system.isDesktop) {
@@ -135,6 +204,10 @@ class SystemAction extends _$SystemAction {
       }
       await app?.moveTaskToBack();
       await windowPort?.hide();
+      if (system.isDesktop &&
+          ref.read(appSettingProvider).releaseMemoryOnClose) {
+        await releaseWindowMemory();
+      }
     } else {
       await handleExit();
     }
@@ -154,6 +227,83 @@ class SystemAction extends _$SystemAction {
     ref
         .read(networkSettingProvider.notifier)
         .update((state) => state.copyWith(systemProxy: !state.systemProxy));
+  }
+
+  void updateAllowLan() {
+    ref
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith(allowLan: !state.allowLan));
+  }
+
+  Future<void> closeAllConnections() async {
+    try {
+      await _core.api.closeConnections();
+    } catch (error) {
+      commonPrint.log(
+        'Close connections failed: ${compactError(error)}',
+        logLevel: LogLevel.error,
+      );
+    }
+  }
+
+  Future<void> restartCore() async {
+    try {
+      await ref.read(coreActionProvider.notifier).restartCore();
+    } catch (error) {
+      commonPrint.log(
+        'Core restart failed: ${compactError(error)}',
+        logLevel: LogLevel.error,
+      );
+    }
+  }
+
+  void selectProfile(int id) {
+    if (ref.read(currentProfileIdProvider) != id) {
+      ref.read(currentProfileIdProvider.notifier).value = id;
+    }
+  }
+
+  Future<void> updateProfileById(int id) async {
+    final profile = ref.read(profilesProvider).getProfile(id);
+    if (profile == null) {
+      return;
+    }
+    try {
+      await ref.read(profilesActionProvider.notifier).updateProfile(profile);
+    } catch (error) {
+      commonPrint.log(
+        'Profile update failed: ${compactError(error)}',
+        logLevel: LogLevel.error,
+      );
+    }
+  }
+
+  Future<void> updateAllProfiles() async {
+    try {
+      await ref.read(profilesActionProvider.notifier).updateProfiles();
+    } catch (error) {
+      commonPrint.log(
+        'Profiles update failed: ${compactError(error)}',
+        logLevel: LogLevel.error,
+      );
+    }
+  }
+
+  Future<void> setAppProxyMode(AppProxyMode mode) async {
+    final current = ref.read(appProxySettingProvider);
+    if (current.mode == mode) {
+      return;
+    }
+    try {
+      await ref
+          .read(appProxyActionProvider.notifier)
+          .save(current.copyWith(mode: mode));
+    } catch (error) {
+      commonPrint.log(
+        'App proxy mode update failed: ${compactError(error)}',
+        logLevel: LogLevel.error,
+      );
+    }
   }
 
   Future<void> copyProxyEnv() async {

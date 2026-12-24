@@ -1557,6 +1557,58 @@ abstract class _$ScreensSeen extends $Notifier<bool> {
   }
 }
 
+@ProviderFor(WindowReleased)
+final windowReleasedProvider = WindowReleasedProvider._();
+
+final class WindowReleasedProvider
+    extends $NotifierProvider<WindowReleased, bool> {
+  WindowReleasedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'windowReleasedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$windowReleasedHash();
+
+  @$internal
+  @override
+  WindowReleased create() => WindowReleased();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$windowReleasedHash() => r'3920f269d4485eaf51dfb210bc042834e3a3e98c';
+
+abstract class _$WindowReleased extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(ViewSize)
 final viewSizeProvider = ViewSizeProvider._();
 

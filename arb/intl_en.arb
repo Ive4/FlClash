@@ -86,6 +86,7 @@
   "tailscale": "Tailscale",
   "tunDesc": "TUN works only in administrator mode.",
   "minimizeOnExit": "Minimize on exit",
+  "releaseMemoryOnClose": "Release memory on close",
   "autoLaunch": "Auto launch",
   "silentLaunch": "Silent launch",
   "autoRun": "Auto run",
@@ -1769,5 +1770,106 @@
   "certificate": "Certificate",
   "mitmNoCertificateTip": "Decrypting HTTPS needs a root certificate that FlClash generates on this device.",
   "generate": "Generate",
-  "mitmTrustNotGenerated": "Not generated"
+  "mitmTrustNotGenerated": "Not generated",
+  "appProxy": "App proxy",
+  "appProxyOff": "Off",
+  "appProxyWhitelist": "Whitelist",
+  "appProxyBlacklist": "Blacklist",
+  "appProxyOffDesc": "Do not override traffic by app.",
+  "appProxyRulesDesc": "Route selected apps by their own rule, with an optional default for other apps.",
+  "appProxyWhitelistDesc": "Only listed apps use the proxy; other apps connect directly.",
+  "appProxyBlacklistDesc": "Listed apps connect directly; other apps follow normal rules.",
+  "appProxyGlobalScope": "Global",
+  "appProxySubscriptionScope": "This subscription",
+  "appProxyGlobalTakesPrecedence": "Global rules override matching subscription rules for the same app.",
+  "appProxyRuleModeHint": "App proxy rules only take effect when routing mode is set to Rules.",
+  "appProxySwitchToRuleMode": "Switch to Rules",
+  "appProxyIngressHint": "Enable TUN or keep the system proxy running so app traffic reaches the core.",
+  "appProxyAndroidAccessHint": "Android VPN per-app access control is enabled and may exclude apps before core rules run.",
+  "appProxyMissingTargets": "{count, plural, =1{1 rule references a missing target.} other{{count} rules reference missing targets.}}",
+  "@appProxyMissingTargets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appProxyDefaultOutbound": "Default for other apps",
+  "appProxyFollowPrimary": "Follow active profile",
+  "appProxyReject": "Reject",
+  "appProxyRouteMode": "Routing mode",
+  "appProxyFollowRules": "Follow target rules",
+  "appProxyForceOutbound": "Force outbound",
+  "appProxyMatchMode": "Match mode",
+  "appProxyExactPath": "Exact path",
+  "appProxyDirectoryImage": "Directory + executable",
+  "appProxyProcessName": "Process name",
+  "appProxyPackageName": "Package name",
+  "appProxyMatchDirectory": "Match directory",
+  "appProxyParentDirectory": "Parent folder",
+  "appProxyResetDirectory": "Reset folder",
+  "appProxyVersionedDirHint": "Detected a versioned folder; matching the parent folder keeps this rule working across updates.",
+  "appProxyWindowsAppsHint": "Store apps live in versioned WindowsApps folders; matching by package folder or process name avoids breakage on updates.",
+  "appProxyRejectIfMissing": "Reject if target is missing",
+  "appProxyAllowUdp": "Allow UDP",
+  "appProxyCustomRules": "Per-app rules",
+  "appProxyAddCustomRule": "Add custom rule",
+  "appProxyCustomRuleDomainSuffix": "Domain suffix",
+  "appProxyCustomRuleDomainKeyword": "Domain keyword",
+  "appProxyCustomRuleIpCidr": "IP CIDR",
+  "appProxyCustomRuleDstPort": "Destination port",
+  "appProxyRuleContentHint": "e.g. example.com, 1.1.1.1/32, or 443",
+  "appProxyTargetPickerTitle": "Select outbound",
+  "appProxyBasicTargets": "Basic",
+  "appProxyCurrentSubscription": "Current subscription",
+  "appProxyOtherSubscriptions": "Other subscriptions",
+  "appProxyUseEntireSubscription": "Use entire subscription",
+  "appProxyGroupBadge": "Group",
+  "appProxyNodeBadge": "Node",
+  "appProxySubBadge": "Subscription",
+  "appProxyMissingBadge": "Missing",
+  "appProxyTestSubscriptionDelays": "Test subscription delays",
+  "appProxySaveToTestDelayHint": "Save changes to test delay for this target.",
+  "appProxyAddFromRunning": "Running apps",
+  "appProxyChooseExecutable": "Choose executable",
+  "appProxyAddManually": "Add manually",
+  "appProxyChooseInstalledApps": "Installed apps",
+  "appProxyRecentConnections": "Recent connections",
+  "appProxyAlreadyAdded": "Already added",
+  "appProxyAll": "All",
+  "appProxyProxy": "Proxy",
+  "appProxyEmptyRules": "No app rules yet.",
+  "appProxyAppKeyLabel": "App path, process name, or package",
+  "appProxyDisplayLabel": "Label (optional)",
+  "appProxyRuleCount": "{count, plural, =1{1 rule} other{{count} rules}}",
+  "@appProxyRuleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appProxyValidationEmptyKey": "Enter an app path, process name, or package name.",
+  "appProxyValidationInvalidDir": "Match directory must be an absolute path.",
+  "appProxyValidationInvalidCustomRule": "Enter a value for every enabled per-app rule.",
+  "appProxySaveFailed": "Failed to save app proxy rules.",
+  "appProxyCatalogLoadError": "Could not load targets: {error}",
+  "@appProxyCatalogLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appProxyCrossSubBadge": "Cross-sub",
+  "appProxyShowSystemApps": "Show system apps",
+  "appProxyNoMatchingTargets": "No matching targets",
+  "appProxyEditRule": "Edit app rule",
+  "appProxyAddRule": "Add app rule",
+  "appProxyScope": "Scope",
+  "appProxyNewRuleTarget": "Outbound for added apps",
+  "appProxyMatchingSection": "App matching",
+  "appProxyRefreshList": "Refresh list",
+  "appProxyEnableRulesMode": "Enable rules mode",
+  "updateAllProfiles": "Update all profiles"
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fl_clash/common/app_proxy/app_proxy_compiler.dart';
+import 'package:fl_clash/common/app_proxy/multi_subscription.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -8,6 +10,7 @@ import 'package:fl_clash/models/custom_profile_issues.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -53,6 +56,9 @@ class SetupProfileBuilder {
   }) async {
     final profileId = setupState.profileId;
     final type = setupState.profileType;
+    final customDoc = profileId != null && type != ProfileType.custom
+        ? null
+        : await _buildCustomDocMap(setupState);
     final source = profileId != null && type != ProfileType.custom
         ? await sourceRecipeOf(
             profileId: profileId,
@@ -62,36 +68,106 @@ class SetupProfileBuilder {
                 setupState.script?.id ??
                 _ref.read(profileProvider(profileId))?.scriptId,
           )
-        : Recipe(source: await _writeSource(setupState));
-    return source.withPatch(
-      recipePatchOf(
-        PatchInputs(
-          patchConfig: inputs.patchConfig,
-          overrides: setupState.overrides,
-          bypassPrivateRoute: inputs.bypassPrivateRoute,
-          appendSystemDns: inputs.appendSystemDns,
-          addedRules: setupState.addedRules,
-          defaultUA: globalState.packageInfo.ua,
-          authentication: inputs.authentication.credentials,
-          exitTargets: setupState.exitTargets,
-          mitmModules: setupState.mitmModules,
-          tailscale: await inputs.tailscale.withDefaultHostname(
-            () => _ref.read(tailnetDefaultHostnameProvider.future),
-          ),
+        : Recipe(source: await _writeSource(setupState, customDoc!));
+    final basePatch = recipePatchOf(
+      PatchInputs(
+        patchConfig: inputs.patchConfig,
+        overrides: setupState.overrides,
+        bypassPrivateRoute: inputs.bypassPrivateRoute,
+        appendSystemDns: inputs.appendSystemDns,
+        addedRules: setupState.addedRules,
+        defaultUA: globalState.packageInfo.ua,
+        authentication: inputs.authentication.credentials,
+        exitTargets: setupState.exitTargets,
+        mitmModules: setupState.mitmModules,
+        tailscale: await inputs.tailscale.withDefaultHostname(
+          () => _ref.read(tailnetDefaultHostnameProvider.future),
         ),
       ),
+    );
+    final appProxyPatches = await _buildAppProxyPatches(
+      setupState: setupState,
+      inputs: inputs,
+      source: source,
+      customDoc: customDoc,
+    );
+    return source.withPatch(
+      appProxyPatches.isEmpty ? basePatch : [...basePatch, ...appProxyPatches],
       hostEffects: !_ref.read(isDeveloperBuildProvider),
     );
   }
 
-  /// A custom profile's proxies, groups and rules, or nothing without a
-  /// profile, as the trusted source of its recipe.
-  Future<String> _writeSource(SetupState setupState) async {
-    final path = await appPath.getProfileSourcePath(
-      setupState.profileId?.toString() ?? emptySourceName,
+  Future<List<PatchEntry>> _buildAppProxyPatches({
+    required SetupState setupState,
+    required ConfigInputs inputs,
+    required Recipe source,
+    required Map<String, Object?>? customDoc,
+  }) async {
+    final profileId = setupState.profileId;
+    final isAndroid = system.isAndroid;
+    if (!inputs.appProxy.hasActiveEffect(
+      profileId: profileId,
+      isAndroid: isAndroid,
+    )) {
+      return const [];
+    }
+    final primaryDoc = customDoc ?? await _loadNormalDocMap(source);
+    final refIds = inputs.appProxy.referencedSecondaryProfileIds(
+      activeProfileId: profileId,
+      isAndroid: isAndroid,
     );
+    final secondaryProfiles = <int, SecondaryProfileSource>{};
+    for (final secId in refIds) {
+      final profile = _ref.read(profileProvider(secId));
+      if (profile == null) continue;
+      try {
+        await appPath.ensureProviderDirs(secId);
+      } on FileSystemException catch (error) {
+        commonPrint.log(
+          'secondary provider dirs unavailable: ${compactError(error)}',
+          logLevel: LogLevel.warning,
+        );
+      }
+      final doc = await loadProfileDocForAppProxy(
+        ref: _ref,
+        core: _core(),
+        profile: profile,
+      );
+      secondaryProfiles[secId] = SecondaryProfileSource(
+        profileId: secId,
+        label: profile.realLabel,
+        doc: doc,
+        providersDir: await appPath.getProfileProvidersPath(secId),
+      );
+    }
+    final result = await compute(compileAppProxyTask, (
+      config: inputs.appProxy,
+      activeProfileId: profileId,
+      primaryDoc: primaryDoc,
+      addedRawRules: [for (final rule in setupState.addedRules) rule.rawValue],
+      secondaryProfiles: secondaryProfiles,
+      isAndroid: isAndroid,
+    ));
+    return result.patches;
+  }
+
+  Future<Map<String, Object?>> _loadNormalDocMap(Recipe source) async {
+    try {
+      final preview = await _core().previewProfile(source, document: true);
+      if (preview.document case final doc? when doc.isNotEmpty) {
+        return await compute(parseYamlMapOrEmpty, doc);
+      }
+    } catch (_) {
+      // Fall back to reading the source file on disk when preview fails.
+    }
+    final file = File(source.source);
+    if (!await file.exists()) return const {};
+    return compute(parseYamlMapOrEmpty, await file.readAsString());
+  }
+
+  Future<Map<String, Object?>> _buildCustomDocMap(SetupState setupState) async {
     final injected = await _resolveInjectedProviders(setupState);
-    final text = await encodeYamlTask({
+    return {
       'proxies': appProxiesPayload(
         setupState.appProxies,
         dialers: setupState.proxyDialers,
@@ -104,7 +180,19 @@ class SetupProfileBuilder {
       'rules': [for (final rule in setupState.rules) rule.rawValue],
       if (injected.proxies.isNotEmpty) 'proxy-providers': injected.proxies,
       if (injected.rules.isNotEmpty) 'rule-providers': injected.rules,
-    });
+    };
+  }
+
+  /// A custom profile's proxies, groups and rules, or nothing without a
+  /// profile, as the trusted source of its recipe.
+  Future<String> _writeSource(
+    SetupState setupState,
+    Map<String, Object?> doc,
+  ) async {
+    final path = await appPath.getProfileSourcePath(
+      setupState.profileId?.toString() ?? emptySourceName,
+    );
+    final text = await encodeYamlTask(doc);
     final write = _sourceWrite.then((_) async {
       final file = File(path);
       if (await file.exists() && await file.readAsString() == text) {

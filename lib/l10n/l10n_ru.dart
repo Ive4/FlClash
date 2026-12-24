@@ -279,6 +279,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get minimizeOnExit => 'Сворачивать при выходе';
 
   @override
+  String get releaseMemoryOnClose => 'Освобождать память при закрытии окна';
+
+  @override
   String get autoLaunch => 'Автозапуск';
 
   @override
@@ -5422,4 +5425,282 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Не создан';
+
+  @override
+  String get appProxy => 'Прокси для приложений';
+
+  @override
+  String get appProxyOff => 'Выкл.';
+
+  @override
+  String get appProxyWhitelist => 'Белый список';
+
+  @override
+  String get appProxyBlacklist => 'Чёрный список';
+
+  @override
+  String get appProxyOffDesc => 'Не переопределять трафик по приложениям.';
+
+  @override
+  String get appProxyRulesDesc =>
+      'Маршрутизировать выбранные приложения по собственным правилам, с необязательным выходом по умолчанию для остальных.';
+
+  @override
+  String get appProxyWhitelistDesc =>
+      'Только перечисленные приложения используют прокси; остальные подключаются напрямую.';
+
+  @override
+  String get appProxyBlacklistDesc =>
+      'Перечисленные приложения подключаются напрямую; остальные следуют обычным правилам.';
+
+  @override
+  String get appProxyGlobalScope => 'Глобально';
+
+  @override
+  String get appProxySubscriptionScope => 'Эта подписка';
+
+  @override
+  String get appProxyGlobalTakesPrecedence =>
+      'Для одного и того же приложения глобальные правила имеют приоритет над правилами подписки.';
+
+  @override
+  String get appProxyRuleModeHint =>
+      'Правила прокси для приложений действуют только в режиме маршрутизации «Правила».';
+
+  @override
+  String get appProxySwitchToRuleMode => 'Переключить на «Правила»';
+
+  @override
+  String get appProxyIngressHint =>
+      'Включите TUN или оставьте системный прокси активным, чтобы трафик приложений поступал в ядро.';
+
+  @override
+  String get appProxyAndroidAccessHint =>
+      'Включён контроль доступа приложений Android VPN: он может исключать приложения до срабатывания правил ядра.';
+
+  @override
+  String appProxyMissingTargets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count правил ссылаются на отсутствующие цели.',
+      many: '$count правил ссылаются на отсутствующие цели.',
+      few: '$count правила ссылаются на отсутствующие цели.',
+      one: '$count правило ссылается на отсутствующую цель.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyDefaultOutbound => 'По умолчанию для остальных приложений';
+
+  @override
+  String get appProxyFollowPrimary => 'Как в активном профиле';
+
+  @override
+  String get appProxyReject => 'Отклонить';
+
+  @override
+  String get appProxyRouteMode => 'Режим маршрутизации';
+
+  @override
+  String get appProxyFollowRules => 'По правилам цели';
+
+  @override
+  String get appProxyForceOutbound => 'Принудительный выход';
+
+  @override
+  String get appProxyMatchMode => 'Режим сопоставления';
+
+  @override
+  String get appProxyExactPath => 'Точный путь';
+
+  @override
+  String get appProxyDirectoryImage => 'Каталог + исполняемый файл';
+
+  @override
+  String get appProxyProcessName => 'Имя процесса';
+
+  @override
+  String get appProxyPackageName => 'Имя пакета';
+
+  @override
+  String get appProxyMatchDirectory => 'Каталог сопоставления';
+
+  @override
+  String get appProxyParentDirectory => 'Родительская папка';
+
+  @override
+  String get appProxyResetDirectory => 'Сбросить папку';
+
+  @override
+  String get appProxyVersionedDirHint =>
+      'Обнаружена папка с номером версии; сопоставление с родительской папкой сохранит работу правила после обновлений.';
+
+  @override
+  String get appProxyWindowsAppsHint =>
+      'Приложения из Store находятся в папках WindowsApps с номером версии; сопоставление по папке пакета или имени процесса защищает от сбоев при обновлениях.';
+
+  @override
+  String get appProxyRejectIfMissing => 'Отклонять, если цель отсутствует';
+
+  @override
+  String get appProxyAllowUdp => 'Разрешить UDP';
+
+  @override
+  String get appProxyCustomRules => 'Правила для приложения';
+
+  @override
+  String get appProxyAddCustomRule => 'Добавить своё правило';
+
+  @override
+  String get appProxyCustomRuleDomainSuffix => 'Суффикс домена';
+
+  @override
+  String get appProxyCustomRuleDomainKeyword => 'Ключевое слово домена';
+
+  @override
+  String get appProxyCustomRuleIpCidr => 'IP CIDR';
+
+  @override
+  String get appProxyCustomRuleDstPort => 'Порт назначения';
+
+  @override
+  String get appProxyRuleContentHint =>
+      'например, example.com, 1.1.1.1/32 или 443';
+
+  @override
+  String get appProxyTargetPickerTitle => 'Выбрать выход';
+
+  @override
+  String get appProxyBasicTargets => 'Основные';
+
+  @override
+  String get appProxyCurrentSubscription => 'Текущая подписка';
+
+  @override
+  String get appProxyOtherSubscriptions => 'Другие подписки';
+
+  @override
+  String get appProxyUseEntireSubscription => 'Использовать всю подписку';
+
+  @override
+  String get appProxyGroupBadge => 'Группа';
+
+  @override
+  String get appProxyNodeBadge => 'Узел';
+
+  @override
+  String get appProxySubBadge => 'Подписка';
+
+  @override
+  String get appProxyMissingBadge => 'Отсутствует';
+
+  @override
+  String get appProxyTestSubscriptionDelays => 'Проверить задержку подписки';
+
+  @override
+  String get appProxySaveToTestDelayHint =>
+      'Сохраните изменения, чтобы проверить задержку для этой цели.';
+
+  @override
+  String get appProxyAddFromRunning => 'Запущенные приложения';
+
+  @override
+  String get appProxyChooseExecutable => 'Выбрать исполняемый файл';
+
+  @override
+  String get appProxyAddManually => 'Добавить вручную';
+
+  @override
+  String get appProxyChooseInstalledApps => 'Установленные приложения';
+
+  @override
+  String get appProxyRecentConnections => 'Недавние подключения';
+
+  @override
+  String get appProxyAlreadyAdded => 'Уже добавлено';
+
+  @override
+  String get appProxyAll => 'Все';
+
+  @override
+  String get appProxyProxy => 'Прокси';
+
+  @override
+  String get appProxyEmptyRules => 'Правил для приложений пока нет.';
+
+  @override
+  String get appProxyAppKeyLabel =>
+      'Путь к приложению, имя процесса или пакета';
+
+  @override
+  String get appProxyDisplayLabel => 'Название (необязательно)';
+
+  @override
+  String appProxyRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count правил',
+      many: '$count правил',
+      few: '$count правила',
+      one: '$count правило',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyValidationEmptyKey =>
+      'Введите путь к приложению, имя процесса или пакета.';
+
+  @override
+  String get appProxyValidationInvalidDir =>
+      'Каталог сопоставления должен быть абсолютным путём.';
+
+  @override
+  String get appProxyValidationInvalidCustomRule =>
+      'Укажите значение для каждого включённого правила приложения.';
+
+  @override
+  String get appProxySaveFailed =>
+      'Не удалось сохранить правила прокси для приложений.';
+
+  @override
+  String appProxyCatalogLoadError(String error) {
+    return 'Не удалось загрузить цели: $error';
+  }
+
+  @override
+  String get appProxyCrossSubBadge => 'Другая подписка';
+
+  @override
+  String get appProxyShowSystemApps => 'Показывать системные приложения';
+
+  @override
+  String get appProxyNoMatchingTargets => 'Нет подходящих целей';
+
+  @override
+  String get appProxyEditRule => 'Изменить правило приложения';
+
+  @override
+  String get appProxyAddRule => 'Добавить правило приложения';
+
+  @override
+  String get appProxyScope => 'Область';
+
+  @override
+  String get appProxyNewRuleTarget => 'Выход для добавляемых приложений';
+
+  @override
+  String get appProxyMatchingSection => 'Сопоставление приложения';
+
+  @override
+  String get appProxyRefreshList => 'Обновить список';
+
+  @override
+  String get appProxyEnableRulesMode => 'Включить режим правил';
+
+  @override
+  String get updateAllProfiles => 'Обновить все профили';
 }

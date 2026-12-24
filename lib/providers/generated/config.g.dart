@@ -268,6 +268,58 @@ abstract class _$TailscaleSetting extends $Notifier<Tailscale> {
   }
 }
 
+@ProviderFor(AppProxySetting)
+final appProxySettingProvider = AppProxySettingProvider._();
+
+final class AppProxySettingProvider
+    extends $NotifierProvider<AppProxySetting, AppProxyProps> {
+  AppProxySettingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appProxySettingProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appProxySettingHash();
+
+  @$internal
+  @override
+  AppProxySetting create() => AppProxySetting();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppProxyProps value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppProxyProps>(value),
+    );
+  }
+}
+
+String _$appProxySettingHash() => r'58e29b340377349cd8b0c8540c98679687573e31';
+
+abstract class _$AppProxySetting extends $Notifier<AppProxyProps> {
+  AppProxyProps build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AppProxyProps, AppProxyProps>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AppProxyProps, AppProxyProps>,
+              AppProxyProps,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(ThemeSetting)
 final themeSettingProvider = ThemeSettingProvider._();
 
@@ -671,4 +723,4 @@ final class _ConfigProvider extends $FunctionalProvider<Config, Config, Config>
   }
 }
 
-String _$_configHash() => r'15f62bf2f5e63bbb3084c74dd944b96bf0eb4aa7';
+String _$_configHash() => r'243e5c41c5fac0f3a76525663ec492e82d242460';

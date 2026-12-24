@@ -91,7 +91,7 @@ final class SetupActionProvider extends $NotifierProvider<SetupAction, void> {
   }
 }
 
-String _$setupActionHash() => r'0bf42de95d8567abf5fbca62b74fdd41ae1f2cbc';
+String _$setupActionHash() => r'0a0892f8f5bc6fb13a86d6d0bec31c9cddb93c7f';
 
 abstract class _$SetupAction extends $Notifier<void> {
   void build();
@@ -251,7 +251,7 @@ final class BackupActionProvider extends $NotifierProvider<BackupAction, void> {
   }
 }
 
-String _$backupActionHash() => r'52f62f519deebc642d326fef1639bc3f5bc1af5b';
+String _$backupActionHash() => r'2920c6809ea94f587680591fafc6e04a50acd091';
 
 abstract class _$BackupAction extends $Notifier<void> {
   void build();
@@ -353,7 +353,7 @@ final class SystemActionProvider extends $NotifierProvider<SystemAction, void> {
   }
 }
 
-String _$systemActionHash() => r'849ec6973708a2245a42dd39e90f0c8b45383925';
+String _$systemActionHash() => r'7930ece8688cab6f14653400828226a40dbb48ee';
 
 abstract class _$SystemAction extends $Notifier<void> {
   void build();
@@ -455,7 +455,7 @@ final class ThemeActionProvider extends $NotifierProvider<ThemeAction, void> {
   }
 }
 
-String _$themeActionHash() => r'f33484cafdb1c8dec472f86f03ed4136c12770a0';
+String _$themeActionHash() => r'8697c9bf99bc107c2c7dee5993eac9209fcec680';
 
 abstract class _$ThemeAction extends $Notifier<void> {
   void build();
@@ -559,9 +559,61 @@ final class ProfilesActionProvider
   }
 }
 
-String _$profilesActionHash() => r'f2909754147a8e439b9bc96366aadfc7c6e10495';
+String _$profilesActionHash() => r'c03890cd2e81f07fbe5f1181235e07f12ea9a772';
 
 abstract class _$ProfilesAction extends $Notifier<void> {
+  void build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<void, void>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<void, void>,
+              void,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(AppProxyAction)
+final appProxyActionProvider = AppProxyActionProvider._();
+
+final class AppProxyActionProvider
+    extends $NotifierProvider<AppProxyAction, void> {
+  AppProxyActionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appProxyActionProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appProxyActionHash();
+
+  @$internal
+  @override
+  AppProxyAction create() => AppProxyAction();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$appProxyActionHash() => r'6400b7a20469bd104135a2e108ca0eab5b2ea465';
+
+abstract class _$AppProxyAction extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override

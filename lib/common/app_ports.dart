@@ -23,6 +23,10 @@ abstract interface class WindowPort {
 
   Future<void> close();
 
+  Future<void> releaseSurface();
+
+  Future<void> restoreSurface();
+
   void forceExit();
 }
 

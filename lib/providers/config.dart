@@ -47,6 +47,14 @@ class TailscaleSetting extends _$TailscaleSetting
 }
 
 @riverpod
+class AppProxySetting extends _$AppProxySetting with AutoDisposeNotifierMixin {
+  @override
+  AppProxyProps build() {
+    return const AppProxyProps();
+  }
+}
+
+@riverpod
 class ThemeSetting extends _$ThemeSetting with AutoDisposeNotifierMixin {
   @override
   ThemeProps build() {
@@ -132,6 +140,7 @@ Config _config(Ref ref) {
   final patchClashConfig = ref.watch(patchClashConfigProvider);
   final excludeSSIDs = ref.watch(excludeSSIDsProvider);
   final tailscale = ref.watch(tailscaleSettingProvider);
+  final appProxyProps = ref.watch(appProxySettingProvider);
   return Config(
     appSettingProps: appSettingProps,
     windowProps: windowProps,
@@ -145,6 +154,7 @@ Config _config(Ref ref) {
     patchClashConfig: patchClashConfig,
     excludeSSIDs: excludeSSIDs,
     tailscale: tailscale,
+    appProxyProps: appProxyProps,
   );
 }
 
@@ -163,6 +173,7 @@ void writeConfig(Ref ref, Config config) {
       .ensureControllerSecret();
   ref.read(excludeSSIDsProvider.notifier).value = config.excludeSSIDs;
   ref.read(tailscaleSettingProvider.notifier).value = config.tailscale;
+  ref.read(appProxySettingProvider.notifier).value = config.appProxyProps;
 }
 
 List<Override> buildConfigOverrides(Config config) {
@@ -185,5 +196,6 @@ List<Override> buildConfigOverrides(Config config) {
     ),
     excludeSSIDsProvider.overrideWithBuild((_, _) => config.excludeSSIDs),
     tailscaleSettingProvider.overrideWithBuild((_, _) => config.tailscale),
+    appProxySettingProvider.overrideWithBuild((_, _) => config.appProxyProps),
   ];
 }

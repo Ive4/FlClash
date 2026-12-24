@@ -292,6 +292,12 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.minimizeOnExit,
         update: (state, value) => state.copyWith(minimizeOnExit: value),
       ),
+      if (system.isDesktop)
+        _appSettingToggle(
+          title: (l) => l.releaseMemoryOnClose,
+          select: (state) => state.releaseMemoryOnClose,
+          update: (state, value) => state.copyWith(releaseMemoryOnClose: value),
+        ),
       if (system.isAndroid) ...[
         _appSettingToggle(
           title: (l) => l.exclude,

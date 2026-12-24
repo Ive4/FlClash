@@ -1,5 +1,7 @@
 // tool/publish.dart imports this on the plain Dart VM.
 
+const forkReleaseRevision = 1;
+
 /// `+M` rebuilds a prerelease after a fix: it only breaks a precedence tie, so
 /// `-pre.3` is offered `-pre.3+1` and nothing ranks it above `-pre.4`.
 final class ReleaseVersion implements Comparable<ReleaseVersion> {
@@ -39,6 +41,7 @@ final class ReleaseVersion implements Comparable<ReleaseVersion> {
   /// them above `-pre.N`, so only the forms the release workflow tags count.
   bool get isPublished => switch (prerelease) {
     [] => build == 0,
+    [final number] => _numeric.hasMatch(number),
     ['pre', final number] => _numeric.hasMatch(number),
     _ => false,
   };

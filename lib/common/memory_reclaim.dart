@@ -1,0 +1,228 @@
+import 'dart:ffi';
+import 'dart:io';
+
+import 'package:ffi/ffi.dart';
+
+abstract interface class DesktopMemoryReclaimer {
+  void shrinkWindowSurface();
+
+  void restoreWindowSurface();
+
+  void releaseUnusedMemory();
+}
+
+typedef _GetCurrentProcessIdNative = Uint32 Function();
+typedef _GetCurrentProcessId = int Function();
+typedef _GetCurrentProcessNative = Pointer<Void> Function();
+typedef _GetCurrentProcess = Pointer<Void> Function();
+typedef _FindWindowExWNative =
+    IntPtr Function(IntPtr, IntPtr, Pointer<Uint16>, Pointer<Uint16>);
+typedef _FindWindowExW =
+    int Function(int, int, Pointer<Uint16>, Pointer<Uint16>);
+typedef _GetWindowThreadProcessIdNative =
+    Uint32 Function(IntPtr, Pointer<Uint32>);
+typedef _GetWindowThreadProcessId = int Function(int, Pointer<Uint32>);
+typedef _IsWindowNative = Int32 Function(IntPtr);
+typedef _IsWindow = int Function(int);
+typedef _MoveWindowNative =
+    Int32 Function(IntPtr, Int32, Int32, Int32, Int32, Int32);
+typedef _MoveWindow = int Function(int, int, int, int, int, int);
+typedef _SetWindowPosNative =
+    Int32 Function(IntPtr, IntPtr, Int32, Int32, Int32, Int32, Uint32);
+typedef _SetWindowPos = int Function(int, int, int, int, int, int, int);
+typedef _HeapSetInformationNative =
+    Int32 Function(Pointer<Void>, Uint32, Pointer<Void>, IntPtr);
+typedef _HeapSetInformation =
+    int Function(Pointer<Void>, int, Pointer<Void>, int);
+typedef _SetProcessWorkingSetSizeNative =
+    Int32 Function(Pointer<Void>, IntPtr, IntPtr);
+typedef _SetProcessWorkingSetSize = int Function(Pointer<Void>, int, int);
+typedef _MallocZonePressureReliefNative =
+    IntPtr Function(Pointer<Void>, IntPtr);
+typedef _MallocZonePressureRelief = int Function(Pointer<Void>, int);
+typedef _MallocTrimNative = Int32 Function(IntPtr);
+typedef _MallocTrim = int Function(int);
+
+const _heapOptimizeResources = 3;
+const _heapOptimizeResourcesVersion = 1;
+const _swpRestoreFlags = 0x0037;
+
+class PlatformDesktopMemoryReclaimer implements DesktopMemoryReclaimer {
+  int _topHwnd = 0;
+  int _viewHwnd = 0;
+
+  @override
+  void shrinkWindowSurface() {
+    if (!Platform.isWindows) {
+      return;
+    }
+    try {
+      final user32 = DynamicLibrary.open('user32.dll');
+      final (_, viewHwnd) = _resolveWindowsHandles(user32);
+      if (viewHwnd == 0) {
+        return;
+      }
+      final moveWindow = user32.lookupFunction<_MoveWindowNative, _MoveWindow>(
+        'MoveWindow',
+      );
+      moveWindow(viewHwnd, 0, 0, 0, 0, 0);
+    } catch (_) {}
+  }
+
+  @override
+  void restoreWindowSurface() {
+    if (!Platform.isWindows) {
+      return;
+    }
+    try {
+      final user32 = DynamicLibrary.open('user32.dll');
+      final (topHwnd, _) = _resolveWindowsHandles(user32);
+      if (topHwnd == 0) {
+        return;
+      }
+      final setWindowPos = user32
+          .lookupFunction<_SetWindowPosNative, _SetWindowPos>('SetWindowPos');
+      setWindowPos(topHwnd, 0, 0, 0, 0, 0, _swpRestoreFlags);
+    } catch (_) {}
+  }
+
+  @override
+  void releaseUnusedMemory() {
+    if (Platform.isWindows) {
+      _releaseWindowsMemory();
+      return;
+    }
+    if (Platform.isMacOS) {
+      _releaseMacOSMemory();
+      return;
+    }
+    if (Platform.isLinux) {
+      _releaseLinuxMemory();
+    }
+  }
+
+  (int, int) _resolveWindowsHandles(DynamicLibrary user32) {
+    final isWindow = user32.lookupFunction<_IsWindowNative, _IsWindow>(
+      'IsWindow',
+    );
+    if (_topHwnd != 0 &&
+        _viewHwnd != 0 &&
+        isWindow(_topHwnd) != 0 &&
+        isWindow(_viewHwnd) != 0) {
+      return (_topHwnd, _viewHwnd);
+    }
+    _topHwnd = 0;
+    _viewHwnd = 0;
+    final kernel32 = DynamicLibrary.open('kernel32.dll');
+    final getCurrentProcessId = kernel32
+        .lookupFunction<_GetCurrentProcessIdNative, _GetCurrentProcessId>(
+          'GetCurrentProcessId',
+        );
+    final findWindowExW = user32
+        .lookupFunction<_FindWindowExWNative, _FindWindowExW>('FindWindowExW');
+    final getWindowThreadProcessId = user32
+        .lookupFunction<
+          _GetWindowThreadProcessIdNative,
+          _GetWindowThreadProcessId
+        >('GetWindowThreadProcessId');
+    final pid = getCurrentProcessId();
+    final pidPtr = calloc<Uint32>();
+    final viewClass = 'FLUTTERVIEW'.toNativeUtf16().cast<Uint16>();
+    try {
+      var prev = 0;
+      while (true) {
+        final hwnd = findWindowExW(0, prev, nullptr, nullptr);
+        if (hwnd == 0) {
+          break;
+        }
+        prev = hwnd;
+        pidPtr.value = 0;
+        getWindowThreadProcessId(hwnd, pidPtr);
+        if (pidPtr.value != pid) {
+          continue;
+        }
+        final child = findWindowExW(hwnd, 0, viewClass, nullptr);
+        if (child != 0) {
+          _topHwnd = hwnd;
+          _viewHwnd = child;
+          break;
+        }
+      }
+    } finally {
+      calloc.free(viewClass);
+      calloc.free(pidPtr);
+    }
+    return (_topHwnd, _viewHwnd);
+  }
+
+  void _releaseWindowsMemory() {
+    try {
+      final kernel32 = DynamicLibrary.open('kernel32.dll');
+      final heapSetInformation = kernel32
+          .lookupFunction<_HeapSetInformationNative, _HeapSetInformation>(
+            'HeapSetInformation',
+          );
+      final infoPtr = calloc<Uint32>(2);
+      try {
+        infoPtr[0] = _heapOptimizeResourcesVersion;
+        infoPtr[1] = 0;
+        heapSetInformation(
+          nullptr,
+          _heapOptimizeResources,
+          infoPtr.cast<Void>(),
+          sizeOf<Uint32>() * 2,
+        );
+      } finally {
+        calloc.free(infoPtr);
+      }
+    } catch (_) {}
+    try {
+      final kernel32 = DynamicLibrary.open('kernel32.dll');
+      final getCurrentProcess = kernel32
+          .lookupFunction<_GetCurrentProcessNative, _GetCurrentProcess>(
+            'GetCurrentProcess',
+          );
+      final setProcessWorkingSetSize = kernel32
+          .lookupFunction<
+            _SetProcessWorkingSetSizeNative,
+            _SetProcessWorkingSetSize
+          >('SetProcessWorkingSetSize');
+      setProcessWorkingSetSize(getCurrentProcess(), -1, -1);
+    } catch (_) {}
+  }
+
+  void _releaseMacOSMemory() {
+    try {
+      final libSystem = DynamicLibrary.open('/usr/lib/libSystem.B.dylib');
+      final relief = libSystem
+          .lookupFunction<
+            _MallocZonePressureReliefNative,
+            _MallocZonePressureRelief
+          >('malloc_zone_pressure_relief');
+      relief(nullptr, 0);
+    } catch (_) {}
+  }
+
+  void _releaseLinuxMemory() {
+    _MallocTrim? trim;
+    try {
+      trim = DynamicLibrary.process()
+          .lookupFunction<_MallocTrimNative, _MallocTrim>('malloc_trim');
+    } catch (_) {
+      try {
+        trim = DynamicLibrary.open(
+          'libc.so.6',
+        ).lookupFunction<_MallocTrimNative, _MallocTrim>('malloc_trim');
+      } catch (_) {}
+    }
+    if (trim == null) {
+      return;
+    }
+    try {
+      trim(0);
+    } catch (_) {}
+  }
+}
+
+DesktopMemoryReclaimer desktopMemoryReclaimer =
+    PlatformDesktopMemoryReclaimer();

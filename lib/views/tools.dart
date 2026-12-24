@@ -13,6 +13,7 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app_proxy/app_proxy_view.dart';
 import 'config/dns.dart';
 import 'config/mitm.dart';
 import 'config/network.dart';
@@ -69,6 +70,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
       items: [
         const _NetworkItem(),
         const _DnsItem(),
+        const AppProxyEntry(),
         if (system.isAndroid) const _AccessItem(),
         const TailscaleEntry(),
       ],

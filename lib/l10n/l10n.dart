@@ -627,6 +627,12 @@ abstract class AppLocalizations {
   /// **'Minimize on exit'**
   String get minimizeOnExit;
 
+  /// No description provided for @releaseMemoryOnClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Release memory on close'**
+  String get releaseMemoryOnClose;
+
   /// No description provided for @autoLaunch.
   ///
   /// In en, this message translates to:
@@ -9500,6 +9506,486 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not generated'**
   String get mitmTrustNotGenerated;
+
+  /// No description provided for @appProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'App proxy'**
+  String get appProxy;
+
+  /// No description provided for @appProxyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get appProxyOff;
+
+  /// No description provided for @appProxyWhitelist.
+  ///
+  /// In en, this message translates to:
+  /// **'Whitelist'**
+  String get appProxyWhitelist;
+
+  /// No description provided for @appProxyBlacklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Blacklist'**
+  String get appProxyBlacklist;
+
+  /// No description provided for @appProxyOffDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not override traffic by app.'**
+  String get appProxyOffDesc;
+
+  /// No description provided for @appProxyRulesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Route selected apps by their own rule, with an optional default for other apps.'**
+  String get appProxyRulesDesc;
+
+  /// No description provided for @appProxyWhitelistDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Only listed apps use the proxy; other apps connect directly.'**
+  String get appProxyWhitelistDesc;
+
+  /// No description provided for @appProxyBlacklistDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed apps connect directly; other apps follow normal rules.'**
+  String get appProxyBlacklistDesc;
+
+  /// No description provided for @appProxyGlobalScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Global'**
+  String get appProxyGlobalScope;
+
+  /// No description provided for @appProxySubscriptionScope.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription'**
+  String get appProxySubscriptionScope;
+
+  /// No description provided for @appProxyGlobalTakesPrecedence.
+  ///
+  /// In en, this message translates to:
+  /// **'Global rules override matching subscription rules for the same app.'**
+  String get appProxyGlobalTakesPrecedence;
+
+  /// No description provided for @appProxyRuleModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'App proxy rules only take effect when routing mode is set to Rules.'**
+  String get appProxyRuleModeHint;
+
+  /// No description provided for @appProxySwitchToRuleMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Rules'**
+  String get appProxySwitchToRuleMode;
+
+  /// No description provided for @appProxyIngressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable TUN or keep the system proxy running so app traffic reaches the core.'**
+  String get appProxyIngressHint;
+
+  /// No description provided for @appProxyAndroidAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android VPN per-app access control is enabled and may exclude apps before core rules run.'**
+  String get appProxyAndroidAccessHint;
+
+  /// No description provided for @appProxyMissingTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rule references a missing target.} other{{count} rules reference missing targets.}}'**
+  String appProxyMissingTargets(int count);
+
+  /// No description provided for @appProxyDefaultOutbound.
+  ///
+  /// In en, this message translates to:
+  /// **'Default for other apps'**
+  String get appProxyDefaultOutbound;
+
+  /// No description provided for @appProxyFollowPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow active profile'**
+  String get appProxyFollowPrimary;
+
+  /// No description provided for @appProxyReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get appProxyReject;
+
+  /// No description provided for @appProxyRouteMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Routing mode'**
+  String get appProxyRouteMode;
+
+  /// No description provided for @appProxyFollowRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow target rules'**
+  String get appProxyFollowRules;
+
+  /// No description provided for @appProxyForceOutbound.
+  ///
+  /// In en, this message translates to:
+  /// **'Force outbound'**
+  String get appProxyForceOutbound;
+
+  /// No description provided for @appProxyMatchMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Match mode'**
+  String get appProxyMatchMode;
+
+  /// No description provided for @appProxyExactPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact path'**
+  String get appProxyExactPath;
+
+  /// No description provided for @appProxyDirectoryImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Directory + executable'**
+  String get appProxyDirectoryImage;
+
+  /// No description provided for @appProxyProcessName.
+  ///
+  /// In en, this message translates to:
+  /// **'Process name'**
+  String get appProxyProcessName;
+
+  /// No description provided for @appProxyPackageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Package name'**
+  String get appProxyPackageName;
+
+  /// No description provided for @appProxyMatchDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Match directory'**
+  String get appProxyMatchDirectory;
+
+  /// No description provided for @appProxyParentDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent folder'**
+  String get appProxyParentDirectory;
+
+  /// No description provided for @appProxyResetDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset folder'**
+  String get appProxyResetDirectory;
+
+  /// No description provided for @appProxyVersionedDirHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected a versioned folder; matching the parent folder keeps this rule working across updates.'**
+  String get appProxyVersionedDirHint;
+
+  /// No description provided for @appProxyWindowsAppsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Store apps live in versioned WindowsApps folders; matching by package folder or process name avoids breakage on updates.'**
+  String get appProxyWindowsAppsHint;
+
+  /// No description provided for @appProxyRejectIfMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject if target is missing'**
+  String get appProxyRejectIfMissing;
+
+  /// No description provided for @appProxyAllowUdp.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow UDP'**
+  String get appProxyAllowUdp;
+
+  /// No description provided for @appProxyCustomRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-app rules'**
+  String get appProxyCustomRules;
+
+  /// No description provided for @appProxyAddCustomRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add custom rule'**
+  String get appProxyAddCustomRule;
+
+  /// No description provided for @appProxyCustomRuleDomainSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain suffix'**
+  String get appProxyCustomRuleDomainSuffix;
+
+  /// No description provided for @appProxyCustomRuleDomainKeyword.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain keyword'**
+  String get appProxyCustomRuleDomainKeyword;
+
+  /// No description provided for @appProxyCustomRuleIpCidr.
+  ///
+  /// In en, this message translates to:
+  /// **'IP CIDR'**
+  String get appProxyCustomRuleIpCidr;
+
+  /// No description provided for @appProxyCustomRuleDstPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination port'**
+  String get appProxyCustomRuleDstPort;
+
+  /// No description provided for @appProxyRuleContentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. example.com, 1.1.1.1/32, or 443'**
+  String get appProxyRuleContentHint;
+
+  /// No description provided for @appProxyTargetPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select outbound'**
+  String get appProxyTargetPickerTitle;
+
+  /// No description provided for @appProxyBasicTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic'**
+  String get appProxyBasicTargets;
+
+  /// No description provided for @appProxyCurrentSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Current subscription'**
+  String get appProxyCurrentSubscription;
+
+  /// No description provided for @appProxyOtherSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Other subscriptions'**
+  String get appProxyOtherSubscriptions;
+
+  /// No description provided for @appProxyUseEntireSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use entire subscription'**
+  String get appProxyUseEntireSubscription;
+
+  /// No description provided for @appProxyGroupBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get appProxyGroupBadge;
+
+  /// No description provided for @appProxyNodeBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Node'**
+  String get appProxyNodeBadge;
+
+  /// No description provided for @appProxySubBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get appProxySubBadge;
+
+  /// No description provided for @appProxyMissingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get appProxyMissingBadge;
+
+  /// No description provided for @appProxyTestSubscriptionDelays.
+  ///
+  /// In en, this message translates to:
+  /// **'Test subscription delays'**
+  String get appProxyTestSubscriptionDelays;
+
+  /// No description provided for @appProxySaveToTestDelayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes to test delay for this target.'**
+  String get appProxySaveToTestDelayHint;
+
+  /// No description provided for @appProxyAddFromRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running apps'**
+  String get appProxyAddFromRunning;
+
+  /// No description provided for @appProxyChooseExecutable.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose executable'**
+  String get appProxyChooseExecutable;
+
+  /// No description provided for @appProxyAddManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Add manually'**
+  String get appProxyAddManually;
+
+  /// No description provided for @appProxyChooseInstalledApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed apps'**
+  String get appProxyChooseInstalledApps;
+
+  /// No description provided for @appProxyRecentConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent connections'**
+  String get appProxyRecentConnections;
+
+  /// No description provided for @appProxyAlreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already added'**
+  String get appProxyAlreadyAdded;
+
+  /// No description provided for @appProxyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get appProxyAll;
+
+  /// No description provided for @appProxyProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get appProxyProxy;
+
+  /// No description provided for @appProxyEmptyRules.
+  ///
+  /// In en, this message translates to:
+  /// **'No app rules yet.'**
+  String get appProxyEmptyRules;
+
+  /// No description provided for @appProxyAppKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App path, process name, or package'**
+  String get appProxyAppKeyLabel;
+
+  /// No description provided for @appProxyDisplayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label (optional)'**
+  String get appProxyDisplayLabel;
+
+  /// No description provided for @appProxyRuleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rule} other{{count} rules}}'**
+  String appProxyRuleCount(int count);
+
+  /// No description provided for @appProxyValidationEmptyKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an app path, process name, or package name.'**
+  String get appProxyValidationEmptyKey;
+
+  /// No description provided for @appProxyValidationInvalidDir.
+  ///
+  /// In en, this message translates to:
+  /// **'Match directory must be an absolute path.'**
+  String get appProxyValidationInvalidDir;
+
+  /// No description provided for @appProxyValidationInvalidCustomRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value for every enabled per-app rule.'**
+  String get appProxyValidationInvalidCustomRule;
+
+  /// No description provided for @appProxySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save app proxy rules.'**
+  String get appProxySaveFailed;
+
+  /// No description provided for @appProxyCatalogLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load targets: {error}'**
+  String appProxyCatalogLoadError(String error);
+
+  /// No description provided for @appProxyCrossSubBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-sub'**
+  String get appProxyCrossSubBadge;
+
+  /// No description provided for @appProxyShowSystemApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Show system apps'**
+  String get appProxyShowSystemApps;
+
+  /// No description provided for @appProxyNoMatchingTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching targets'**
+  String get appProxyNoMatchingTargets;
+
+  /// No description provided for @appProxyEditRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit app rule'**
+  String get appProxyEditRule;
+
+  /// No description provided for @appProxyAddRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add app rule'**
+  String get appProxyAddRule;
+
+  /// No description provided for @appProxyScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope'**
+  String get appProxyScope;
+
+  /// No description provided for @appProxyNewRuleTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound for added apps'**
+  String get appProxyNewRuleTarget;
+
+  /// No description provided for @appProxyMatchingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'App matching'**
+  String get appProxyMatchingSection;
+
+  /// No description provided for @appProxyRefreshList.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh list'**
+  String get appProxyRefreshList;
+
+  /// No description provided for @appProxyEnableRulesMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable rules mode'**
+  String get appProxyEnableRulesMode;
+
+  /// No description provided for @updateAllProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Update all profiles'**
+  String get updateAllProfiles;
 }
 
 class _AppLocalizationsDelegate

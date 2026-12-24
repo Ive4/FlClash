@@ -2,11 +2,15 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:prism_ui/color.dart';
 
+import 'app_proxy.dart';
 import 'clash_config.dart';
 import 'common.dart';
 import 'config.dart';
 import 'core.dart';
 import 'profile.dart';
+import 'tray_extras.dart';
+
+export 'tray_extras.dart';
 
 part 'generated/state.freezed.dart';
 part 'generated/state.g.dart';
@@ -41,6 +45,7 @@ abstract class TrayState with _$TrayState {
     @Default(true) bool monochromeTrayIcon,
     required bool developerBuild,
     @Default({}) Map<HotAction, HotKeyAction> hotKeys,
+    @Default(TrayExtras()) TrayExtras extras,
   }) = _TrayState;
 }
 
@@ -195,6 +200,7 @@ abstract class ConfigInputs with _$ConfigInputs {
     required bool bypassPrivateRoute,
     required AuthenticationProps authentication,
     required Tailscale tailscale,
+    @Default(defaultAppProxyProps) AppProxyProps appProxy,
   }) = _ConfigInputs;
 }
 
@@ -260,5 +266,6 @@ abstract class SetupState with _$SetupState {
     @Default({}) Map<int, String> proxyDialers,
     @Default({}) Map<String, String> exitTargets,
     @Default([]) List<MitmModuleSource> mitmModules,
+    @Default({}) Map<int, int?> appProxySecondaryStamps,
   }) = _SetupState;
 }

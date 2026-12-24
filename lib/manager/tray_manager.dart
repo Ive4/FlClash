@@ -91,7 +91,8 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
   void _handleTrayEvent(TrayEvent event) {
     switch (event) {
       case TrayIconActivated():
-        window?.show();
+        ref.read(systemActionProvider.notifier).restoreWindow();
+        unawaited((windowPort ?? window)?.show());
       case TrayMenuRequested():
         _reportFailure(Tray.instance.openMenu());
       case TrayMenuItemSelected():

@@ -540,7 +540,7 @@ final class ConfigInputsProvider
   }
 }
 
-String _$configInputsHash() => r'08be0e5ac3b43ab403c4464c39746e7b1f4faf03';
+String _$configInputsHash() => r'c39c12d8226c80a74d5b2f30a6f24bec9aae87be';
 
 @ProviderFor(setupPatch)
 final setupPatchProvider = SetupPatchProvider._();
@@ -622,7 +622,7 @@ final class TrayStateProvider
   }
 }
 
-String _$trayStateHash() => r'df00612cdb614968d81d027b39cef66f4b2817dc';
+String _$trayStateHash() => r'3a68d859c8d95a59697db754236e3ac44f8a7d96';
 
 @ProviderFor(trayDelays)
 final trayDelaysProvider = TrayDelaysProvider._();
@@ -1251,7 +1251,7 @@ final class WindowBlurRequestProvider
   }
 }
 
-String _$windowBlurRequestHash() => r'90b7a731689db7fa39d979866c428843b1073cf8';
+String _$windowBlurRequestHash() => r'06db1ea41375c89a0219562f0a2e419031123460';
 
 @ProviderFor(currentBrightness)
 final currentBrightnessProvider = CurrentBrightnessProvider._();
@@ -3545,16 +3545,14 @@ final class ProfileFamily extends $Family
   String toString() => r'profileProvider';
 }
 
-/// What a subscription or file profile's own source and script make, read
-/// by the Core: the app's patch comes after and adds no outbound. Null for a
-/// custom profile, whose groups are the app's own.
+/// Null for a custom profile, whose groups are the app's own; the patch adds no
+/// outbound, so the source recipe alone names them.
 
 @ProviderFor(sourcePreview)
 final sourcePreviewProvider = SourcePreviewFamily._();
 
-/// What a subscription or file profile's own source and script make, read
-/// by the Core: the app's patch comes after and adds no outbound. Null for a
-/// custom profile, whose groups are the app's own.
+/// Null for a custom profile, whose groups are the app's own; the patch adds no
+/// outbound, so the source recipe alone names them.
 
 final class SourcePreviewProvider
     extends
@@ -3564,9 +3562,8 @@ final class SourcePreviewProvider
           FutureOr<ProfilePreview?>
         >
     with $FutureModifier<ProfilePreview?>, $FutureProvider<ProfilePreview?> {
-  /// What a subscription or file profile's own source and script make, read
-  /// by the Core: the app's patch comes after and adds no outbound. Null for a
-  /// custom profile, whose groups are the app's own.
+  /// Null for a custom profile, whose groups are the app's own; the patch adds no
+  /// outbound, so the source recipe alone names them.
   SourcePreviewProvider._({
     required SourcePreviewFamily super.from,
     required int super.argument,
@@ -3613,9 +3610,8 @@ final class SourcePreviewProvider
 
 String _$sourcePreviewHash() => r'870071396b88e424e5015ec06b30a78daa77aa4f';
 
-/// What a subscription or file profile's own source and script make, read
-/// by the Core: the app's patch comes after and adds no outbound. Null for a
-/// custom profile, whose groups are the app's own.
+/// Null for a custom profile, whose groups are the app's own; the patch adds no
+/// outbound, so the source recipe alone names them.
 
 final class SourcePreviewFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ProfilePreview?>, int> {
@@ -3628,9 +3624,8 @@ final class SourcePreviewFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// What a subscription or file profile's own source and script make, read
-  /// by the Core: the app's patch comes after and adds no outbound. Null for a
-  /// custom profile, whose groups are the app's own.
+  /// Null for a custom profile, whose groups are the app's own; the patch adds no
+  /// outbound, so the source recipe alone names them.
 
   SourcePreviewProvider call(int profileId) =>
       SourcePreviewProvider._(argument: profileId, from: this);
@@ -4009,7 +4004,7 @@ final class SetupStateProvider
   }
 }
 
-String _$setupStateHash() => r'4f887ff9c932c2e94cc612ba0c47d1187c8df6a2';
+String _$setupStateHash() => r'e988e2fef11b8172a6c3637df01ac930ba72398f';
 
 final class SetupStateFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<SetupState>, int?> {
@@ -4079,3 +4074,174 @@ final class ProfileProvidersProvider
 }
 
 String _$profileProvidersHash() => r'689856f32a4b40e6a26b1eedd16db418d140371a';
+
+@ProviderFor(appProxyCatalogs)
+final appProxyCatalogsProvider = AppProxyCatalogsProvider._();
+
+final class AppProxyCatalogsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ProfileTargetCatalog>>,
+          List<ProfileTargetCatalog>,
+          FutureOr<List<ProfileTargetCatalog>>
+        >
+    with
+        $FutureModifier<List<ProfileTargetCatalog>>,
+        $FutureProvider<List<ProfileTargetCatalog>> {
+  AppProxyCatalogsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: _noRetry,
+        name: r'appProxyCatalogsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appProxyCatalogsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<ProfileTargetCatalog>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<ProfileTargetCatalog>> create(Ref ref) {
+    return appProxyCatalogs(ref);
+  }
+}
+
+String _$appProxyCatalogsHash() => r'f4933368c80a2431eef17b9cf30b56ca3abf9742';
+
+@ProviderFor(activeSynthesizedSubPrefixes)
+final activeSynthesizedSubPrefixesProvider =
+    ActiveSynthesizedSubPrefixesProvider._();
+
+final class ActiveSynthesizedSubPrefixesProvider
+    extends
+        $FunctionalProvider<
+          Map<int, String>,
+          Map<int, String>,
+          Map<int, String>
+        >
+    with $Provider<Map<int, String>> {
+  ActiveSynthesizedSubPrefixesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activeSynthesizedSubPrefixesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activeSynthesizedSubPrefixesHash();
+
+  @$internal
+  @override
+  $ProviderElement<Map<int, String>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Map<int, String> create(Ref ref) {
+    return activeSynthesizedSubPrefixes(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Map<int, String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Map<int, String>>(value),
+    );
+  }
+}
+
+String _$activeSynthesizedSubPrefixesHash() =>
+    r'800fd7760eb2992bfeb2aabc33e5cb02db9c3b49';
+
+@ProviderFor(liveAppProxyNames)
+final liveAppProxyNamesProvider = LiveAppProxyNamesProvider._();
+
+final class LiveAppProxyNamesProvider
+    extends $FunctionalProvider<Set<String>, Set<String>, Set<String>>
+    with $Provider<Set<String>> {
+  LiveAppProxyNamesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'liveAppProxyNamesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$liveAppProxyNamesHash();
+
+  @$internal
+  @override
+  $ProviderElement<Set<String>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Set<String> create(Ref ref) {
+    return liveAppProxyNames(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<String>>(value),
+    );
+  }
+}
+
+String _$liveAppProxyNamesHash() => r'af780a1aabfc8e01e4e09d63dfae1d136e27e15c';
+
+@ProviderFor(trayExtras)
+final trayExtrasProvider = TrayExtrasProvider._();
+
+final class TrayExtrasProvider
+    extends $FunctionalProvider<TrayExtras, TrayExtras, TrayExtras>
+    with $Provider<TrayExtras> {
+  TrayExtrasProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'trayExtrasProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$trayExtrasHash();
+
+  @$internal
+  @override
+  $ProviderElement<TrayExtras> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  TrayExtras create(Ref ref) {
+    return trayExtras(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TrayExtras value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TrayExtras>(value),
+    );
+  }
+}
+
+String _$trayExtrasHash() => r'577a2fcebcb43610eb6285b3c3f0a3607c5620f4';

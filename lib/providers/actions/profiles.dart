@@ -43,6 +43,11 @@ class ProfilesAction extends _$ProfilesAction {
   Future<void> deleteProfile(int id) async {
     await ref.read(profilesProvider.notifier).del(id);
     await clearEffect(id);
+    final appProxy = ref.read(appProxySettingProvider);
+    final nextAppProxy = appProxy.withoutProfile(id);
+    if (nextAppProxy != appProxy) {
+      ref.read(appProxySettingProvider.notifier).value = nextAppProxy;
+    }
     final currentProfileId = ref.read(currentProfileIdProvider);
     if (currentProfileId == id) {
       ref.read(currentProfileIdProvider.notifier).value = ref
@@ -209,11 +214,24 @@ class ProfilesAction extends _$ProfilesAction {
   Future<void> updateProfile(Profile profile, {bool ifMissing = false}) async {
     final newProfile = await _refresh(profile, ifMissing: ifMissing);
     if (newProfile == null) return;
-    if (profile.id == ref.read(currentProfileIdProvider)) {
+    final currentProfileId = ref.read(currentProfileIdProvider);
+    if (profile.id == currentProfileId) {
       ref
           .read(setupActionProvider.notifier)
           .applyProfileDebounce(silence: true);
     } else {
+      final referencedByAppProxy = ref
+          .read(appProxySettingProvider)
+          .referencedSecondaryProfileIds(
+            activeProfileId: currentProfileId,
+            isAndroid: system.isAndroid,
+          )
+          .contains(profile.id);
+      if (referencedByAppProxy) {
+        ref
+            .read(setupActionProvider.notifier)
+            .applyProfileDebounce(silence: true);
+      }
       final label = ref
           .read(profilesProvider.notifier)
           .labeled(newProfile)

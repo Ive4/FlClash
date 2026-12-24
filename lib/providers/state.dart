@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:io';
 
 import 'package:collection/collection.dart';
+import 'package:fl_clash/common/app_proxy/app_proxy_fingerprint.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/mitm_module_file.dart';
 import 'package:fl_clash/core/core.dart';
@@ -11,6 +13,7 @@ import 'package:fl_clash/models/custom_profile_issues.dart';
 import 'package:fl_clash/models/custom_proxy_names.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart'
@@ -31,3 +34,5 @@ part 'state/system.dart';
 part 'state/theme.dart';
 part 'state/profile.dart';
 part 'state/custom.dart';
+part 'state/app_proxy.dart';
+part 'state/tray_extras.dart';

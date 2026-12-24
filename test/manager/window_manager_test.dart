@@ -75,16 +75,16 @@ class _RecordingWindowPort implements WindowPort {
 
   @override
   Future<void> close() async {}
-
+  @override
+  Future<void> releaseSurface() async {}
+  @override
+  Future<void> restoreSurface() async {}
   @override
   void forceExit() {}
-
   @override
   Future<void> hide() async {}
-
   @override
   Future<void> toggle() async {}
-
   @override
   Future<void> show() async {
     shows++;

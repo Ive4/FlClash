@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/launch.dart';
+import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/config.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -60,6 +61,7 @@ class _WindowContainerState extends ConsumerState<WindowManager>
       }
     }, fireImmediately: true);
     desktopWindow.addListener(this);
+    window?.shown.addListener(_shownListener);
     _terminateSubscription = widget.terminateSignals?.listen(
       (_) => unawaited(onWindowShouldTerminate()),
     );
@@ -106,10 +108,20 @@ class _WindowContainerState extends ConsumerState<WindowManager>
     ref.read(screensSeenProvider.notifier).value = true;
   }
 
+  void _shownListener() {
+    if ((window?.shown.value ?? false) && ref.read(windowReleasedProvider)) {
+      ref.read(systemActionProvider.notifier).restoreWindow();
+    }
+  }
+
   /// Another launch, or a Dock reopen, asked for the window.
   @override
   void onWindowActivate() {
     super.onWindowActivate();
+    if (ref.read(windowReleasedProvider)) {
+      ref.read(windowReleasedProvider.notifier).value = false;
+      unawaited(windowPort?.restoreSurface());
+    }
     unawaited(windowPort?.show());
   }
 
@@ -130,7 +142,7 @@ class _WindowContainerState extends ConsumerState<WindowManager>
 
   Future<void> _captureWindowGeometry(int revision) async {
     final port = windowPort;
-    if (port == null || !mounted) {
+    if (port == null || !mounted || ref.read(windowReleasedProvider)) {
       return;
     }
     final current = ref.read(windowSettingProvider);
@@ -144,7 +156,10 @@ class _WindowContainerState extends ConsumerState<WindowManager>
       );
       return;
     }
-    if (!mounted || revision != _windowGeometryRevision || geometry == null) {
+    if (!mounted ||
+        revision != _windowGeometryRevision ||
+        geometry == null ||
+        ref.read(windowReleasedProvider)) {
       return;
     }
     ref.read(windowSettingProvider.notifier).value = geometry;
@@ -159,6 +174,9 @@ class _WindowContainerState extends ConsumerState<WindowManager>
   @override
   void onWindowGeometryChanged() {
     super.onWindowGeometryChanged();
+    if (ref.read(windowReleasedProvider)) {
+      return;
+    }
     _scheduleWindowGeometryCapture();
   }
 
@@ -208,6 +226,7 @@ class _WindowContainerState extends ConsumerState<WindowManager>
   @override
   void dispose() {
     _invalidateWindowGeometryCapture();
+    window?.shown.removeListener(_shownListener);
     unawaited(_terminateSubscription?.cancel());
     desktopWindow.removeListener(this);
     super.dispose();
@@ -302,6 +321,9 @@ class WindowHeaderContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer(
       builder: (_, ref, child) {
+        if (ref.watch(windowReleasedProvider)) {
+          return child!;
+        }
         final isMobileView = ref.watch(isMobileViewProvider);
         final version = ref.watch(versionProvider);
         final showsHeader = showsWindowHeader(

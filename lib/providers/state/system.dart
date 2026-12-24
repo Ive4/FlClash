@@ -71,6 +71,7 @@ ConfigInputs configInputs(Ref ref) {
     bypassPrivateRoute: network.bypassPrivateRoute,
     authentication: network.authentication,
     tailscale: ref.watch(tailscaleSettingProvider),
+    appProxy: ref.watch(appProxySettingProvider),
   );
 }
 
@@ -139,6 +140,7 @@ TrayState trayState(Ref ref) {
     monochromeTrayIcon: appSetting.monochromeTrayIcon,
     developerBuild: developerBuild,
     hotKeys: hotKeys,
+    extras: ref.watch(trayExtrasProvider),
   );
 }
 

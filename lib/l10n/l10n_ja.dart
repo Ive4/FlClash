@@ -278,6 +278,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get minimizeOnExit => '終了時に最小化';
 
   @override
+  String get releaseMemoryOnClose => 'ウィンドウを閉じた時にメモリを解放';
+
+  @override
   String get autoLaunch => '自動起動';
 
   @override
@@ -5173,4 +5176,267 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '未生成';
+
+  @override
+  String get appProxy => 'アプリプロキシ';
+
+  @override
+  String get appProxyOff => 'オフ';
+
+  @override
+  String get appProxyWhitelist => 'ホワイトリスト';
+
+  @override
+  String get appProxyBlacklist => 'ブラックリスト';
+
+  @override
+  String get appProxyOffDesc => 'アプリごとのトラフィック上書きを行いません。';
+
+  @override
+  String get appProxyRulesDesc =>
+      '選択したアプリを個別のルールでルーティングし、その他のアプリには任意の既定値を設定できます。';
+
+  @override
+  String get appProxyWhitelistDesc => 'リスト内のアプリのみプロキシを使用し、その他のアプリはダイレクト接続します。';
+
+  @override
+  String get appProxyBlacklistDesc => 'リスト内のアプリはダイレクト接続し、その他のアプリは通常のルールに従います。';
+
+  @override
+  String get appProxyGlobalScope => 'グローバル';
+
+  @override
+  String get appProxySubscriptionScope => 'このサブスクリプション';
+
+  @override
+  String get appProxyGlobalTakesPrecedence =>
+      '同じアプリに対しては、グローバルルールがサブスクリプションのルールより優先されます。';
+
+  @override
+  String get appProxyRuleModeHint => 'アプリプロキシのルールは、ルーティングモードが「ルール」のときのみ有効です。';
+
+  @override
+  String get appProxySwitchToRuleMode => 'ルールに切り替え';
+
+  @override
+  String get appProxyIngressHint =>
+      'アプリのトラフィックがコアに届くよう、TUN を有効にするかシステムプロキシを実行したままにしてください。';
+
+  @override
+  String get appProxyAndroidAccessHint =>
+      'Android VPN のアプリ別アクセス制御が有効なため、コアルールの実行前にアプリが除外される場合があります。';
+
+  @override
+  String appProxyMissingTargets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のルールが不足しているターゲットを参照しています。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyDefaultOutbound => 'その他のアプリの既定値';
+
+  @override
+  String get appProxyFollowPrimary => '現在のプロファイルに従う';
+
+  @override
+  String get appProxyReject => '拒否';
+
+  @override
+  String get appProxyRouteMode => 'ルーティングモード';
+
+  @override
+  String get appProxyFollowRules => 'ターゲットルールに従う';
+
+  @override
+  String get appProxyForceOutbound => 'アウトバウンドを強制';
+
+  @override
+  String get appProxyMatchMode => 'マッチモード';
+
+  @override
+  String get appProxyExactPath => '完全なパス';
+
+  @override
+  String get appProxyDirectoryImage => 'ディレクトリ + 実行ファイル';
+
+  @override
+  String get appProxyProcessName => 'プロセス名';
+
+  @override
+  String get appProxyPackageName => 'パッケージ名';
+
+  @override
+  String get appProxyMatchDirectory => 'マッチディレクトリ';
+
+  @override
+  String get appProxyParentDirectory => '親フォルダー';
+
+  @override
+  String get appProxyResetDirectory => 'フォルダーをリセット';
+
+  @override
+  String get appProxyVersionedDirHint =>
+      'バージョン番号付きのフォルダーが検出されました。親フォルダーでマッチさせると、更新後もこのルールを維持できます。';
+
+  @override
+  String get appProxyWindowsAppsHint =>
+      'ストアアプリはバージョン番号付きの WindowsApps フォルダーに配置されます。パッケージフォルダーまたはプロセス名でマッチさせると、更新による破損を防げます。';
+
+  @override
+  String get appProxyRejectIfMissing => 'ターゲットがない場合は拒否';
+
+  @override
+  String get appProxyAllowUdp => 'UDP を許可';
+
+  @override
+  String get appProxyCustomRules => 'アプリ個別ルール';
+
+  @override
+  String get appProxyAddCustomRule => 'カスタムルールを追加';
+
+  @override
+  String get appProxyCustomRuleDomainSuffix => 'ドメインサフィックス';
+
+  @override
+  String get appProxyCustomRuleDomainKeyword => 'ドメインキーワード';
+
+  @override
+  String get appProxyCustomRuleIpCidr => 'IP CIDR';
+
+  @override
+  String get appProxyCustomRuleDstPort => '宛先ポート';
+
+  @override
+  String get appProxyRuleContentHint => '例: example.com、1.1.1.1/32、または 443';
+
+  @override
+  String get appProxyTargetPickerTitle => 'アウトバウンドを選択';
+
+  @override
+  String get appProxyBasicTargets => '基本';
+
+  @override
+  String get appProxyCurrentSubscription => '現在のサブスクリプション';
+
+  @override
+  String get appProxyOtherSubscriptions => 'その他のサブスクリプション';
+
+  @override
+  String get appProxyUseEntireSubscription => 'サブスクリプション全体を使用';
+
+  @override
+  String get appProxyGroupBadge => 'グループ';
+
+  @override
+  String get appProxyNodeBadge => 'ノード';
+
+  @override
+  String get appProxySubBadge => 'サブスクリプション';
+
+  @override
+  String get appProxyMissingBadge => '欠落';
+
+  @override
+  String get appProxyTestSubscriptionDelays => 'サブスクリプションの遅延をテスト';
+
+  @override
+  String get appProxySaveToTestDelayHint => '変更を保存すると、このターゲットの遅延をテストできます。';
+
+  @override
+  String get appProxyAddFromRunning => '実行中のアプリ';
+
+  @override
+  String get appProxyChooseExecutable => '実行ファイルを選択';
+
+  @override
+  String get appProxyAddManually => '手動で追加';
+
+  @override
+  String get appProxyChooseInstalledApps => 'インストール済みアプリ';
+
+  @override
+  String get appProxyRecentConnections => '最近の接続';
+
+  @override
+  String get appProxyAlreadyAdded => '追加済み';
+
+  @override
+  String get appProxyAll => 'すべて';
+
+  @override
+  String get appProxyProxy => 'プロキシ';
+
+  @override
+  String get appProxyEmptyRules => 'アプリのルールはまだありません。';
+
+  @override
+  String get appProxyAppKeyLabel => 'アプリパス、プロセス名、またはパッケージ名';
+
+  @override
+  String get appProxyDisplayLabel => 'ラベル（任意）';
+
+  @override
+  String appProxyRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のルール',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyValidationEmptyKey => 'アプリのパス、プロセス名、またはパッケージ名を入力してください。';
+
+  @override
+  String get appProxyValidationInvalidDir => 'マッチディレクトリは絶対パスで指定してください。';
+
+  @override
+  String get appProxyValidationInvalidCustomRule =>
+      '有効にしたすべてのアプリ個別ルールに値を入力してください。';
+
+  @override
+  String get appProxySaveFailed => 'アプリプロキシのルールを保存できませんでした。';
+
+  @override
+  String appProxyCatalogLoadError(String error) {
+    return 'ターゲットを読み込めませんでした：$error';
+  }
+
+  @override
+  String get appProxyCrossSubBadge => '他サブスク';
+
+  @override
+  String get appProxyShowSystemApps => 'システムアプリを表示';
+
+  @override
+  String get appProxyNoMatchingTargets => '一致するターゲットがありません';
+
+  @override
+  String get appProxyEditRule => 'アプリルールを編集';
+
+  @override
+  String get appProxyAddRule => 'アプリルールを追加';
+
+  @override
+  String get appProxyScope => '適用範囲';
+
+  @override
+  String get appProxyNewRuleTarget => '追加アプリの出力先';
+
+  @override
+  String get appProxyMatchingSection => 'アプリ一致条件';
+
+  @override
+  String get appProxyRefreshList => 'リストを更新';
+
+  @override
+  String get appProxyEnableRulesMode => 'ルールモードを有効にする';
+
+  @override
+  String get updateAllProfiles => 'すべてのプロファイルを更新';
 }

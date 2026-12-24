@@ -24,7 +24,9 @@ String pubspecDescriptionOf(String root) {
 String checkReleaseTag(String tag) {
   if (!tag.startsWith('v') ||
       ReleaseVersion.tryParse(tag)?.isPublished != true) {
-    throw PackageError('tag $tag is neither vX.Y.Z nor vX.Y.Z-pre.N[+M]');
+    throw PackageError(
+      'tag $tag is not vX.Y.Z, vX.Y.Z-N[+M], or vX.Y.Z-pre.N[+M]',
+    );
   }
   return tag;
 }
@@ -39,6 +41,10 @@ Future<ResolvedVersion> resolveVersion(String root, {String? tag}) async {
     'HEAD',
   ], workingDirectory: root);
   tag ??= _tagFromEnvironment() ?? await _tagAtHead(root);
+  if (tag == null && forkReleaseRevision > 0) {
+    final base = pubspecVersionOf(root).split('+').first;
+    tag = 'v$base-$forkReleaseRevision';
+  }
   if (tag != null) {
     return (
       version: releaseVersionOfTag(checkReleaseTag(tag)),

@@ -1247,14 +1247,14 @@ void main() {
       ),
     ];
 
-    trayPort = AppTray.forPlatform(isMacOS: false, isWindows: true);
+    trayPort = null;
     final plain = container.listen(trayStateProvider, (_, _) {});
     expect(plain.read().groups, isEmpty);
     expect(container.read(currentGroupsStateProvider.exists), isFalse);
     expect(container.read(selectedProxyNameProvider('G').exists), isFalse);
     plain.close();
 
-    trayPort = AppTray.forPlatform(isMacOS: true, isWindows: false);
+    trayPort = AppTray.forPlatform(isMacOS: false, isWindows: true);
     container.invalidate(trayStateProvider);
     final listed = container.listen(trayStateProvider, (_, _) {});
     expect(listed.read().groups.map((group) => group.name), ['G']);

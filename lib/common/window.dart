@@ -10,6 +10,7 @@ import 'package:native/window.dart';
 
 import 'app_ports.dart';
 import 'constant.dart';
+import 'memory_reclaim.dart';
 import 'print.dart';
 import 'protocol.dart';
 import 'system.dart';
@@ -18,6 +19,7 @@ class Window implements WindowPort {
   static const _tintOpacity = 0.5;
   static Window? _instance;
   bool _supportsPosition = false;
+  bool _surfaceReleased = false;
   WindowEffect? _blurEffect;
   late final WindowVisibilityController _visibility =
       WindowVisibilityController(
@@ -107,6 +109,9 @@ class Window implements WindowPort {
 
   @override
   Future<WindowProps?> captureNormalGeometry(WindowProps current) async {
+    if (_surfaceReleased) {
+      return null;
+    }
     final states = await Future.wait<bool>([
       desktopWindow.isMaximized(),
       desktopWindow.isFullScreen(),
@@ -213,7 +218,24 @@ class Window implements WindowPort {
   @override
   Future<void> toggle() => _visibility.toggle();
 
+  @override
+  Future<void> releaseSurface() async {
+    if (!_shown.value) {
+      _surfaceReleased = true;
+      desktopMemoryReclaimer.shrinkWindowSurface();
+    }
+  }
+
+  @override
+  Future<void> restoreSurface() async {
+    if (_surfaceReleased) {
+      _surfaceReleased = false;
+      desktopMemoryReclaimer.restoreWindowSurface();
+    }
+  }
+
   Future<void> _showWindow() async {
+    await restoreSurface();
     await _turn(true, desktopWindow.show);
     await desktopWindow.focus();
   }

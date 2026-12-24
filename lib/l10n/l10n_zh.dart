@@ -278,6 +278,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get minimizeOnExit => '退出时最小化';
 
   @override
+  String get releaseMemoryOnClose => '关闭窗口后释放内存';
+
+  @override
   String get autoLaunch => '自启动';
 
   @override
@@ -5125,4 +5128,262 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '未生成';
+
+  @override
+  String get appProxy => '应用代理';
+
+  @override
+  String get appProxyOff => '关闭';
+
+  @override
+  String get appProxyWhitelist => '白名单';
+
+  @override
+  String get appProxyBlacklist => '黑名单';
+
+  @override
+  String get appProxyOffDesc => '不按应用覆盖流量路由。';
+
+  @override
+  String get appProxyRulesDesc => '让选中的应用按各自的规则路由，其余应用可使用可选的默认出站。';
+
+  @override
+  String get appProxyWhitelistDesc => '仅列表中的应用走代理，其余应用直连。';
+
+  @override
+  String get appProxyBlacklistDesc => '列表中的应用直连，其余应用按常规规则路由。';
+
+  @override
+  String get appProxyGlobalScope => '全局';
+
+  @override
+  String get appProxySubscriptionScope => '当前订阅';
+
+  @override
+  String get appProxyGlobalTakesPrecedence => '对于同一应用，全局规则优先于订阅规则。';
+
+  @override
+  String get appProxyRuleModeHint => '应用代理规则仅在出站模式设为“规则”时生效。';
+
+  @override
+  String get appProxySwitchToRuleMode => '切换到规则模式';
+
+  @override
+  String get appProxyIngressHint => '请开启虚拟网卡或保持系统代理运行，以便应用流量进入内核。';
+
+  @override
+  String get appProxyAndroidAccessHint =>
+      '已开启 Android VPN 应用访问控制，部分应用可能在进入内核规则前被排除。';
+
+  @override
+  String appProxyMissingTargets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条规则引用了缺失的目标。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyDefaultOutbound => '其他应用的默认出站';
+
+  @override
+  String get appProxyFollowPrimary => '跟随当前配置';
+
+  @override
+  String get appProxyReject => '拒绝';
+
+  @override
+  String get appProxyRouteMode => '路由模式';
+
+  @override
+  String get appProxyFollowRules => '跟随目标规则';
+
+  @override
+  String get appProxyForceOutbound => '强制出站';
+
+  @override
+  String get appProxyMatchMode => '匹配模式';
+
+  @override
+  String get appProxyExactPath => '精确路径';
+
+  @override
+  String get appProxyDirectoryImage => '目录 + 可执行文件';
+
+  @override
+  String get appProxyProcessName => '进程名称';
+
+  @override
+  String get appProxyPackageName => '包名';
+
+  @override
+  String get appProxyMatchDirectory => '匹配目录';
+
+  @override
+  String get appProxyParentDirectory => '上级目录';
+
+  @override
+  String get appProxyResetDirectory => '重置目录';
+
+  @override
+  String get appProxyVersionedDirHint => '检测到带版本号的目录；改为匹配上级目录可在应用更新后继续生效。';
+
+  @override
+  String get appProxyWindowsAppsHint =>
+      '商店应用位于带版本号的 WindowsApps 目录中；按包目录或进程名称匹配可避免更新后失效。';
+
+  @override
+  String get appProxyRejectIfMissing => '目标缺失时拒绝';
+
+  @override
+  String get appProxyAllowUdp => '允许 UDP';
+
+  @override
+  String get appProxyCustomRules => '应用专属规则';
+
+  @override
+  String get appProxyAddCustomRule => '添加自定义规则';
+
+  @override
+  String get appProxyCustomRuleDomainSuffix => '域名后缀';
+
+  @override
+  String get appProxyCustomRuleDomainKeyword => '域名关键字';
+
+  @override
+  String get appProxyCustomRuleIpCidr => 'IP CIDR';
+
+  @override
+  String get appProxyCustomRuleDstPort => '目标端口';
+
+  @override
+  String get appProxyRuleContentHint => '例如 example.com、1.1.1.1/32 或 443';
+
+  @override
+  String get appProxyTargetPickerTitle => '选择出站';
+
+  @override
+  String get appProxyBasicTargets => '基础';
+
+  @override
+  String get appProxyCurrentSubscription => '当前订阅';
+
+  @override
+  String get appProxyOtherSubscriptions => '其他订阅';
+
+  @override
+  String get appProxyUseEntireSubscription => '使用整个订阅';
+
+  @override
+  String get appProxyGroupBadge => '策略组';
+
+  @override
+  String get appProxyNodeBadge => '节点';
+
+  @override
+  String get appProxySubBadge => '订阅';
+
+  @override
+  String get appProxyMissingBadge => '缺失';
+
+  @override
+  String get appProxyTestSubscriptionDelays => '测试订阅延迟';
+
+  @override
+  String get appProxySaveToTestDelayHint => '保存更改后可测试该目标的延迟。';
+
+  @override
+  String get appProxyAddFromRunning => '运行中的应用';
+
+  @override
+  String get appProxyChooseExecutable => '选择可执行文件';
+
+  @override
+  String get appProxyAddManually => '手动添加';
+
+  @override
+  String get appProxyChooseInstalledApps => '已安装的应用';
+
+  @override
+  String get appProxyRecentConnections => '最近连接';
+
+  @override
+  String get appProxyAlreadyAdded => '已添加';
+
+  @override
+  String get appProxyAll => '全部';
+
+  @override
+  String get appProxyProxy => '代理';
+
+  @override
+  String get appProxyEmptyRules => '暂无应用规则。';
+
+  @override
+  String get appProxyAppKeyLabel => '应用路径、进程名称或包名';
+
+  @override
+  String get appProxyDisplayLabel => '备注名称（可选）';
+
+  @override
+  String appProxyRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条规则',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appProxyValidationEmptyKey => '请输入应用路径、进程名称或包名。';
+
+  @override
+  String get appProxyValidationInvalidDir => '匹配目录必须是绝对路径。';
+
+  @override
+  String get appProxyValidationInvalidCustomRule => '请为每条已启用的应用专属规则填写内容。';
+
+  @override
+  String get appProxySaveFailed => '保存应用代理规则失败。';
+
+  @override
+  String appProxyCatalogLoadError(String error) {
+    return '无法加载目标：$error';
+  }
+
+  @override
+  String get appProxyCrossSubBadge => '跨订阅';
+
+  @override
+  String get appProxyShowSystemApps => '显示系统应用';
+
+  @override
+  String get appProxyNoMatchingTargets => '没有匹配的目标';
+
+  @override
+  String get appProxyEditRule => '编辑应用规则';
+
+  @override
+  String get appProxyAddRule => '添加应用规则';
+
+  @override
+  String get appProxyScope => '作用范围';
+
+  @override
+  String get appProxyNewRuleTarget => '新增应用的出站';
+
+  @override
+  String get appProxyMatchingSection => '应用匹配';
+
+  @override
+  String get appProxyRefreshList => '刷新列表';
+
+  @override
+  String get appProxyEnableRulesMode => '开启规则模式';
+
+  @override
+  String get updateAllProfiles => '更新全部配置';
 }

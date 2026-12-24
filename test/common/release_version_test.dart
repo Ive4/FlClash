@@ -53,6 +53,9 @@ void main() {
       expect(_v('v1.2.0').isPublished, isTrue);
       expect(_v('v1.2.0-pre.1').isPublished, isTrue);
       expect(_v('v1.2.0-pre.1+2').isPublished, isTrue);
+      expect(_v('v0.9.7-1').isPublished, isTrue);
+      expect(_v('v0.9.7-2').isPublished, isTrue);
+      expect(_v('v0.9.7-1+2').isPublished, isTrue);
       for (final tag in [
         'v1.2.0+1',
         'v1.2.0-rs.1',
@@ -67,6 +70,27 @@ void main() {
       }
       expect(_v('v1.2.0-pre.1').isPrerelease, isTrue);
       expect(_v('v1.2.0').isPrerelease, isFalse);
+    });
+
+    test('orders fork revision tags numerically', () {
+      expect(_v('v0.9.7-1'), lessThan(_v('v0.9.7-1+1')));
+      expect(_v('v0.9.7-1+1'), lessThan(_v('v0.9.7-2')));
+      expect(_v('v0.9.7-2'), lessThan(_v('v0.9.7-10')));
+      expect(_v('v0.9.7-10'), lessThan(_v('v0.9.8-1')));
+      expect(
+        releaseTagsNewestFirst([
+          'v0.9.7-1',
+          'v0.9.7-10',
+          'v0.9.7-2',
+          'v0.9.7-rs.1',
+        ]),
+        ['v0.9.7-10', 'v0.9.7-2', 'v0.9.7-1'],
+      );
+      expect(
+        installedReleaseVersion('0.9.7', builtTag: 'v0.9.7-1'),
+        lessThan(_v('v0.9.7-2')),
+      );
+      expect(installedVersionLabel('0.9.7', builtTag: 'v0.9.7-1'), 'v0.9.7-1');
     });
 
     test('accepts a version without the v and rejects what is no tag', () {

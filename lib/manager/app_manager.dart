@@ -41,17 +41,36 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
       }
     });
     ref.listenManual(groupsProvider, (prev, next) {
-      if (prev != next) {
+      if (prev != next && !ref.read(windowReleasedProvider)) {
         unawaited(precacheTargetIcons(next.map((group) => group.icon)));
       }
     }, fireImmediately: true);
     ref.listenManual(iconSetsProvider, (_, next) {
-      if (next.value case final iconSets?) {
+      if (next.value case final iconSets?
+          when !ref.read(windowReleasedProvider)) {
         unawaited(
           precacheTargetIcons(iconSets.map((iconSet) => iconSet.cover)),
         );
       }
     }, fireImmediately: true);
+    ref.listenManual(windowReleasedProvider, (prev, next) {
+      if (next) {
+        clearTargetIconCaches();
+        return;
+      }
+      if (prev == true) {
+        unawaited(
+          precacheTargetIcons(
+            ref.read(groupsProvider).map((group) => group.icon),
+          ),
+        );
+        if (ref.read(iconSetsProvider).value case final iconSets?) {
+          unawaited(
+            precacheTargetIcons(iconSets.map((iconSet) => iconSet.cover)),
+          );
+        }
+      }
+    });
     ref.listenManual(needUpdateGroupsProvider, (prev, next) {
       if (prev != next) {
         ref.read(proxiesActionProvider.notifier).updateGroupsDebounce();

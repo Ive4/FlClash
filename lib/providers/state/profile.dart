@@ -139,6 +139,22 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
   final profileType = profile?.type ?? ProfileType.file;
   final overrides = ref.watch(profileOverridesProvider(profileId));
   final allProfileProviders = ref.watch(profileProvidersProvider);
+  final referencedSecondaryIds = ref.watch(
+    appProxySettingProvider.select(
+      (state) => state.referencedSecondaryProfileIds(
+        activeProfileId: profileId,
+        isAndroid: system.isAndroid,
+      ),
+    ),
+  );
+  final appProxySecondaryStamps = {
+    for (final id in referencedSecondaryIds)
+      id: ref.watch(
+        profileProvider(
+          id,
+        ).select((p) => p?.lastUpdateDate?.millisecondsSinceEpoch),
+      ),
+  };
   final mitmOn = ref.watch(
     patchClashConfigProvider.select((state) => state.mitm.enable),
   );
@@ -190,6 +206,7 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
     script: script,
     overrides: overrides,
     exitTargets: profile?.exitTargets ?? const {},
+    appProxySecondaryStamps: appProxySecondaryStamps,
   );
 }
 
