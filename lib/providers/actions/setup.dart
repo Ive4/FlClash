@@ -82,11 +82,32 @@ class SetupAction extends _$SetupAction
 
   /// With no service to have kept a run, only auto-run asks for one.
   @protected
-  Future<int?> restoreService(bool autoRun) => Future.value(autoRun ? 0 : null);
+  Future<int?> restoreService(bool autoRun) async {
+    if (_core.ohosBackend case final ohos?) {
+      if (await ohos.isVpnRunning()) {
+        return clock.now().millisecondsSinceEpoch;
+      }
+      if (autoRun || await ohos.canRecover()) {
+        return 0;
+      }
+      return null;
+    }
+    return autoRun ? 0 : null;
+  }
 
   @protected
-  Future<void> setListening(bool on) =>
-      on ? _core.api.startEngine() : _core.api.stopEngine();
+  Future<void> setListening(bool on) async {
+    if (_core.ohosBackend case final ohos?) {
+      if (on) {
+        final options = await ref.read(vpnOptionsProvider.future);
+        await ohos.startVpn(options);
+      } else {
+        await ohos.stopVpn();
+      }
+      return;
+    }
+    await (on ? _core.api.startEngine() : _core.api.stopEngine());
+  }
 
   Future<void> _send(
     RunRequest run, {

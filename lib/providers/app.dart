@@ -145,7 +145,11 @@ class Logs extends _$Logs with AutoDisposeNotifierMixin {
   }
 
   Future<bool> exportLogs() async {
-    final logString = await encodeLogsTask(value.list);
+    final baseLog = await encodeLogsTask(value.list);
+    final ohosDiag = await ohosCore?.exportDiagnostics();
+    final logString = ohosDiag == null || ohosDiag.isEmpty
+        ? baseLog
+        : '$baseLog\n--- HarmonyOS Diagnostics ---\n$ohosDiag\n';
     final tempFilePath = await appPath.tempFilePath;
     final file = File(tempFilePath);
     await file.safeWriteAsString(logString);

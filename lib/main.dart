@@ -26,7 +26,7 @@ void main() {
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
-      if (Platform.isWindows || Platform.isLinux) {
+      if (Platform.isWindows || Platform.isLinux || system.isOhos) {
         SharedPreferencesStorePlatform.instance = AtomicFilePreferencesStore(
           appPath.sharedPreferencesPath,
         );
@@ -69,7 +69,8 @@ Widget guardedRoot(Widget app) => HeldEscapeGuard(child: app);
 @visibleForTesting
 Widget buildAppRoot(ProviderContainer container) {
   if (defaultTargetPlatform == TargetPlatform.android ||
-      defaultTargetPlatform == TargetPlatform.iOS) {
+      defaultTargetPlatform == TargetPlatform.iOS ||
+      system.isOhos) {
     final dispatcher = WidgetsBinding.instance.platformDispatcher;
     final view = dispatcher.implicitView ?? dispatcher.views.firstOrNull;
     if (view != null &&

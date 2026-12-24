@@ -1,0 +1,9 @@
+build-profile.json5
+oh_modules/
+build/
+.hvigor/
+.cxx/
+entry/build/
+entry/oh_modules/
+entry/libs/
+entry/src/main/resources/rawfile/flutter_assets/

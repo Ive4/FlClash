@@ -71,7 +71,7 @@ class WifiSsidManager {
 
   static final instance = WifiSsidManager._();
 
-  WifiSsidHost _host = system.isAndroid
+  WifiSsidHost _host = system.isMobile
       ? const AndroidWifiSsidHost()
       : const _RustWifiSsidHost();
 

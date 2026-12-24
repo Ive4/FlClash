@@ -1,0 +1,6 @@
+{
+  "name": "libflclash_vpn.so",
+  "types": "./index.d.ts",
+  "version": "1.0.0",
+  "description": "Native bridge for libconcord.so and TUN fd handoff"
+}

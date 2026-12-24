@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "FlClash 鸿蒙入口模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "FlClash"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "FlClash"
+    },
+    {
+      "name": "VpnAbility_desc",
+      "value": "FlClash VPN 服务"
+    }
+  ]
+}

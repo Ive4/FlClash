@@ -23,7 +23,7 @@ String _effectiveAccountId(WidgetRef ref, String? accountId) =>
     accountId ?? ref.watch(tailscaleSettingProvider.select((s) => s.id));
 
 bool _tunEnabled(WidgetRef ref, bool? isAndroid) =>
-    (isAndroid ?? system.isAndroid)
+    (isAndroid ?? system.isMobile)
     ? ref.watch(vpnSettingProvider.select((s) => s.enable))
     : ref.watch(patchClashConfigProvider.select((s) => s.tun.enable));
 

@@ -57,7 +57,7 @@ class ThemeManager extends ConsumerWidget {
   const ThemeManager({super.key, required this.child});
 
   Widget _buildSystemUi(Widget child) {
-    if (!system.isAndroid) {
+    if (!system.isMobile) {
       return child;
     }
     return Consumer(

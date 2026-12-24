@@ -39,6 +39,10 @@ class System {
 
   bool get isAndroid => Platform.isAndroid;
 
+  bool get isOhos => Platform.operatingSystem == 'ohos';
+
+  bool get isMobile => isAndroid || isOhos;
+
   bool get isLinux => Platform.isLinux;
 
   bool get isTV => _isTV;
@@ -48,7 +52,7 @@ class System {
   Future<int> init(
     Future<({int sdkInt, bool isTelevision})> Function() androidDevice,
   ) async {
-    if (isAndroid) {
+    if (isMobile) {
       final info = await androidDevice();
       _isTV = info.isTelevision;
       return info.sdkInt;
@@ -157,7 +161,7 @@ class System {
   }
 
   Future<void> exit() async {
-    if (system.isAndroid) {
+    if (system.isMobile) {
       await SystemNavigator.pop();
     }
   }

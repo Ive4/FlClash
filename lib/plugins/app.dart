@@ -249,7 +249,7 @@ class App extends AppIconSource {
   }
 
   Future<bool?> openAppSettings() async {
-    if (!Platform.isAndroid) return false;
+    if (!system.isMobile) return false;
     return methodChannel.invokeMethod<bool>('openAppSettings');
   }
 
@@ -344,7 +344,7 @@ List<String> _parsePackageNames(String raw) {
   return [for (final item in decoded) item.toString()];
 }
 
-final app = system.isAndroid ? App() : null;
+final app = system.isMobile ? App() : null;
 
 final bootGuard = BootGuard(readExitInfo: () async => app?.getLastExitInfo());
 

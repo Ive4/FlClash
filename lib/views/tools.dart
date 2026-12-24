@@ -71,7 +71,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         const _NetworkItem(),
         const _DnsItem(),
         const AppProxyEntry(),
-        if (system.isAndroid) const _AccessItem(),
+        if (system.isMobile) const _AccessItem(),
         const TailscaleEntry(),
       ],
     );

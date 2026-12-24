@@ -556,7 +556,7 @@ Future<List<MitmNetworkChangeState>> mitmModuleNetworkChanges(
   final hosts = ref.watch(
     patchClashConfigProvider.select((state) => state.hosts),
   );
-  final androidExclusions = system.isAndroid
+  final androidExclusions = system.isMobile
       ? ref.watch(
           patchClashConfigProvider.select(
             (state) => state.tun.routeExcludeAddress,

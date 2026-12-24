@@ -18,7 +18,11 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
 
   factory CoreController() {
     return _instance ??= CoreController._(
-      system.isAndroid ? coreLib! : coreService!,
+      system.isAndroid
+          ? coreLib!
+          : system.isOhos
+          ? ohosCore!
+          : coreService!,
     );
   }
 
@@ -67,6 +71,11 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
 
   Service? get androidService => switch (_backend) {
     final CoreLib lib => lib.androidService,
+    _ => null,
+  };
+
+  OhosCore? get ohosBackend => switch (_backend) {
+    final OhosCore ohos => ohos,
     _ => null,
   };
 

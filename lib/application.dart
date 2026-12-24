@@ -28,6 +28,8 @@ Widget buildManagerStack({
 }) {
   final platformApp = isDesktop
       ? WindowHeaderContainer(child: child)
+      : system.isOhos
+      ? OhosManager(child: child)
       : VpnManager(child: child);
   final state = AppStateManager(
     child: CoreManager(
@@ -132,7 +134,7 @@ class ApplicationState extends ConsumerState<Application> {
     }
     _preHasVpn = state.vpn;
     // Android's NetworkObserver tells the Core about a new network itself.
-    if (system.isDesktop) {
+    if (system.isDesktop || system.isOhos) {
       debouncer.call(
         FunctionTag.networkChange,
         ref.read(coreActionProvider.notifier).reportNetworkChange,

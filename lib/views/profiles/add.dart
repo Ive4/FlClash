@@ -127,11 +127,12 @@ class AddProfileMenu extends ConsumerWidget {
       targetBuilder: builder,
       popupBuilder: (_) => PopupMenu(
         items: [
-          PopupMenuItem(
-            glyph: AppGlyphs.qrCode,
-            label: appLocalizations.qrcode,
-            onPressed: () => _toScan(context, ref),
-          ),
+          if (!system.isOhos)
+            PopupMenuItem(
+              glyph: AppGlyphs.qrCode,
+              label: appLocalizations.qrcode,
+              onPressed: () => _toScan(context, ref),
+            ),
           PopupMenuItem(
             glyph: AppGlyphs.importFile,
             label: appLocalizations.file,
