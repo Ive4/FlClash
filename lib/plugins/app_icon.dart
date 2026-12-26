@@ -107,7 +107,6 @@ abstract class AppIconSource {
     }
   }
 
-  @visibleForTesting
   void clearPackageIconCache() {
     _icons.clear();
     _iconTasks.clear();

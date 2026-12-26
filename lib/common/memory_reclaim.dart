@@ -1,14 +1,19 @@
+import 'dart:async';
 import 'dart:ffi';
 import 'dart:io';
 
 import 'package:ffi/ffi.dart';
+import 'package:fl_clash/common/constant.dart';
+import 'package:flutter/services.dart';
+
+const macOSMemoryReclaimChannel = MethodChannel('$packageName/memory_reclaim');
 
 abstract interface class DesktopMemoryReclaimer {
-  void shrinkWindowSurface();
+  FutureOr<void> shrinkWindowSurface();
 
-  void restoreWindowSurface();
+  FutureOr<void> restoreWindowSurface();
 
-  void releaseUnusedMemory();
+  FutureOr<void> releaseUnusedMemory();
 }
 
 typedef _GetCurrentProcessIdNative = Uint32 Function();
@@ -48,19 +53,36 @@ const _heapOptimizeResourcesVersion = 1;
 const _swpRestoreFlags = 0x0037;
 
 class PlatformDesktopMemoryReclaimer implements DesktopMemoryReclaimer {
+  PlatformDesktopMemoryReclaimer({
+    bool? isMacOS,
+    bool? isWindows,
+    bool? isLinux,
+    MethodChannel? macOSChannel,
+  }) : _isMacOS = isMacOS ?? Platform.isMacOS,
+       _isWindows = isWindows ?? Platform.isWindows,
+       _isLinux = isLinux ?? Platform.isLinux,
+       _macOSChannel = macOSChannel ?? macOSMemoryReclaimChannel;
+
+  final bool _isMacOS;
+  final bool _isWindows;
+  final bool _isLinux;
+  final MethodChannel _macOSChannel;
   int _topHwnd = 0;
   int _viewHwnd = 0;
 
   @override
-  void shrinkWindowSurface() {
-    if (!Platform.isWindows) {
-      return;
+  FutureOr<void> shrinkWindowSurface() {
+    if (_isMacOS) {
+      return _releaseMacOSSurface();
+    }
+    if (!_isWindows) {
+      return null;
     }
     try {
       final user32 = DynamicLibrary.open('user32.dll');
       final (_, viewHwnd) = _resolveWindowsHandles(user32);
       if (viewHwnd == 0) {
-        return;
+        return null;
       }
       final moveWindow = user32.lookupFunction<_MoveWindowNative, _MoveWindow>(
         'MoveWindow',
@@ -70,15 +92,18 @@ class PlatformDesktopMemoryReclaimer implements DesktopMemoryReclaimer {
   }
 
   @override
-  void restoreWindowSurface() {
-    if (!Platform.isWindows) {
-      return;
+  FutureOr<void> restoreWindowSurface() {
+    if (_isMacOS) {
+      return _restoreMacOSSurface();
+    }
+    if (!_isWindows) {
+      return null;
     }
     try {
       final user32 = DynamicLibrary.open('user32.dll');
       final (topHwnd, _) = _resolveWindowsHandles(user32);
       if (topHwnd == 0) {
-        return;
+        return null;
       }
       final setWindowPos = user32
           .lookupFunction<_SetWindowPosNative, _SetWindowPos>('SetWindowPos');
@@ -87,16 +112,15 @@ class PlatformDesktopMemoryReclaimer implements DesktopMemoryReclaimer {
   }
 
   @override
-  void releaseUnusedMemory() {
-    if (Platform.isWindows) {
+  FutureOr<void> releaseUnusedMemory() {
+    if (_isWindows) {
       _releaseWindowsMemory();
-      return;
+      return null;
     }
-    if (Platform.isMacOS) {
-      _releaseMacOSMemory();
-      return;
+    if (_isMacOS) {
+      return _releaseMacOSMemory();
     }
-    if (Platform.isLinux) {
+    if (_isLinux) {
       _releaseLinuxMemory();
     }
   }
@@ -191,7 +215,27 @@ class PlatformDesktopMemoryReclaimer implements DesktopMemoryReclaimer {
     } catch (_) {}
   }
 
-  void _releaseMacOSMemory() {
+  Future<void> _releaseMacOSSurface() async {
+    try {
+      await _macOSChannel.invokeMethod<void>('releaseSurface');
+    } catch (_) {}
+  }
+
+  Future<void> _restoreMacOSSurface() async {
+    try {
+      await _macOSChannel.invokeMethod<void>('restoreSurface');
+    } catch (_) {}
+  }
+
+  Future<void> _releaseMacOSMemory() async {
+    try {
+      await _macOSChannel.invokeMethod<void>('reclaimMemory');
+      return;
+    } catch (_) {}
+    _mallocZonePressureRelief();
+  }
+
+  void _mallocZonePressureRelief() {
     try {
       final libSystem = DynamicLibrary.open('/usr/lib/libSystem.B.dylib');
       final relief = libSystem

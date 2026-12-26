@@ -69,7 +69,6 @@ lib/main.dart guardedRoot
 lib/main.dart initFailureApp
 lib/pages/editor.dart EditorContent.text
 lib/pages/editor_view.dart editorNativeReady
-lib/plugins/app_icon.dart AppIconSource.clearPackageIconCache
 lib/plugins/service.dart Service.framesFactory
 lib/plugins/service.dart Service.resetInstance
 lib/plugins/wifi_ssid.dart WifiSsidManager.resetForTesting

@@ -32,8 +32,9 @@ BRIDGE_HEADERS="$ROOT_DIR/ios/ConcordBridge"
 
 build_concord_target() {
   local target="$1"
-  echo "Building concord-ios for $target ($MODE)..."
-  cargo build \
+  local toolchain="${CARGO_TOOLCHAIN:-1.100.0}"
+  echo "Building concord-ios for $target ($MODE, toolchain $toolchain)..."
+  cargo "+$toolchain" build \
     --manifest-path "$ROOT_DIR/concord/Cargo.toml" \
     -p concord-ios \
     --target "$target" \

@@ -141,10 +141,14 @@ class SystemAction extends _$SystemAction {
   void restoreWindow() {
     _windowReleaseGeneration++;
     _cancelMemoryReclaimTimer();
-    if (ref.read(windowReleasedProvider)) {
+    final wasReleased = ref.read(windowReleasedProvider);
+    if (wasReleased) {
       ref.read(windowReleasedProvider.notifier).value = false;
     }
     unawaited(windowPort?.restoreSurface());
+    if (wasReleased) {
+      SchedulerBinding.instance.scheduleForcedFrame();
+    }
   }
 
   Future<void> releaseWindowMemory() async {
@@ -163,11 +167,13 @@ class SystemAction extends _$SystemAction {
     if (!_isWindowReleaseActive(generation)) {
       return;
     }
-    desktopMemoryReclaimer.releaseUnusedMemory();
+    await desktopMemoryReclaimer.releaseUnusedMemory();
     _memoryReclaimTimer = Timer(const Duration(milliseconds: 500), () {
       _memoryReclaimTimer = null;
       if (_isWindowReleaseActive(generation)) {
-        desktopMemoryReclaimer.releaseUnusedMemory();
+        unawaited(
+          Future<void>.value(desktopMemoryReclaimer.releaseUnusedMemory()),
+        );
       }
     });
   }

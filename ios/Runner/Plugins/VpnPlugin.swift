@@ -82,7 +82,11 @@ final class VpnPlugin: NSObject, FlutterPlugin {
             result(FlutterError(code: "CONCORD_START_FAILED", message: "concord_start returned \(startCode)", details: nil))
             return
         }
-        let listenCode = socketPath.withCString { pathPtr in
+        let resolvedSocketPath = FlClashShared.shortSocketPath(
+            preferred: socketPath,
+            prefix: "lc"
+        )
+        let listenCode = resolvedSocketPath.withCString { pathPtr in
             token.withCString { tokenPtr in
                 concord_listen(pathPtr, tokenPtr)
             }
@@ -92,10 +96,10 @@ final class VpnPlugin: NSObject, FlutterPlugin {
             return
         }
         localCoreStarted = true
-        localSocketPath = socketPath
+        localSocketPath = resolvedSocketPath
         localToken = token
-        FlClashDiagnosticLog.append("local core started at \(socketPath)")
-        result(["socketPath": socketPath, "token": token])
+        FlClashDiagnosticLog.append("local core started at \(resolvedSocketPath)")
+        result(["socketPath": resolvedSocketPath, "token": token])
     }
 
     private func loadOrCreateManager(completion: @escaping (NETunnelProviderManager?, Error?) -> Void) {

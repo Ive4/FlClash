@@ -44,14 +44,22 @@ enum FlClashShared {
         return dir
     }
 
-    static func extensionSocketPath() -> String {
-        let candidate = containerURL().appendingPathComponent("c.sock").path
-        if candidate.utf8.count <= maxUnixSocketPathBytes {
-            return candidate
+    static func shortSocketPath(preferred: String? = nil, prefix: String = "c") -> String {
+        let candidates: [String] = [
+            preferred,
+            containerURL().appendingPathComponent("\(prefix).sock").path,
+            URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+                .appendingPathComponent("\(prefix).sock").path,
+            "/tmp/fc-\(prefix)-\(generateHexToken().prefix(8)).sock",
+        ].compactMap { $0 }.filter { !$0.isEmpty }
+        for path in candidates where path.utf8.count <= maxUnixSocketPathBytes {
+            return path
         }
-        let fallback = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
-            .appendingPathComponent("c.sock").path
-        return fallback
+        return "/tmp/fc.sock"
+    }
+
+    static func extensionSocketPath() -> String {
+        shortSocketPath(prefix: "c")
     }
 
     static func stateFileURL() -> URL {

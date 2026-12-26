@@ -56,6 +56,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     ref.listenManual(windowReleasedProvider, (prev, next) {
       if (next) {
         clearTargetIconCaches();
+        ref.read(packageIconSourceProvider)?.clearPackageIconCache();
         return;
       }
       if (prev == true) {

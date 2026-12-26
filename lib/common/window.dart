@@ -222,7 +222,7 @@ class Window implements WindowPort {
   Future<void> releaseSurface() async {
     if (!_shown.value) {
       _surfaceReleased = true;
-      desktopMemoryReclaimer.shrinkWindowSurface();
+      await desktopMemoryReclaimer.shrinkWindowSurface();
     }
   }
 
@@ -230,7 +230,7 @@ class Window implements WindowPort {
   Future<void> restoreSurface() async {
     if (_surfaceReleased) {
       _surfaceReleased = false;
-      desktopMemoryReclaimer.restoreWindowSurface();
+      await desktopMemoryReclaimer.restoreWindowSurface();
     }
   }
 

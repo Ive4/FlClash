@@ -119,8 +119,7 @@ class _WindowContainerState extends ConsumerState<WindowManager>
   void onWindowActivate() {
     super.onWindowActivate();
     if (ref.read(windowReleasedProvider)) {
-      ref.read(windowReleasedProvider.notifier).value = false;
-      unawaited(windowPort?.restoreSurface());
+      ref.read(systemActionProvider.notifier).restoreWindow();
     }
     unawaited(windowPort?.show());
   }
