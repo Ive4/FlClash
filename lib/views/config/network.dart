@@ -561,14 +561,14 @@ class VpnSections extends ConsumerWidget {
         generateSection(items: const [VPNItem()]),
         generateSection(
           title: 'VPN',
-          items: const [
-            VpnSystemProxyItem(),
-            BypassDomainItem(),
-            AllowBypassItem(),
-            _VpnAddressItem(ipv6: false),
-            Ipv6Item(),
-            _VpnAddressItem(ipv6: true),
-            DNSHijackingItem(),
+          items: [
+            const VpnSystemProxyItem(),
+            const BypassDomainItem(),
+            if (!system.isIOS) const AllowBypassItem(),
+            const _VpnAddressItem(ipv6: false),
+            const Ipv6Item(),
+            const _VpnAddressItem(ipv6: true),
+            const DNSHijackingItem(),
           ],
           footer: [
             if (authenticationEnable)

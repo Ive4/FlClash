@@ -54,4 +54,27 @@ void main() {
       OS.windows,
     ]);
   });
+
+  test('names the Rust target triple of iOS device and simulator targets', () {
+    expect(
+      const Target(OS.iOS, Architecture.arm64, iOSSdk: IOSSdk.iPhoneOS).triple,
+      'aarch64-apple-ios',
+    );
+    expect(
+      const Target(
+        OS.iOS,
+        Architecture.arm64,
+        iOSSdk: IOSSdk.iPhoneSimulator,
+      ).triple,
+      'aarch64-apple-ios-sim',
+    );
+    expect(
+      const Target(
+        OS.iOS,
+        Architecture.x64,
+        iOSSdk: IOSSdk.iPhoneSimulator,
+      ).triple,
+      'x86_64-apple-ios',
+    );
+  });
 }

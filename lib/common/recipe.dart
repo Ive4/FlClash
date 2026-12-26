@@ -293,10 +293,10 @@ Iterable<PatchEntry> _overrideEntries(
 
 Iterable<PatchEntry> _generalEntries(PatchInputs data, String os) {
   final config = data.patchConfig;
-  // Android and HarmonyOS show neither row, yet their Core binds and marks
+  // Android, HarmonyOS and iOS show neither row, yet their Core binds and marks
   // every dial with them, so values restored from a desktop backup would fail
   // each dial there.
-  final outboundRows = os != 'android' && os != 'ohos';
+  final outboundRows = os != 'android' && os != 'ohos' && os != 'ios';
   return [
     ...switch (outboundRows
         ? config.interfaceNameMode

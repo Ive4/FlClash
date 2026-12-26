@@ -14,7 +14,8 @@ enum SupportPlatform {
   MacOS,
   Linux,
   Android,
-  Ohos;
+  Ohos,
+  IOS;
 
   static SupportPlatform get currentPlatform {
     if (system.isWindows) {
@@ -27,6 +28,8 @@ enum SupportPlatform {
       return SupportPlatform.Android;
     } else if (system.isOhos) {
       return SupportPlatform.Ohos;
+    } else if (system.isIOS) {
+      return SupportPlatform.IOS;
     }
     throw UnsupportedError('Unsupported platform: ${Platform.operatingSystem}');
   }
@@ -460,7 +463,13 @@ enum DashboardWidget {
   currentOutbound,
   networkSpeed,
   outboundMode,
-  vpnButton(platforms: [SupportPlatform.Android, SupportPlatform.Ohos]),
+  vpnButton(
+    platforms: [
+      SupportPlatform.Android,
+      SupportPlatform.Ohos,
+      SupportPlatform.IOS,
+    ],
+  ),
   networkTakeover(platforms: desktopPlatforms),
   serviceStatus,
   profiles,

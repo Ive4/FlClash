@@ -1,0 +1,6 @@
+FLCLASH_BUNDLE_ID = com.follow.clash
+FLCLASH_TUNNEL_BUNDLE_ID = com.follow.clash.PacketTunnel
+FLCLASH_APP_GROUP = group.com.follow.clash
+IPHONEOS_DEPLOYMENT_TARGET = 15.0
+SWIFT_INCLUDE_PATHS = $(inherited) $(SRCROOT)/ConcordBridge
+#include? "Signing.local.xcconfig"

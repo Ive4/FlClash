@@ -10,6 +10,7 @@
 | **M2** | 进行中 | **类 ClashX 全桌面端强托盘菜单**：在 Windows、macOS、Linux 上统一启用策略组切换 + 实时延迟展示 + 一键测速、多订阅切换与更新（当前远程订阅更新 / 全部远程订阅更新）、应用代理模式快切、Allow LAN 开关、关闭全部活动连接与重启内核，显著降低对主窗口的依赖。 |
 | **M3** | 规划中 | **全局多订阅同时启用与聚合管理**：将 M1 的跨订阅路由能力从应用代理扩展到全局多订阅并存、跨订阅节点聚合、策略组统一编排与各订阅独立更新/健康检查。 |
 | **M4** | 规划中 | **鸿蒙支持（HarmonyOS / OpenHarmony，`ohos`）**：锁定 **Flutter for HarmonyOS（`flutter_flutter`）** 路线，默认零改动复用上游 `concord/bins/ohos` 内核库与鉴权 Unix Domain Socket JSON-RPC 协议，参考 `Ive4/FlClashX` 实现 `VpnExtensionAbility`、`dataTransfer` 长时任务与 `LowMemoryKill` 保活及自动恢复架构。 |
+| **M5** | 进行中 | **iOS 支持（`Runner` + `PacketTunnel` Network Extension）**：零改动复用上游 `concord/bins/ios` 静态库（44 MiB / 6 MiB 内存看门狗预算），通过 App Group 共享容器与鉴权 `concord-ipc/1` Unix socket 在主应用与扩展间切换控制通道；含 `lib/core/ios/`、`lib/manager/ios_manager.dart`、`ios/` Xcode 双目标工程、`tool/build_ios.sh` 与单元测试。为使 iOS 目标可编译，在 `plugins/native/rust/`（`Cargo.toml`、`hotkey/mod.rs`、`ipc/mod.rs`）排除桌面专用依赖，并在 `plugins/setup/setup_hooks/lib/src/target.dart` 增加 `OS.iOS` Rust 三元组映射。 |
 
 ## 2. 持续跟进上游的最小维护面架构准则
 

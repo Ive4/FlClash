@@ -92,6 +92,15 @@ class SetupAction extends _$SetupAction
       }
       return null;
     }
+    if (_core.iosBackend case final ios?) {
+      final status = await ios.getVpnStatus();
+      if (status.running) {
+        return status.startedAt > 0
+            ? status.startedAt
+            : clock.now().millisecondsSinceEpoch;
+      }
+      return autoRun ? 0 : null;
+    }
     return autoRun ? 0 : null;
   }
 
@@ -103,6 +112,21 @@ class SetupAction extends _$SetupAction
         await ohos.startVpn(options);
       } else {
         await ohos.stopVpn();
+      }
+      return;
+    }
+    if (_core.iosBackend case final ios?) {
+      if (on) {
+        final options = await ref.read(vpnOptionsProvider.future);
+        final patchConfig = ref.read(patchClashConfigProvider);
+        await ios.startVpn(
+          options,
+          excludedRoutes: patchConfig.tun.routeExcludeAddress,
+          hostCredential: ref.read(hostCredentialProvider),
+          controllerSecret: patchConfig.secret,
+        );
+      } else {
+        await ios.stopVpn();
       }
       return;
     }

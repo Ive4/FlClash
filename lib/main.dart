@@ -9,10 +9,12 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:native/native.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'application.dart';
 import 'bootstrap.dart';
+import 'core/ios/vpn_bridge.dart';
 import 'plugins/app.dart';
 import 'providers/app_data.dart';
 import 'common/common.dart';
@@ -26,6 +28,24 @@ void main() {
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
+      if (Platform.isIOS) {
+        final bridge = IosVpnBridge();
+        String? sharedPath;
+        try {
+          sharedPath = await bridge.getSharedContainerPath();
+        } catch (error) {
+          commonPrint.log(
+            'Failed to resolve iOS shared container: ${compactError(error)}',
+            logLevel: LogLevel.warning,
+          );
+        }
+        AppPath.setSupportDirectoryOverride(() async {
+          if (sharedPath != null && sharedPath.isNotEmpty) {
+            return Directory(sharedPath);
+          }
+          return getApplicationSupportDirectory();
+        });
+      }
       if (Platform.isWindows || Platform.isLinux || system.isOhos) {
         SharedPreferencesStorePlatform.instance = AtomicFilePreferencesStore(
           appPath.sharedPreferencesPath,

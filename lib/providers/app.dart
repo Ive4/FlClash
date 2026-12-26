@@ -145,11 +145,11 @@ class Logs extends _$Logs with AutoDisposeNotifierMixin {
   }
 
   Future<bool> exportLogs() async {
-    final baseLog = await encodeLogsTask(value.list);
-    final ohosDiag = await ohosCore?.exportDiagnostics();
-    final logString = ohosDiag == null || ohosDiag.isEmpty
-        ? baseLog
-        : '$baseLog\n--- HarmonyOS Diagnostics ---\n$ohosDiag\n';
+    final logString = [
+      await encodeLogsTask(value.list),
+      if (await ohosCore?.exportDiagnostics() case final d? when d.isNotEmpty) '\n--- HarmonyOS Diagnostics ---\n$d\n',
+      if (await iosCore?.exportDiagnostics() case final d? when d.isNotEmpty) '\n--- iOS Diagnostics ---\n$d\n',
+    ].join();
     final tempFilePath = await appPath.tempFilePath;
     final file = File(tempFilePath);
     await file.safeWriteAsString(logString);

@@ -22,6 +22,8 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
           ? coreLib!
           : system.isOhos
           ? ohosCore!
+          : system.isIOS
+          ? iosCore!
           : coreService!,
     );
   }
@@ -76,6 +78,11 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
 
   OhosCore? get ohosBackend => switch (_backend) {
     final OhosCore ohos => ohos,
+    _ => null,
+  };
+
+  IosCore? get iosBackend => switch (_backend) {
+    final IosCore ios => ios,
     _ => null,
   };
 

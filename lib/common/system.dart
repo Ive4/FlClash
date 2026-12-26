@@ -41,7 +41,9 @@ class System {
 
   bool get isOhos => Platform.operatingSystem == 'ohos';
 
-  bool get isMobile => isAndroid || isOhos;
+  bool get isIOS => Platform.isIOS;
+
+  bool get isMobile => isAndroid || isOhos || isIOS;
 
   bool get isLinux => Platform.isLinux;
 

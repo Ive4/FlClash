@@ -3,12 +3,13 @@ import 'package:code_assets/code_assets.dart';
 import 'error.dart';
 
 class Target {
-  const Target(this.os, this.architecture);
+  const Target(this.os, this.architecture, {this.iOSSdk});
 
   final OS os;
   final Architecture architecture;
+  final IOSSdk? iOSSdk;
 
-  String get triple => rustTriple(os, architecture);
+  String get triple => rustTriple(os, architecture, iOSSdk: iOSSdk);
 
   /// CMake's `FLUTTER_TARGET_PLATFORM`; a macOS app holds one slice, so one key serves either.
   String get key =>
@@ -22,10 +23,13 @@ class Target {
   String toString() => '$os/$architecture';
 }
 
-String rustTargetTriple(CodeConfig code) =>
-    rustTriple(code.targetOS, code.targetArchitecture);
+String rustTargetTriple(CodeConfig code) => rustTriple(
+  code.targetOS,
+  code.targetArchitecture,
+  iOSSdk: code.targetOS == OS.iOS ? code.iOS.targetSdk : null,
+);
 
-String rustTriple(OS os, Architecture architecture) {
+String rustTriple(OS os, Architecture architecture, {IOSSdk? iOSSdk}) {
   final arch = switch (architecture) {
     Architecture.arm64 => 'aarch64',
     Architecture.x64 => 'x86_64',
@@ -35,6 +39,9 @@ String rustTriple(OS os, Architecture architecture) {
   return switch (os) {
     OS.android when arch == 'armv7' => 'armv7-linux-androideabi',
     OS.android => '$arch-linux-android',
+    OS.iOS when arch == 'aarch64' && iOSSdk == IOSSdk.iPhoneSimulator =>
+      'aarch64-apple-ios-sim',
+    OS.iOS => '$arch-apple-ios',
     OS.macOS => '$arch-apple-darwin',
     OS.linux => '$arch-unknown-linux-gnu',
     OS.windows => '$arch-pc-windows-msvc',

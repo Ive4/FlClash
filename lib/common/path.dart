@@ -22,6 +22,12 @@ class AppPath {
   static Future<Directory> Function() supportDirectory =
       getApplicationSupportDirectory;
 
+  static void setSupportDirectoryOverride(
+    Future<Directory> Function() resolver,
+  ) {
+    supportDirectory = resolver;
+  }
+
   @visibleForTesting
   static Future<Directory> Function() temporaryDirectory =
       getTemporaryDirectory;
