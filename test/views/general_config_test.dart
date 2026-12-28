@@ -172,4 +172,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(config().testUrl, 'https://probe.test/204');
   });
+
+  testWidgets('tray section toggles tray icon and macOS options', (
+    tester,
+  ) async {
+    await pumpGeneralView(tester);
+    final l = currentAppLocalizations;
+
+    expect(find.widgetWithText(ListHeader, l.tray), findsOneWidget);
+    expect(find.text(l.showTrayIcon), findsOneWidget);
+    if (system.isMacOS) {
+      expect(find.text(l.speedStatistics), findsOneWidget);
+      expect(find.text(l.monochromeIcon), findsOneWidget);
+    }
+
+    await tester.tap(find.text(l.showTrayIcon));
+    await tester.pumpAndSettle();
+    expect(container.read(appSettingProvider).showTrayIcon, isFalse);
+    if (system.isMacOS) {
+      expect(find.text(l.speedStatistics), findsNothing);
+      expect(find.text(l.monochromeIcon), findsNothing);
+    }
+  });
 }

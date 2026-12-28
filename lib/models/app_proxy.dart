@@ -309,4 +309,71 @@ extension AppProxyPropsExt on AppProxyProps {
         effectiveDefaultOutboundFor(profileId).target.kind !=
             AppProxyTargetKind.follow;
   }
+
+  AppProxyProps pinUnboundTargetsTo(int profileId) {
+    var changed = false;
+    AppProxyTarget pinTarget(AppProxyTarget target) {
+      if ((target.kind == AppProxyTargetKind.group ||
+              target.kind == AppProxyTargetKind.node) &&
+          target.profileId == null) {
+        changed = true;
+        return target.copyWith(profileId: profileId);
+      }
+      return target;
+    }
+
+    AppProxyScope pinScope(AppProxyScope scope) {
+      var scopeChanged = false;
+      final rules = <AppProxyRule>[];
+      for (final rule in scope.rules) {
+        final nextTarget = pinTarget(rule.target);
+        var customChanged = false;
+        final nextCustoms = <AppProxyCustomRule>[];
+        for (final custom in rule.customRules) {
+          final nextCustomTarget = pinTarget(custom.target);
+          if (!identical(nextCustomTarget, custom.target)) {
+            customChanged = true;
+            nextCustoms.add(custom.copyWith(target: nextCustomTarget));
+          } else {
+            nextCustoms.add(custom);
+          }
+        }
+        if (!identical(nextTarget, rule.target) || customChanged) {
+          scopeChanged = true;
+          rules.add(
+            rule.copyWith(target: nextTarget, customRules: nextCustoms),
+          );
+        } else {
+          rules.add(rule);
+        }
+      }
+      final nextDefaultTarget = pinTarget(scope.defaultOutbound.target);
+      final defaultChanged = !identical(
+        nextDefaultTarget,
+        scope.defaultOutbound.target,
+      );
+      if (!scopeChanged && !defaultChanged) {
+        return scope;
+      }
+      return scope.copyWith(
+        rules: rules,
+        defaultOutbound: defaultChanged
+            ? scope.defaultOutbound.copyWith(target: nextDefaultTarget)
+            : scope.defaultOutbound,
+      );
+    }
+
+    final nextGlobal = pinScope(globalScope);
+    final key = '$profileId';
+    final existingScoped = profileScopes[key];
+    final nextScoped = existingScoped == null ? null : pinScope(existingScoped);
+    if (!changed) {
+      return this;
+    }
+    final nextProfiles =
+        nextScoped == null || identical(nextScoped, existingScoped)
+        ? profileScopes
+        : (Map<String, AppProxyScope>.from(profileScopes)..[key] = nextScoped);
+    return copyWith(globalScope: nextGlobal, profileScopes: nextProfiles);
+  }
 }

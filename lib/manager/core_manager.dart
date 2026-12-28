@@ -53,6 +53,13 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     // the previous one hides the error and looks like the switch was lost.
     ref.listenManual(currentProfileIdProvider, (prev, next) {
       if (prev == next) return;
+      if (prev != null) {
+        final currentAppProxy = ref.read(appProxySettingProvider);
+        final pinned = currentAppProxy.pinUnboundTargetsTo(prev);
+        if (!identical(pinned, currentAppProxy)) {
+          ref.read(appProxySettingProvider.notifier).value = pinned;
+        }
+      }
       runAfterFrame(() {
         unawaited(ref.read(setupActionProvider.notifier).fullSetup());
       });

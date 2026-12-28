@@ -5767,4 +5767,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateAllProfiles => 'Update all profiles';
+
+  @override
+  String get tray => 'Tray';
+
+  @override
+  String get showTrayIcon => 'Show tray icon';
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fl_clash/common/app_proxy/app_proxy_compiler.dart';
+import 'package:fl_clash/common/app_proxy/app_proxy_fingerprint.dart';
 import 'package:fl_clash/common/app_proxy/multi_subscription.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
@@ -16,7 +17,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 /// A recipe and what the Core read it to make; [digest] is null when the
 /// preview was refused, which the apply then reports.
-typedef BuiltProfile = ({Recipe recipe, String? digest, ConfigCounts counts});
+typedef BuiltProfile = ({
+  Recipe recipe,
+  String? digest,
+  ConfigCounts counts,
+  Map<String, String> secondarySelection,
+});
 
 class SetupProfileBuilder {
   SetupProfileBuilder(this._readRef, this._core);
@@ -31,26 +37,42 @@ class SetupProfileBuilder {
     required SetupState setupState,
     required ConfigInputs inputs,
   }) async {
-    final recipe = await recipeOf(setupState: setupState, inputs: inputs);
+    final composed = await _composeRecipe(
+      setupState: setupState,
+      inputs: inputs,
+    );
     final ProfilePreview preview;
     try {
-      preview = await _core().previewProfile(recipe);
+      preview = await _core().previewProfile(composed.recipe);
     } on CoreMethodException catch (error) {
       if (error.kind != 'rejected') rethrow;
-      return (recipe: recipe, digest: null, counts: noConfigCounts);
+      return (
+        recipe: composed.recipe,
+        digest: null,
+        counts: noConfigCounts,
+        secondarySelection: composed.secondarySelection,
+      );
     }
     return (
-      recipe: recipe,
+      recipe: composed.recipe,
       digest: preview.digest,
       counts: (
         groups: preview.proxyGroups.length,
         proxies: preview.proxies.length,
         rules: preview.rules,
       ),
+      secondarySelection: composed.secondarySelection,
     );
   }
 
   Future<Recipe> recipeOf({
+    required SetupState setupState,
+    required ConfigInputs inputs,
+  }) async =>
+      (await _composeRecipe(setupState: setupState, inputs: inputs)).recipe;
+
+  Future<({Recipe recipe, Map<String, String> secondarySelection})>
+  _composeRecipe({
     required SetupState setupState,
     required ConfigInputs inputs,
   }) async {
@@ -97,26 +119,35 @@ class SetupProfileBuilder {
         tailscales: tailscales,
       ),
     );
-    final appProxyPatches = await _buildAppProxyPatches(
+    final appProxyResult = await _buildAppProxyPatches(
       setupState: setupState,
       inputs: inputs,
       source: source,
       customDoc: customDoc,
     );
-    return source.withPatch(
-      appProxyPatches.isEmpty ? basePatch : [...basePatch, ...appProxyPatches],
-      hostEffects: !_ref.read(isDeveloperBuildProvider),
+    return (
+      recipe: source.withPatch(
+        appProxyResult.patches.isEmpty
+            ? basePatch
+            : [...basePatch, ...appProxyResult.patches],
+        hostEffects: !_ref.read(isDeveloperBuildProvider),
+      ),
+      secondarySelection: appProxyResult.secondarySelection,
     );
   }
 
-  Future<List<PatchEntry>> _buildAppProxyPatches({
+  Future<({List<PatchEntry> patches, Map<String, String> secondarySelection})>
+  _buildAppProxyPatches({
     required SetupState setupState,
     required ConfigInputs inputs,
     required Recipe source,
     required Map<String, Object?>? customDoc,
   }) async {
     if (!system.isDesktop) {
-      return const [];
+      return (
+        patches: const <PatchEntry>[],
+        secondarySelection: const <String, String>{},
+      );
     }
     final profileId = setupState.profileId;
     final isAndroid = system.isAndroid;
@@ -124,7 +155,10 @@ class SetupProfileBuilder {
       profileId: profileId,
       isAndroid: isAndroid,
     )) {
-      return const [];
+      return (
+        patches: const <PatchEntry>[],
+        secondarySelection: const <String, String>{},
+      );
     }
     final primaryDoc = customDoc ?? await _loadNormalDocMap(source);
     final refIds = inputs.appProxy.referencedSecondaryProfileIds(
@@ -163,7 +197,19 @@ class SetupProfileBuilder {
       secondaryProfiles: secondaryProfiles,
       isAndroid: isAndroid,
     ));
-    return result.patches;
+    final secondarySelection = <String, String>{};
+    for (final entry in result.synthesizedPrefixes.entries) {
+      final prefix = entry.value;
+      final selected =
+          setupState.appProxySecondarySelections[entry.key] ?? const {};
+      for (final sel in selected.entries) {
+        final proxy = sel.value;
+        secondarySelection['$prefix${sel.key}'] = isBuiltinProxyTarget(proxy)
+            ? proxy
+            : '$prefix$proxy';
+      }
+    }
+    return (patches: result.patches, secondarySelection: secondarySelection);
   }
 
   Future<Map<String, Object?>> _loadNormalDocMap(Recipe source) async {

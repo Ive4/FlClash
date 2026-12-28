@@ -55,7 +55,7 @@ final class NavigationItemsStateProvider
 }
 
 String _$navigationItemsStateHash() =>
-    r'16cac60a9075e191cc970de4a832206e485614a7';
+    r'3d14ee62403b08524a9741adbaaa792a27064b01';
 
 @ProviderFor(currentNavigationItemsState)
 final currentNavigationItemsStateProvider =
@@ -458,7 +458,7 @@ final class UpdateParamsProvider
   }
 }
 
-String _$updateParamsHash() => r'179001c2ee274b8c3daad51bd4664213705f5e98';
+String _$updateParamsHash() => r'6564602af9575789ebc9e63ae90457fc861ec237';
 
 @ProviderFor(coreOptions)
 final coreOptionsProvider = CoreOptionsProvider._();
@@ -540,7 +540,7 @@ final class ConfigInputsProvider
   }
 }
 
-String _$configInputsHash() => r'deeb3a3a1839befd11c8a47e04ffc41b9f21894a';
+String _$configInputsHash() => r'af9c85e6c2606a8bf51e77705d845dfc129a043b';
 
 @ProviderFor(setupPatch)
 final setupPatchProvider = SetupPatchProvider._();
@@ -622,7 +622,7 @@ final class TrayStateProvider
   }
 }
 
-String _$trayStateHash() => r'3a68d859c8d95a59697db754236e3ac44f8a7d96';
+String _$trayStateHash() => r'202f808083f1a308b69b80d85f698ac93c7eef65';
 
 @ProviderFor(trayDelays)
 final trayDelaysProvider = TrayDelaysProvider._();
@@ -704,7 +704,7 @@ final class TrayTitleStateProvider
   }
 }
 
-String _$trayTitleStateHash() => r'e71d9698378dad85d9002abc6142e7fe69fb95c9';
+String _$trayTitleStateHash() => r'acb2111ad96505c7739e9aa7b30e2b539392290c';
 
 @ProviderFor(getHotKeyAction)
 final getHotKeyActionProvider = GetHotKeyActionFamily._();
@@ -4004,7 +4004,7 @@ final class SetupStateProvider
   }
 }
 
-String _$setupStateHash() => r'e988e2fef11b8172a6c3637df01ac930ba72398f';
+String _$setupStateHash() => r'eb48df873f363f85534aeeb505d8bff51c22209b';
 
 final class SetupStateFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<SetupState>, int?> {

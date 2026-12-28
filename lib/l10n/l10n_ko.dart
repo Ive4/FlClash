@@ -5597,4 +5597,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get updateAllProfiles => '모든 프로필 업데이트';
+
+  @override
+  String get tray => '트레이';
+
+  @override
+  String get showTrayIcon => '트레이 아이콘 표시';
 }

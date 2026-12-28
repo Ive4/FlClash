@@ -163,6 +163,14 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
         ).select((p) => p?.lastUpdateDate?.millisecondsSinceEpoch),
       ),
   };
+  final appProxySecondarySelections = {
+    for (final id in referencedSecondaryIds)
+      id: ref.watch(
+        profileProvider(
+          id,
+        ).select((p) => p?.selectedMap ?? const <String, String>{}),
+      ),
+  };
   final mitmOn = ref.watch(
     patchClashConfigProvider.select((state) => state.mitm.enable),
   );
@@ -215,6 +223,7 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
     overrides: overrides,
     exitTargets: profile?.exitTargets ?? const {},
     appProxySecondaryStamps: appProxySecondaryStamps,
+    appProxySecondarySelections: appProxySecondarySelections,
   );
 }
 

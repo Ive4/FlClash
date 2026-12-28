@@ -5457,4 +5457,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updateAllProfiles => '更新全部配置';
+
+  @override
+  String get tray => '任务栏与托盘';
+
+  @override
+  String get showTrayIcon => '显示任务栏图标';
 }

@@ -34,69 +34,65 @@ const _proxyGroup = Group(
   ],
 );
 
-HotKeyAction _bind(HotAction action, PhysicalKeyboardKey key) {
-  return HotKeyAction(
-    action: action,
-    key: key.usbHidUsage,
-    modifiers: const {KeyboardModifier.control, KeyboardModifier.shift},
-  );
-}
+HotKeyAction _bind(HotAction action, PhysicalKeyboardKey key) => HotKeyAction(
+  action: action,
+  key: key.usbHidUsage,
+  modifiers: const {KeyboardModifier.control, KeyboardModifier.shift},
+);
 
 TrayState _trayState({
   bool isStart = false,
   bool tunEnable = false,
   bool systemProxy = false,
-  bool autoLaunch = false,
-  bool showTrayTitle = false,
   bool monochromeTrayIcon = true,
   bool developerBuild = false,
   Mode mode = Mode.rule,
   List<Group> groups = const [],
   Map<String, String> selectedNames = const {},
   Map<HotAction, HotKeyAction> hotKeys = const {},
-}) {
-  return TrayState(
-    mode: mode,
-    port: 7890,
-    autoLaunch: autoLaunch,
-    systemProxy: systemProxy,
-    tunEnable: tunEnable,
-    tunActive: tunEnable,
-    isStart: isStart,
-    groups: groups,
-    selectedNames: selectedNames,
-    showTrayTitle: showTrayTitle,
-    monochromeTrayIcon: monochromeTrayIcon,
-    developerBuild: developerBuild,
-    hotKeys: hotKeys,
-  );
-}
+}) => TrayState(
+  mode: mode,
+  port: 7890,
+  autoLaunch: false,
+  systemProxy: systemProxy,
+  tunEnable: tunEnable,
+  tunActive: tunEnable,
+  isStart: isStart,
+  groups: groups,
+  selectedNames: selectedNames,
+  showTrayTitle: false,
+  monochromeTrayIcon: monochromeTrayIcon,
+  developerBuild: developerBuild,
+  hotKeys: hotKeys,
+);
 
-Map<String, Object?> _describe(TrayItem item) {
-  return {
-    'id': item.id,
-    'type': item.kind.name,
-    'label': item.label,
-    if (item.detail != null) 'detail': item.detail,
-    'enabled': item.enabled,
-    'checked': item.checked,
-    'items': item.items.map(_describe).toList(),
-  };
-}
+Map<String, Object?> _describe(TrayItem item) => {
+  'id': item.id,
+  'type': item.kind.name,
+  'label': item.label,
+  if (item.detail != null) 'detail': item.detail,
+  'enabled': item.enabled,
+  'checked': item.checked,
+  'items': item.items.map(_describe).toList(),
+};
 
-List<Map<String, Object?>> _items(TrayContent? content) {
-  return content?.menu.map(_describe).toList() ?? const [];
-}
+List<Map<String, Object?>> _items(TrayContent? content) =>
+    content?.menu.map(_describe).toList() ?? const [];
 
-Map<String, Object?> _item(TrayContent? content, String label) {
-  return _items(content).firstWhere((item) => item['label'] == label);
-}
+Map<String, Object?> _item(TrayContent? content, String label) =>
+    _items(content).firstWhere((item) => item['label'] == label);
 
-List<String> _labels(TrayContent? content) {
-  return _items(
-    content,
-  ).map((item) => item['label']).whereType<String>().toList();
-}
+List<Map<String, Object?>> _children(TrayContent? content, String label) =>
+    (_item(content, label)['items'] as List).cast<Map<String, Object?>>();
+
+Map<String, Object?> _groupSubmenu(TrayContent? content, String name) =>
+    _children(
+      content,
+      currentAppLocalizations.proxies,
+    ).firstWhere((item) => item['label'] == name);
+
+List<String> _labels(TrayContent? content) =>
+    _items(content).map((item) => item['label']).whereType<String>().toList();
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -141,13 +137,12 @@ void main() {
 
   TrayContent? showCall() => host.lastShown;
 
-  Future<void> update(TrayState trayState, {AppTray? on}) {
-    return (on ?? tray).update(
-      trayState: trayState,
-      traffic: const Traffic(),
-      read: container.read,
-    );
-  }
+  Future<void> update(TrayState trayState, {AppTray? on}) =>
+      (on ?? tray).update(
+        trayState: trayState,
+        traffic: const Traffic(),
+        read: container.read,
+      );
 
   test(
     'SystemAction.updateTray builds the menu without reading itself',
@@ -213,13 +208,30 @@ void main() {
 
     final labels = _labels(showCall());
     final l10n = currentAppLocalizations;
-    expect(labels, contains(l10n.show));
-    expect(labels, contains(l10n.start));
-    expect(labels, contains(l10n.autoLaunch));
-    expect(labels, contains(l10n.copyEnvVar));
-    expect(labels, contains(l10n.exit));
-    expect(labels, isNot(contains(l10n.tun)));
-    expect(labels, isNot(contains(l10n.systemProxy)));
+    expect(
+      labels,
+      containsAll([
+        l10n.show,
+        l10n.start,
+        l10n.outboundMode,
+        l10n.more,
+        l10n.exit,
+      ]),
+    );
+    expect(
+      {...labels}.intersection({
+        l10n.autoLaunch,
+        l10n.speedStatistics,
+        l10n.monochromeIcon,
+        l10n.tun,
+        l10n.systemProxy,
+      }),
+      isEmpty,
+    );
+    expect(
+      _children(showCall(), l10n.more).map((i) => i['label']),
+      contains(l10n.copyEnvVar),
+    );
   });
 
   test('adds TUN and system proxy toggles once the core is running', () async {
@@ -238,10 +250,11 @@ void main() {
 
       final labels = _labels(showCall());
       final l10n = currentAppLocalizations;
-      expect(labels, contains(l10n.stop));
-      expect(labels, contains(l10n.tun));
-      expect(labels, contains(l10n.systemProxy));
-      expect(labels, contains(l10n.copyEnvVar));
+      expect(labels, containsAll([l10n.stop, l10n.tun, l10n.systemProxy]));
+      expect(
+        _children(showCall(), l10n.more).map((i) => i['label']),
+        contains(l10n.copyEnvVar),
+      );
     });
 
     test('names the build in the tooltip and ships the bug icon', () async {
@@ -260,14 +273,17 @@ void main() {
     });
   });
 
-  test('offers every outbound mode as a menu entry', () async {
+  test('offers every outbound mode inside Outbound Mode submenu', () async {
     await update(_trayState(mode: Mode.global));
 
-    final checkedModes = _items(showCall())
+    final modeMenu = _item(showCall(), currentAppLocalizations.outboundMode);
+    expect(modeMenu['detail'], Mode.global.label);
+    final checkedModes = (modeMenu['items'] as List)
+        .cast<Map<String, Object?>>()
         .where((item) => item['checked'] == true)
         .map((item) => item['label'])
         .toList();
-    expect(checkedModes, contains(currentAppLocalizations.global));
+    expect(checkedModes, [currentAppLocalizations.global]);
   });
 
   test('sends icon, tooltip and menu in a single show call', () async {
@@ -294,10 +310,6 @@ void main() {
       content.image.pngs.first,
       File('assets/images/tray/unix/status_3.png').readAsBytesSync(),
     );
-    expect(
-      _item(showCall(), currentAppLocalizations.monochromeIcon)['checked'],
-      isFalse,
-    );
   });
 
   test('skips the platform call when the tray state is unchanged', () async {
@@ -321,7 +333,7 @@ void main() {
     expect(first.first, 1024);
   });
 
-  test('group submenus carry their proxies as nested items', () async {
+  test('group submenus live inside Proxies submenu', () async {
     await update(
       _trayState(
         groups: [
@@ -334,10 +346,7 @@ void main() {
       ),
     );
 
-    final submenu = _items(
-      showCall(),
-    ).firstWhere((item) => item['type'] == 'submenu');
-    expect(submenu['label'], 'Proxy');
+    final submenu = _groupSubmenu(showCall(), 'Proxy');
     final children = (submenu['items'] as List).cast<Map<String, Object?>>();
     expect(children.map((item) => item['label']), contains('A'));
   });
@@ -350,7 +359,8 @@ void main() {
     );
 
     List<Map<String, Object?>> children(TrayContent? content) =>
-        (_item(content, 'Big')['items'] as List).cast<Map<String, Object?>>();
+        (_groupSubmenu(content, 'Big')['items'] as List)
+            .cast<Map<String, Object?>>();
 
     test('is listed whole up to the limit', () async {
       await update(
@@ -471,11 +481,18 @@ void main() {
 
     final l10n = currentAppLocalizations;
     final call = showCall();
+    final modeItems = _children(call, l10n.outboundMode);
     expect(_item(call, l10n.show)['detail'], '⌃⇧V');
-    expect(_item(call, Mode.global.label)['detail'], '⌃⇧G');
+    expect(
+      modeItems.firstWhere((i) => i['label'] == Mode.global.label)['detail'],
+      '⌃⇧G',
+    );
     expect(_item(call, l10n.tun)['detail'], '⌃⇧T');
     expect(_item(call, l10n.exit), isNot(contains('detail')));
-    expect(_item(call, Mode.rule.label), isNot(contains('detail')));
+    expect(
+      modeItems.firstWhere((i) => i['label'] == Mode.rule.label),
+      isNot(contains('detail')),
+    );
   });
 
   test(
@@ -506,7 +523,7 @@ void main() {
       );
       await update(_trayState(groups: [group], selectedNames: {'Proxy': 'A'}));
 
-      final submenu = _item(showCall(), 'Proxy');
+      final submenu = _groupSubmenu(showCall(), 'Proxy');
       expect(submenu['detail'], '120');
       final children = (submenu['items'] as List).cast<Map<String, Object?>>();
       expect(children.map((item) => item['detail']), [
@@ -531,10 +548,12 @@ void main() {
       ),
     );
 
-    final items = _items(showCall());
-    final index = items.indexWhere((item) => item['type'] == 'submenu');
-    expect(items[index + 1]['label'], HotAction.delayTest.label);
-    expect(items[index + 1]['detail'], '⌃⇧D');
+    final delayItem = _children(
+      showCall(),
+      currentAppLocalizations.proxies,
+    ).last;
+    expect(delayItem['label'], HotAction.delayTest.label);
+    expect(delayItem['detail'], '⌃⇧D');
   });
 
   group('a platform that is not macOS', () {
@@ -551,35 +570,22 @@ void main() {
       );
 
       expect(showCall()!.image.template, isFalse);
-      final submenus = _items(
-        showCall(),
-      ).where((item) => item['type'] == 'submenu').map((item) => item['label']);
-      expect(submenus, contains('Proxy'));
-      expect(_labels(showCall()), contains(HotAction.delayTest.label));
+      final l10n = currentAppLocalizations;
+      final proxies = _children(showCall(), l10n.proxies);
       expect(
-        _labels(showCall()),
-        isNot(contains(currentAppLocalizations.speedStatistics)),
+        proxies.map((i) => i['label']),
+        containsAll(['Proxy', HotAction.delayTest.label]),
       );
-      expect(
-        _labels(showCall()),
-        isNot(contains(currentAppLocalizations.monochromeIcon)),
-      );
+      final topLabels = _labels(showCall()).toSet();
+      expect(topLabels.contains(l10n.speedStatistics), false);
+      expect(topLabels.contains(l10n.monochromeIcon), false);
     });
 
     test('joins modifiers with + in the hotkey hints', () async {
-      await update(
-        _trayState(
-          hotKeys: {
-            HotAction.view: _bind(HotAction.view, PhysicalKeyboardKey.keyV),
-          },
-        ),
-        on: windows,
-      );
-
-      expect(
-        _item(showCall(), currentAppLocalizations.show)['detail'],
-        'Ctrl+Shift+V',
-      );
+      final v = _bind(HotAction.view, PhysicalKeyboardKey.keyV);
+      await update(_trayState(hotKeys: {HotAction.view: v}), on: windows);
+      final show = _item(showCall(), currentAppLocalizations.show);
+      expect(show['detail'], 'Ctrl+Shift+V');
     });
 
     test('never pushes a tray title', () async {

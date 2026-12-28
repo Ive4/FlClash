@@ -43,6 +43,7 @@ abstract class TrayState with _$TrayState {
     @Default({}) Map<String, String> selectedNames,
     required bool showTrayTitle,
     @Default(true) bool monochromeTrayIcon,
+    @Default(true) bool showTrayIcon,
     required bool developerBuild,
     @Default({}) Map<HotAction, HotKeyAction> hotKeys,
     @Default(TrayExtras()) TrayExtras extras,
@@ -273,5 +274,6 @@ abstract class SetupState with _$SetupState {
     @Default({}) Map<String, String> exitTargets,
     @Default([]) List<MitmModuleSource> mitmModules,
     @Default({}) Map<int, int?> appProxySecondaryStamps,
+    @Default({}) Map<int, Map<String, String>> appProxySecondarySelections,
   }) = _SetupState;
 }

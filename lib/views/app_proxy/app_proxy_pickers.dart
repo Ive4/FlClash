@@ -22,6 +22,7 @@ export 'app_proxy_manual_sheet.dart' show showManualAppRuleSheet;
 Future<List<AppProxyRule>?> showRunningAppsPicker({
   required BuildContext context,
   required Set<String> existingIdentityKeys,
+  List<AppProxyRule> existingRules = const [],
   AppProxyMode mode = AppProxyMode.rules,
   int? activeProfileId,
   List<ProfileTargetCatalog> catalogs = const [],
@@ -32,6 +33,7 @@ Future<List<AppProxyRule>?> showRunningAppsPicker({
   context: context,
   builder: (_) => _RunningAppsPickerSheet(
     existingIdentityKeys: existingIdentityKeys,
+    existingRules: existingRules,
     mode: mode,
     activeProfileId: activeProfileId,
     catalogs: catalogs,
@@ -171,29 +173,65 @@ class _SelectableAppRow extends StatelessWidget {
   }
 }
 
-Widget _newRuleTargetSliver(
+Widget _newRuleOptionsSliver(
   BuildContext context, {
   required AppLocalizations l,
+  required bool showTarget,
   required AppProxyTarget target,
   required int? activeProfileId,
   required List<ProfileTargetCatalog> catalogs,
-  required VoidCallback onPressed,
-}) => generateSliverSection<int>(
-  items: const [0],
-  itemBuilder: (_) => DecorationListItem(
-    title: Text(l.appProxyNewRuleTarget),
-    trailing: appProxyChevronValue(
-      context,
-      appProxyTargetDisplayLabel(
-        context,
-        target,
-        activeProfileId: activeProfileId,
-        catalogs: catalogs,
+  required VoidCallback onPickTarget,
+  required AppProxyRouteMode routeMode,
+  required ValueChanged<AppProxyRouteMode> onRouteModeChanged,
+  bool showMatchMode = false,
+  AppProxyMatchMode? matchMode,
+  ValueChanged<AppProxyMatchMode?>? onMatchModeChanged,
+}) {
+  final rows = <Widget>[
+    if (showTarget) ...[
+      DecorationListItem(
+        title: Text(l.appProxyNewRuleTarget),
+        trailing: appProxyChevronValue(
+          context,
+          appProxyTargetDisplayLabel(
+            context,
+            target,
+            activeProfileId: activeProfileId,
+            catalogs: catalogs,
+          ),
+        ),
+        onPressed: onPickTarget,
       ),
-    ),
-    onPressed: onPressed,
-  ),
-);
+      if (target.kind == AppProxyTargetKind.group ||
+          target.kind == AppProxyTargetKind.node)
+        ListItem<AppProxyRouteMode>.options(
+          title: Text(l.appProxyRouteMode),
+          options: AppProxyRouteMode.values,
+          value: routeMode,
+          textBuilder: (mode) => appProxyRouteModeLabel(l, mode),
+          onChanged: onRouteModeChanged,
+        ),
+    ],
+    if (showMatchMode && onMatchModeChanged != null)
+      ListItem<AppProxyMatchMode?>.options(
+        title: Text(l.appProxyMatchMode),
+        options: const [
+          null,
+          AppProxyMatchMode.exactPath,
+          AppProxyMatchMode.directoryImage,
+          AppProxyMatchMode.processName,
+        ],
+        value: matchMode,
+        textBuilder: (mode) =>
+            mode == null ? l.defaultText : appProxyMatchModeLabel(l, mode),
+        onChanged: onMatchModeChanged,
+      ),
+  ];
+  return generateSliverSection<Widget>(
+    items: rows,
+    itemBuilder: (item) => item,
+  );
+}
 
 class _ProcessCandidate {
   const _ProcessCandidate({
@@ -210,16 +248,72 @@ class _ProcessCandidate {
   final AppProxyMatchMode matchMode;
   final String? suggestedMatchDir;
 
-  AppProxyRule toRule({required AppProxyTarget target}) => AppProxyRule(
-    id: uniqueId,
-    appKey: path.isNotEmpty ? path : name,
-    label: name,
-    matchMode: matchMode,
-    matchDirectory: matchMode == AppProxyMatchMode.directoryImage
-        ? suggestedMatchDir
-        : null,
-    target: target,
-  );
+  AppProxyRule toRule({
+    required AppProxyTarget target,
+    AppProxyRouteMode routeMode = AppProxyRouteMode.followRules,
+    AppProxyMatchMode? matchModeOverride,
+  }) {
+    if (matchModeOverride == AppProxyMatchMode.processName) {
+      final bundle = !isWindowsPath(path) ? macosAppBundleName(path) : null;
+      return AppProxyRule(
+        id: uniqueId,
+        appKey: bundle != null ? '$bundle.app' : name,
+        label: bundle ?? name,
+        matchMode: AppProxyMatchMode.processName,
+        target: target,
+        routeMode: routeMode,
+      );
+    }
+    if (matchModeOverride == AppProxyMatchMode.directoryImage) {
+      final dir =
+          suggestedMatchDir ??
+          (path.isNotEmpty ? parentDirectoryOf(path) : null);
+      if (dir != null && dir.isNotEmpty) {
+        return AppProxyRule(
+          id: uniqueId,
+          appKey: path.isNotEmpty ? path : name,
+          label: name,
+          matchMode: AppProxyMatchMode.directoryImage,
+          matchDirectory: dir,
+          target: target,
+          routeMode: routeMode,
+        );
+      }
+      return AppProxyRule(
+        id: uniqueId,
+        appKey: path.isNotEmpty ? path : name,
+        label: name,
+        matchMode: path.isNotEmpty
+            ? AppProxyMatchMode.exactPath
+            : AppProxyMatchMode.processName,
+        target: target,
+        routeMode: routeMode,
+      );
+    }
+    if (matchModeOverride == AppProxyMatchMode.exactPath) {
+      return AppProxyRule(
+        id: uniqueId,
+        appKey: path.isNotEmpty ? path : name,
+        label: name,
+        matchMode: path.isNotEmpty
+            ? AppProxyMatchMode.exactPath
+            : AppProxyMatchMode.processName,
+        target: target,
+        routeMode: routeMode,
+      );
+    }
+    return AppProxyRule(
+      id: uniqueId,
+      appKey: path.isNotEmpty ? path : name,
+      label: name,
+      matchMode: matchMode,
+      matchDirectory: matchMode == AppProxyMatchMode.directoryImage
+          ? suggestedMatchDir
+          : null,
+      target: target,
+      routeMode: routeMode,
+    );
+  }
 }
 
 _ProcessCandidate? _buildCandidate(String name, String path) {
@@ -255,6 +349,7 @@ _ProcessCandidate? _buildCandidate(String name, String path) {
 class _RunningAppsPickerSheet extends ConsumerStatefulWidget {
   const _RunningAppsPickerSheet({
     required this.existingIdentityKeys,
+    required this.existingRules,
     required this.mode,
     required this.activeProfileId,
     required this.catalogs,
@@ -264,6 +359,7 @@ class _RunningAppsPickerSheet extends ConsumerStatefulWidget {
   });
 
   final Set<String> existingIdentityKeys;
+  final List<AppProxyRule> existingRules;
   final AppProxyMode mode;
   final int? activeProfileId;
   final List<ProfileTargetCatalog> catalogs;
@@ -284,6 +380,8 @@ class _RunningAppsPickerSheetState
   var _runningCandidates = <_ProcessCandidate>[];
   var _query = SearchQuery('');
   late var _target = widget.initialTarget ?? AppProxyTarget.followTarget;
+  var _routeMode = AppProxyRouteMode.followRules;
+  AppProxyMatchMode? _matchMode;
   var _didAutoSmartSelect = false;
   var _loading = true;
   String? _loadError;
@@ -354,6 +452,30 @@ class _RunningAppsPickerSheetState
     if (picked != null && mounted) setState(() => _target = picked);
   }
 
+  bool _isAlreadyAdded(_ProcessCandidate item) {
+    if (widget.existingIdentityKeys.contains(item.identityKey)) {
+      return true;
+    }
+    if (_matchMode != null) {
+      final effectiveRule = item.toRule(
+        target: AppProxyTarget.followTarget,
+        matchModeOverride: _matchMode,
+      );
+      if (widget.existingIdentityKeys.contains(
+        ruleIdentityKey(effectiveRule),
+      )) {
+        return true;
+      }
+    }
+    if (widget.existingRules.isEmpty) {
+      return false;
+    }
+    final defaultRule = item.toRule(target: AppProxyTarget.followTarget);
+    return widget.existingRules.any(
+      (existing) => ruleOverlapsBroader(defaultRule, existing),
+    );
+  }
+
   Set<String> _computeSmartSelectedKeys() {
     final selectChina = shouldSmartSelectChina(
       mode: widget.mode,
@@ -362,7 +484,7 @@ class _RunningAppsPickerSheetState
     final next = <String>{};
     void collect(List<_ProcessCandidate> items, {required bool fromRecent}) {
       for (final item in items) {
-        if (widget.existingIdentityKeys.contains(item.identityKey)) continue;
+        if (_isAlreadyAdded(item)) continue;
         if (matchesDesktopSmartSelect(
           name: item.name,
           path: item.path,
@@ -391,13 +513,17 @@ class _RunningAppsPickerSheetState
   );
 
   void _handleConfirm() {
-    final target = widget.mode == AppProxyMode.blacklist
-        ? AppProxyTarget.followTarget
-        : _target;
+    final isBlacklist = widget.mode == AppProxyMode.blacklist;
+    final target = isBlacklist ? AppProxyTarget.followTarget : _target;
+    final routeMode = isBlacklist ? AppProxyRouteMode.followRules : _routeMode;
     Navigator.of(context).pop([
       for (final item in [..._recentCandidates, ..._runningCandidates])
         if (_selectedKeys.contains(item.identityKey))
-          item.toRule(target: target),
+          item.toRule(
+            target: target,
+            routeMode: routeMode,
+            matchModeOverride: _matchMode,
+          ),
     ]);
   }
 
@@ -405,7 +531,7 @@ class _RunningAppsPickerSheetState
     leading: const GlyphIcon(AppGlyphs.computer),
     title: item.name,
     subtitle: item.path.isEmpty ? null : item.path,
-    alreadyAdded: widget.existingIdentityKeys.contains(item.identityKey),
+    alreadyAdded: _isAlreadyAdded(item),
     selected: _selectedKeys.contains(item.identityKey),
     onToggle: (value) => _toggle(item.identityKey, value),
   );
@@ -447,15 +573,20 @@ class _RunningAppsPickerSheetState
         ),
       ],
       slivers: [
-        if (widget.mode != AppProxyMode.blacklist)
-          _newRuleTargetSliver(
-            context,
-            l: l,
-            target: _target,
-            activeProfileId: widget.activeProfileId,
-            catalogs: catalogs,
-            onPressed: _pickTarget,
-          ),
+        _newRuleOptionsSliver(
+          context,
+          l: l,
+          showTarget: widget.mode != AppProxyMode.blacklist,
+          target: _target,
+          activeProfileId: widget.activeProfileId,
+          catalogs: catalogs,
+          onPickTarget: _pickTarget,
+          routeMode: _routeMode,
+          onRouteModeChanged: (v) => setState(() => _routeMode = v),
+          showMatchMode: true,
+          matchMode: _matchMode,
+          onMatchModeChanged: (v) => setState(() => _matchMode = v),
+        ),
         if (recent.isNotEmpty)
           generateSliverSection<_ProcessCandidate>(
             title: l.appProxyRecentConnections,
@@ -499,6 +630,7 @@ class _InstalledAppsPickerSheetState
   final _selectedPackages = <String>{};
   var _query = SearchQuery('');
   var _target = AppProxyTarget.followTarget;
+  var _routeMode = AppProxyRouteMode.followRules;
   var _showSystemApps = false;
   late bool _loading;
   String? _loadError;
@@ -550,9 +682,9 @@ class _InstalledAppsPickerSheetState
   );
 
   void _handleConfirm(List<Package> allPackages) {
-    final target = widget.mode == AppProxyMode.blacklist
-        ? AppProxyTarget.followTarget
-        : _target;
+    final isBlacklist = widget.mode == AppProxyMode.blacklist;
+    final target = isBlacklist ? AppProxyTarget.followTarget : _target;
+    final routeMode = isBlacklist ? AppProxyRouteMode.followRules : _routeMode;
     Navigator.of(context).pop([
       for (final pkg in allPackages)
         if (_selectedPackages.contains(pkg.packageName))
@@ -562,6 +694,7 @@ class _InstalledAppsPickerSheetState
             label: pkg.label,
             matchMode: AppProxyMatchMode.packageName,
             target: target,
+            routeMode: routeMode,
           ),
     ]);
   }
@@ -601,13 +734,16 @@ class _InstalledAppsPickerSheetState
       ],
       slivers: [
         if (widget.mode != AppProxyMode.blacklist)
-          _newRuleTargetSliver(
+          _newRuleOptionsSliver(
             context,
             l: l,
+            showTarget: true,
             target: _target,
             activeProfileId: widget.activeProfileId,
             catalogs: catalogs,
-            onPressed: _pickTarget,
+            onPickTarget: _pickTarget,
+            routeMode: _routeMode,
+            onRouteModeChanged: (v) => setState(() => _routeMode = v),
           ),
         if (visible.isNotEmpty)
           generateSliverSection<Package>(

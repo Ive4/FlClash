@@ -14,7 +14,7 @@ class ThemeAction extends _$ThemeAction {
 
   void updateViewSize(Size size) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (size.isEmpty && ref.read(windowReleasedProvider)) {
+      if (ref.read(windowReleasedProvider)) {
         return;
       }
       ref.read(viewSizeProvider.notifier).value = size;

@@ -5511,4 +5511,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get updateAllProfiles => 'すべてのプロファイルを更新';
+
+  @override
+  String get tray => 'トレイ';
+
+  @override
+  String get showTrayIcon => 'トレイアイコンを表示';
 }

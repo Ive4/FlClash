@@ -58,7 +58,6 @@ extension _AppTrayExtras on AppTray {
           ),
         ],
       ),
-      const TrayMenuSeparator(),
     ];
   }
 
@@ -105,7 +104,6 @@ extension _AppTrayExtras on AppTray {
           ),
         ],
       ),
-      const TrayMenuSeparator(),
     ];
   }
 
@@ -116,11 +114,6 @@ extension _AppTrayExtras on AppTray {
     final l = currentAppLocalizations;
     final systemAction = read(systemActionProvider.notifier);
     return [
-      TrayMenuCheckbox(
-        label: l.allowLan,
-        checked: trayState.extras.allowLan,
-        onSelected: systemAction.updateAllowLan,
-      ),
       TrayMenuAction(
         label: l.closeActiveConnections,
         onSelected: () => unawaited(systemAction.closeAllConnections()),

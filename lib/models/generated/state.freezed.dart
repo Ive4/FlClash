@@ -552,7 +552,7 @@ as int?,
 /// @nodoc
 mixin _$TrayState {
 
- Mode get mode; int get port; bool get autoLaunch; bool get systemProxy; bool get tunEnable; bool get tunActive; bool get isStart; bool get suspended; List<Group> get groups; Map<String, String> get selectedNames; bool get showTrayTitle; bool get monochromeTrayIcon; bool get developerBuild; Map<HotAction, HotKeyAction> get hotKeys; TrayExtras get extras;
+ Mode get mode; int get port; bool get autoLaunch; bool get systemProxy; bool get tunEnable; bool get tunActive; bool get isStart; bool get suspended; List<Group> get groups; Map<String, String> get selectedNames; bool get showTrayTitle; bool get monochromeTrayIcon; bool get showTrayIcon; bool get developerBuild; Map<HotAction, HotKeyAction> get hotKeys; TrayExtras get extras;
 /// Create a copy of TrayState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -564,20 +564,20 @@ $TrayStateCopyWith<TrayState> get copyWith => _$TrayStateCopyWithImpl<TrayState>
 @override
 bool operator ==(Object other) {
   final _this = this as TrayState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrayState&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.port, _this.port) || other.port == _this.port)&&(identical(other.autoLaunch, _this.autoLaunch) || other.autoLaunch == _this.autoLaunch)&&(identical(other.systemProxy, _this.systemProxy) || other.systemProxy == _this.systemProxy)&&(identical(other.tunEnable, _this.tunEnable) || other.tunEnable == _this.tunEnable)&&(identical(other.tunActive, _this.tunActive) || other.tunActive == _this.tunActive)&&(identical(other.isStart, _this.isStart) || other.isStart == _this.isStart)&&(identical(other.suspended, _this.suspended) || other.suspended == _this.suspended)&&const DeepCollectionEquality().equals(other.groups, _this.groups)&&const DeepCollectionEquality().equals(other.selectedNames, _this.selectedNames)&&(identical(other.showTrayTitle, _this.showTrayTitle) || other.showTrayTitle == _this.showTrayTitle)&&(identical(other.monochromeTrayIcon, _this.monochromeTrayIcon) || other.monochromeTrayIcon == _this.monochromeTrayIcon)&&(identical(other.developerBuild, _this.developerBuild) || other.developerBuild == _this.developerBuild)&&const DeepCollectionEquality().equals(other.hotKeys, _this.hotKeys)&&(identical(other.extras, _this.extras) || other.extras == _this.extras));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrayState&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.port, _this.port) || other.port == _this.port)&&(identical(other.autoLaunch, _this.autoLaunch) || other.autoLaunch == _this.autoLaunch)&&(identical(other.systemProxy, _this.systemProxy) || other.systemProxy == _this.systemProxy)&&(identical(other.tunEnable, _this.tunEnable) || other.tunEnable == _this.tunEnable)&&(identical(other.tunActive, _this.tunActive) || other.tunActive == _this.tunActive)&&(identical(other.isStart, _this.isStart) || other.isStart == _this.isStart)&&(identical(other.suspended, _this.suspended) || other.suspended == _this.suspended)&&const DeepCollectionEquality().equals(other.groups, _this.groups)&&const DeepCollectionEquality().equals(other.selectedNames, _this.selectedNames)&&(identical(other.showTrayTitle, _this.showTrayTitle) || other.showTrayTitle == _this.showTrayTitle)&&(identical(other.monochromeTrayIcon, _this.monochromeTrayIcon) || other.monochromeTrayIcon == _this.monochromeTrayIcon)&&(identical(other.showTrayIcon, _this.showTrayIcon) || other.showTrayIcon == _this.showTrayIcon)&&(identical(other.developerBuild, _this.developerBuild) || other.developerBuild == _this.developerBuild)&&const DeepCollectionEquality().equals(other.hotKeys, _this.hotKeys)&&(identical(other.extras, _this.extras) || other.extras == _this.extras));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TrayState;
-  return Object.hash(runtimeType,_this.mode,_this.port,_this.autoLaunch,_this.systemProxy,_this.tunEnable,_this.tunActive,_this.isStart,_this.suspended,const DeepCollectionEquality().hash(_this.groups),const DeepCollectionEquality().hash(_this.selectedNames),_this.showTrayTitle,_this.monochromeTrayIcon,_this.developerBuild,const DeepCollectionEquality().hash(_this.hotKeys),_this.extras);
+  return Object.hash(runtimeType,_this.mode,_this.port,_this.autoLaunch,_this.systemProxy,_this.tunEnable,_this.tunActive,_this.isStart,_this.suspended,const DeepCollectionEquality().hash(_this.groups),const DeepCollectionEquality().hash(_this.selectedNames),_this.showTrayTitle,_this.monochromeTrayIcon,_this.showTrayIcon,_this.developerBuild,const DeepCollectionEquality().hash(_this.hotKeys),_this.extras);
 }
 
 @override
 String toString() {
   final _this = this as TrayState;
-  return 'TrayState(mode: ${_this.mode}, port: ${_this.port}, autoLaunch: ${_this.autoLaunch}, systemProxy: ${_this.systemProxy}, tunEnable: ${_this.tunEnable}, tunActive: ${_this.tunActive}, isStart: ${_this.isStart}, suspended: ${_this.suspended}, groups: ${_this.groups}, selectedNames: ${_this.selectedNames}, showTrayTitle: ${_this.showTrayTitle}, monochromeTrayIcon: ${_this.monochromeTrayIcon}, developerBuild: ${_this.developerBuild}, hotKeys: ${_this.hotKeys}, extras: ${_this.extras})';
+  return 'TrayState(mode: ${_this.mode}, port: ${_this.port}, autoLaunch: ${_this.autoLaunch}, systemProxy: ${_this.systemProxy}, tunEnable: ${_this.tunEnable}, tunActive: ${_this.tunActive}, isStart: ${_this.isStart}, suspended: ${_this.suspended}, groups: ${_this.groups}, selectedNames: ${_this.selectedNames}, showTrayTitle: ${_this.showTrayTitle}, monochromeTrayIcon: ${_this.monochromeTrayIcon}, showTrayIcon: ${_this.showTrayIcon}, developerBuild: ${_this.developerBuild}, hotKeys: ${_this.hotKeys}, extras: ${_this.extras})';
 }
 
 
@@ -588,7 +588,7 @@ abstract mixin class $TrayStateCopyWith<$Res>  {
   factory $TrayStateCopyWith(TrayState value, $Res Function(TrayState) _then) = _$TrayStateCopyWithImpl;
 @useResult
 $Res call({
- Mode mode, int port, bool autoLaunch, bool systemProxy, bool tunEnable, bool tunActive, bool isStart, bool suspended, List<Group> groups, Map<String, String> selectedNames, bool showTrayTitle, bool monochromeTrayIcon, bool developerBuild, Map<HotAction, HotKeyAction> hotKeys, TrayExtras extras
+ Mode mode, int port, bool autoLaunch, bool systemProxy, bool tunEnable, bool tunActive, bool isStart, bool suspended, List<Group> groups, Map<String, String> selectedNames, bool showTrayTitle, bool monochromeTrayIcon, bool showTrayIcon, bool developerBuild, Map<HotAction, HotKeyAction> hotKeys, TrayExtras extras
 });
 
 
@@ -605,7 +605,7 @@ class _$TrayStateCopyWithImpl<$Res>
 
 /// Create a copy of TrayState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? mode = null,Object? port = null,Object? autoLaunch = null,Object? systemProxy = null,Object? tunEnable = null,Object? tunActive = null,Object? isStart = null,Object? suspended = null,Object? groups = null,Object? selectedNames = null,Object? showTrayTitle = null,Object? monochromeTrayIcon = null,Object? developerBuild = null,Object? hotKeys = null,Object? extras = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? mode = null,Object? port = null,Object? autoLaunch = null,Object? systemProxy = null,Object? tunEnable = null,Object? tunActive = null,Object? isStart = null,Object? suspended = null,Object? groups = null,Object? selectedNames = null,Object? showTrayTitle = null,Object? monochromeTrayIcon = null,Object? showTrayIcon = null,Object? developerBuild = null,Object? hotKeys = null,Object? extras = null,}) {
   return _then(TrayState(
 mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as Mode,port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
@@ -619,6 +619,7 @@ as bool,groups: null == groups ? _self.groups : groups // ignore: cast_nullable_
 as List<Group>,selectedNames: null == selectedNames ? _self.selectedNames : selectedNames // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,showTrayTitle: null == showTrayTitle ? _self.showTrayTitle : showTrayTitle // ignore: cast_nullable_to_non_nullable
 as bool,monochromeTrayIcon: null == monochromeTrayIcon ? _self.monochromeTrayIcon : monochromeTrayIcon // ignore: cast_nullable_to_non_nullable
+as bool,showTrayIcon: null == showTrayIcon ? _self.showTrayIcon : showTrayIcon // ignore: cast_nullable_to_non_nullable
 as bool,developerBuild: null == developerBuild ? _self.developerBuild : developerBuild // ignore: cast_nullable_to_non_nullable
 as bool,hotKeys: null == hotKeys ? _self.hotKeys : hotKeys // ignore: cast_nullable_to_non_nullable
 as Map<HotAction, HotKeyAction>,extras: null == extras ? _self.extras : extras // ignore: cast_nullable_to_non_nullable
@@ -707,10 +708,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Mode mode,  int port,  bool autoLaunch,  bool systemProxy,  bool tunEnable,  bool tunActive,  bool isStart,  bool suspended,  List<Group> groups,  Map<String, String> selectedNames,  bool showTrayTitle,  bool monochromeTrayIcon,  bool developerBuild,  Map<HotAction, HotKeyAction> hotKeys,  TrayExtras extras)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Mode mode,  int port,  bool autoLaunch,  bool systemProxy,  bool tunEnable,  bool tunActive,  bool isStart,  bool suspended,  List<Group> groups,  Map<String, String> selectedNames,  bool showTrayTitle,  bool monochromeTrayIcon,  bool showTrayIcon,  bool developerBuild,  Map<HotAction, HotKeyAction> hotKeys,  TrayExtras extras)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TrayState() when $default != null:
-return $default(_that.mode,_that.port,_that.autoLaunch,_that.systemProxy,_that.tunEnable,_that.tunActive,_that.isStart,_that.suspended,_that.groups,_that.selectedNames,_that.showTrayTitle,_that.monochromeTrayIcon,_that.developerBuild,_that.hotKeys,_that.extras);case _:
+return $default(_that.mode,_that.port,_that.autoLaunch,_that.systemProxy,_that.tunEnable,_that.tunActive,_that.isStart,_that.suspended,_that.groups,_that.selectedNames,_that.showTrayTitle,_that.monochromeTrayIcon,_that.showTrayIcon,_that.developerBuild,_that.hotKeys,_that.extras);case _:
   return orElse();
 
 }
@@ -728,10 +729,10 @@ return $default(_that.mode,_that.port,_that.autoLaunch,_that.systemProxy,_that.t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Mode mode,  int port,  bool autoLaunch,  bool systemProxy,  bool tunEnable,  bool tunActive,  bool isStart,  bool suspended,  List<Group> groups,  Map<String, String> selectedNames,  bool showTrayTitle,  bool monochromeTrayIcon,  bool developerBuild,  Map<HotAction, HotKeyAction> hotKeys,  TrayExtras extras)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Mode mode,  int port,  bool autoLaunch,  bool systemProxy,  bool tunEnable,  bool tunActive,  bool isStart,  bool suspended,  List<Group> groups,  Map<String, String> selectedNames,  bool showTrayTitle,  bool monochromeTrayIcon,  bool showTrayIcon,  bool developerBuild,  Map<HotAction, HotKeyAction> hotKeys,  TrayExtras extras)  $default,) {final _that = this;
 switch (_that) {
 case _TrayState():
-return $default(_that.mode,_that.port,_that.autoLaunch,_that.systemProxy,_that.tunEnable,_that.tunActive,_that.isStart,_that.suspended,_that.groups,_that.selectedNames,_that.showTrayTitle,_that.monochromeTrayIcon,_that.developerBuild,_that.hotKeys,_that.extras);case _:
+return $default(_that.mode,_that.port,_that.autoLaunch,_that.systemProxy,_that.tunEnable,_that.tunActive,_that.isStart,_that.suspended,_that.groups,_that.selectedNames,_that.showTrayTitle,_that.monochromeTrayIcon,_that.showTrayIcon,_that.developerBuild,_that.hotKeys,_that.extras);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -748,10 +749,10 @@ return $default(_that.mode,_that.port,_that.autoLaunch,_that.systemProxy,_that.t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Mode mode,  int port,  bool autoLaunch,  bool systemProxy,  bool tunEnable,  bool tunActive,  bool isStart,  bool suspended,  List<Group> groups,  Map<String, String> selectedNames,  bool showTrayTitle,  bool monochromeTrayIcon,  bool developerBuild,  Map<HotAction, HotKeyAction> hotKeys,  TrayExtras extras)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Mode mode,  int port,  bool autoLaunch,  bool systemProxy,  bool tunEnable,  bool tunActive,  bool isStart,  bool suspended,  List<Group> groups,  Map<String, String> selectedNames,  bool showTrayTitle,  bool monochromeTrayIcon,  bool showTrayIcon,  bool developerBuild,  Map<HotAction, HotKeyAction> hotKeys,  TrayExtras extras)?  $default,) {final _that = this;
 switch (_that) {
 case _TrayState() when $default != null:
-return $default(_that.mode,_that.port,_that.autoLaunch,_that.systemProxy,_that.tunEnable,_that.tunActive,_that.isStart,_that.suspended,_that.groups,_that.selectedNames,_that.showTrayTitle,_that.monochromeTrayIcon,_that.developerBuild,_that.hotKeys,_that.extras);case _:
+return $default(_that.mode,_that.port,_that.autoLaunch,_that.systemProxy,_that.tunEnable,_that.tunActive,_that.isStart,_that.suspended,_that.groups,_that.selectedNames,_that.showTrayTitle,_that.monochromeTrayIcon,_that.showTrayIcon,_that.developerBuild,_that.hotKeys,_that.extras);case _:
   return null;
 
 }
@@ -763,7 +764,7 @@ return $default(_that.mode,_that.port,_that.autoLaunch,_that.systemProxy,_that.t
 
 
 class _TrayState implements TrayState {
-  const _TrayState({required this.mode, required this.port, required this.autoLaunch, required this.systemProxy, required this.tunEnable, required this.tunActive, required this.isStart, this.suspended = false, required  List<Group> groups,  Map<String, String> selectedNames = const {}, required this.showTrayTitle, this.monochromeTrayIcon = true, required this.developerBuild,  Map<HotAction, HotKeyAction> hotKeys = const {}, this.extras = const TrayExtras()}): _groups = groups,_selectedNames = selectedNames,_hotKeys = hotKeys;
+  const _TrayState({required this.mode, required this.port, required this.autoLaunch, required this.systemProxy, required this.tunEnable, required this.tunActive, required this.isStart, this.suspended = false, required  List<Group> groups,  Map<String, String> selectedNames = const {}, required this.showTrayTitle, this.monochromeTrayIcon = true, this.showTrayIcon = true, required this.developerBuild,  Map<HotAction, HotKeyAction> hotKeys = const {}, this.extras = const TrayExtras()}): _groups = groups,_selectedNames = selectedNames,_hotKeys = hotKeys;
   
 
 @override final  Mode mode;
@@ -790,6 +791,7 @@ class _TrayState implements TrayState {
 
 @override final  bool showTrayTitle;
 @override@JsonKey() final  bool monochromeTrayIcon;
+@override@JsonKey() final  bool showTrayIcon;
 @override final  bool developerBuild;
  final  Map<HotAction, HotKeyAction> _hotKeys;
 @override@JsonKey() Map<HotAction, HotKeyAction> get hotKeys {
@@ -810,18 +812,18 @@ _$TrayStateCopyWith<_TrayState> get copyWith => __$TrayStateCopyWithImpl<_TraySt
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrayState&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.port, port) || other.port == port)&&(identical(other.autoLaunch, autoLaunch) || other.autoLaunch == autoLaunch)&&(identical(other.systemProxy, systemProxy) || other.systemProxy == systemProxy)&&(identical(other.tunEnable, tunEnable) || other.tunEnable == tunEnable)&&(identical(other.tunActive, tunActive) || other.tunActive == tunActive)&&(identical(other.isStart, isStart) || other.isStart == isStart)&&(identical(other.suspended, suspended) || other.suspended == suspended)&&const DeepCollectionEquality().equals(other.groups, _groups)&&const DeepCollectionEquality().equals(other.selectedNames, _selectedNames)&&(identical(other.showTrayTitle, showTrayTitle) || other.showTrayTitle == showTrayTitle)&&(identical(other.monochromeTrayIcon, monochromeTrayIcon) || other.monochromeTrayIcon == monochromeTrayIcon)&&(identical(other.developerBuild, developerBuild) || other.developerBuild == developerBuild)&&const DeepCollectionEquality().equals(other.hotKeys, _hotKeys)&&(identical(other.extras, extras) || other.extras == extras));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrayState&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.port, port) || other.port == port)&&(identical(other.autoLaunch, autoLaunch) || other.autoLaunch == autoLaunch)&&(identical(other.systemProxy, systemProxy) || other.systemProxy == systemProxy)&&(identical(other.tunEnable, tunEnable) || other.tunEnable == tunEnable)&&(identical(other.tunActive, tunActive) || other.tunActive == tunActive)&&(identical(other.isStart, isStart) || other.isStart == isStart)&&(identical(other.suspended, suspended) || other.suspended == suspended)&&const DeepCollectionEquality().equals(other.groups, _groups)&&const DeepCollectionEquality().equals(other.selectedNames, _selectedNames)&&(identical(other.showTrayTitle, showTrayTitle) || other.showTrayTitle == showTrayTitle)&&(identical(other.monochromeTrayIcon, monochromeTrayIcon) || other.monochromeTrayIcon == monochromeTrayIcon)&&(identical(other.showTrayIcon, showTrayIcon) || other.showTrayIcon == showTrayIcon)&&(identical(other.developerBuild, developerBuild) || other.developerBuild == developerBuild)&&const DeepCollectionEquality().equals(other.hotKeys, _hotKeys)&&(identical(other.extras, extras) || other.extras == extras));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,mode,port,autoLaunch,systemProxy,tunEnable,tunActive,isStart,suspended,const DeepCollectionEquality().hash(_groups),const DeepCollectionEquality().hash(_selectedNames),showTrayTitle,monochromeTrayIcon,developerBuild,const DeepCollectionEquality().hash(_hotKeys),extras);
+    return Object.hash(runtimeType,mode,port,autoLaunch,systemProxy,tunEnable,tunActive,isStart,suspended,const DeepCollectionEquality().hash(_groups),const DeepCollectionEquality().hash(_selectedNames),showTrayTitle,monochromeTrayIcon,showTrayIcon,developerBuild,const DeepCollectionEquality().hash(_hotKeys),extras);
 }
 
 @override
 String toString() {
-    return 'TrayState(mode: $mode, port: $port, autoLaunch: $autoLaunch, systemProxy: $systemProxy, tunEnable: $tunEnable, tunActive: $tunActive, isStart: $isStart, suspended: $suspended, groups: $groups, selectedNames: $selectedNames, showTrayTitle: $showTrayTitle, monochromeTrayIcon: $monochromeTrayIcon, developerBuild: $developerBuild, hotKeys: $hotKeys, extras: $extras)';
+    return 'TrayState(mode: $mode, port: $port, autoLaunch: $autoLaunch, systemProxy: $systemProxy, tunEnable: $tunEnable, tunActive: $tunActive, isStart: $isStart, suspended: $suspended, groups: $groups, selectedNames: $selectedNames, showTrayTitle: $showTrayTitle, monochromeTrayIcon: $monochromeTrayIcon, showTrayIcon: $showTrayIcon, developerBuild: $developerBuild, hotKeys: $hotKeys, extras: $extras)';
 }
 
 
@@ -832,7 +834,7 @@ abstract mixin class _$TrayStateCopyWith<$Res> implements $TrayStateCopyWith<$Re
   factory _$TrayStateCopyWith(_TrayState value, $Res Function(_TrayState) _then) = __$TrayStateCopyWithImpl;
 @override @useResult
 $Res call({
- Mode mode, int port, bool autoLaunch, bool systemProxy, bool tunEnable, bool tunActive, bool isStart, bool suspended, List<Group> groups, Map<String, String> selectedNames, bool showTrayTitle, bool monochromeTrayIcon, bool developerBuild, Map<HotAction, HotKeyAction> hotKeys, TrayExtras extras
+ Mode mode, int port, bool autoLaunch, bool systemProxy, bool tunEnable, bool tunActive, bool isStart, bool suspended, List<Group> groups, Map<String, String> selectedNames, bool showTrayTitle, bool monochromeTrayIcon, bool showTrayIcon, bool developerBuild, Map<HotAction, HotKeyAction> hotKeys, TrayExtras extras
 });
 
 
@@ -849,7 +851,7 @@ class __$TrayStateCopyWithImpl<$Res>
 
 /// Create a copy of TrayState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? mode = null,Object? port = null,Object? autoLaunch = null,Object? systemProxy = null,Object? tunEnable = null,Object? tunActive = null,Object? isStart = null,Object? suspended = null,Object? groups = null,Object? selectedNames = null,Object? showTrayTitle = null,Object? monochromeTrayIcon = null,Object? developerBuild = null,Object? hotKeys = null,Object? extras = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? mode = null,Object? port = null,Object? autoLaunch = null,Object? systemProxy = null,Object? tunEnable = null,Object? tunActive = null,Object? isStart = null,Object? suspended = null,Object? groups = null,Object? selectedNames = null,Object? showTrayTitle = null,Object? monochromeTrayIcon = null,Object? showTrayIcon = null,Object? developerBuild = null,Object? hotKeys = null,Object? extras = null,}) {
   return _then(_TrayState(
 mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as Mode,port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
@@ -863,6 +865,7 @@ as bool,groups: null == groups ? _self._groups : groups // ignore: cast_nullable
 as List<Group>,selectedNames: null == selectedNames ? _self._selectedNames : selectedNames // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,showTrayTitle: null == showTrayTitle ? _self.showTrayTitle : showTrayTitle // ignore: cast_nullable_to_non_nullable
 as bool,monochromeTrayIcon: null == monochromeTrayIcon ? _self.monochromeTrayIcon : monochromeTrayIcon // ignore: cast_nullable_to_non_nullable
+as bool,showTrayIcon: null == showTrayIcon ? _self.showTrayIcon : showTrayIcon // ignore: cast_nullable_to_non_nullable
 as bool,developerBuild: null == developerBuild ? _self.developerBuild : developerBuild // ignore: cast_nullable_to_non_nullable
 as bool,hotKeys: null == hotKeys ? _self._hotKeys : hotKeys // ignore: cast_nullable_to_non_nullable
 as Map<HotAction, HotKeyAction>,extras: null == extras ? _self.extras : extras // ignore: cast_nullable_to_non_nullable
@@ -6388,7 +6391,7 @@ as List<IconSet>?,
 /// @nodoc
 mixin _$SetupState {
 
- int? get profileId; int? get profileLastUpdateDate; ProfileType get profileType; List<Rule> get rules; List<ProxyGroup> get proxyGroups; List<Rule> get addedRules; Script? get script; ProfileOverrides get overrides; bool get trustInbounds; List<ClashProvider> get clashProviders; Map<String, int> get profileProviders; List<CustomProxy> get appProxies; Map<int, String> get proxyDialers; Map<String, String> get exitTargets; List<MitmModuleSource> get mitmModules; Map<int, int?> get appProxySecondaryStamps;
+ int? get profileId; int? get profileLastUpdateDate; ProfileType get profileType; List<Rule> get rules; List<ProxyGroup> get proxyGroups; List<Rule> get addedRules; Script? get script; ProfileOverrides get overrides; bool get trustInbounds; List<ClashProvider> get clashProviders; Map<String, int> get profileProviders; List<CustomProxy> get appProxies; Map<int, String> get proxyDialers; Map<String, String> get exitTargets; List<MitmModuleSource> get mitmModules; Map<int, int?> get appProxySecondaryStamps; Map<int, Map<String, String>> get appProxySecondarySelections;
 /// Create a copy of SetupState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -6400,20 +6403,20 @@ $SetupStateCopyWith<SetupState> get copyWith => _$SetupStateCopyWithImpl<SetupSt
 @override
 bool operator ==(Object other) {
   final _this = this as SetupState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupState&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.profileLastUpdateDate, _this.profileLastUpdateDate) || other.profileLastUpdateDate == _this.profileLastUpdateDate)&&(identical(other.profileType, _this.profileType) || other.profileType == _this.profileType)&&const DeepCollectionEquality().equals(other.rules, _this.rules)&&const DeepCollectionEquality().equals(other.proxyGroups, _this.proxyGroups)&&const DeepCollectionEquality().equals(other.addedRules, _this.addedRules)&&(identical(other.script, _this.script) || other.script == _this.script)&&(identical(other.overrides, _this.overrides) || other.overrides == _this.overrides)&&(identical(other.trustInbounds, _this.trustInbounds) || other.trustInbounds == _this.trustInbounds)&&const DeepCollectionEquality().equals(other.clashProviders, _this.clashProviders)&&const DeepCollectionEquality().equals(other.profileProviders, _this.profileProviders)&&const DeepCollectionEquality().equals(other.appProxies, _this.appProxies)&&const DeepCollectionEquality().equals(other.proxyDialers, _this.proxyDialers)&&const DeepCollectionEquality().equals(other.exitTargets, _this.exitTargets)&&const DeepCollectionEquality().equals(other.mitmModules, _this.mitmModules)&&const DeepCollectionEquality().equals(other.appProxySecondaryStamps, _this.appProxySecondaryStamps));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupState&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.profileLastUpdateDate, _this.profileLastUpdateDate) || other.profileLastUpdateDate == _this.profileLastUpdateDate)&&(identical(other.profileType, _this.profileType) || other.profileType == _this.profileType)&&const DeepCollectionEquality().equals(other.rules, _this.rules)&&const DeepCollectionEquality().equals(other.proxyGroups, _this.proxyGroups)&&const DeepCollectionEquality().equals(other.addedRules, _this.addedRules)&&(identical(other.script, _this.script) || other.script == _this.script)&&(identical(other.overrides, _this.overrides) || other.overrides == _this.overrides)&&(identical(other.trustInbounds, _this.trustInbounds) || other.trustInbounds == _this.trustInbounds)&&const DeepCollectionEquality().equals(other.clashProviders, _this.clashProviders)&&const DeepCollectionEquality().equals(other.profileProviders, _this.profileProviders)&&const DeepCollectionEquality().equals(other.appProxies, _this.appProxies)&&const DeepCollectionEquality().equals(other.proxyDialers, _this.proxyDialers)&&const DeepCollectionEquality().equals(other.exitTargets, _this.exitTargets)&&const DeepCollectionEquality().equals(other.mitmModules, _this.mitmModules)&&const DeepCollectionEquality().equals(other.appProxySecondaryStamps, _this.appProxySecondaryStamps)&&const DeepCollectionEquality().equals(other.appProxySecondarySelections, _this.appProxySecondarySelections));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SetupState;
-  return Object.hash(runtimeType,_this.profileId,_this.profileLastUpdateDate,_this.profileType,const DeepCollectionEquality().hash(_this.rules),const DeepCollectionEquality().hash(_this.proxyGroups),const DeepCollectionEquality().hash(_this.addedRules),_this.script,_this.overrides,_this.trustInbounds,const DeepCollectionEquality().hash(_this.clashProviders),const DeepCollectionEquality().hash(_this.profileProviders),const DeepCollectionEquality().hash(_this.appProxies),const DeepCollectionEquality().hash(_this.proxyDialers),const DeepCollectionEquality().hash(_this.exitTargets),const DeepCollectionEquality().hash(_this.mitmModules),const DeepCollectionEquality().hash(_this.appProxySecondaryStamps));
+  return Object.hash(runtimeType,_this.profileId,_this.profileLastUpdateDate,_this.profileType,const DeepCollectionEquality().hash(_this.rules),const DeepCollectionEquality().hash(_this.proxyGroups),const DeepCollectionEquality().hash(_this.addedRules),_this.script,_this.overrides,_this.trustInbounds,const DeepCollectionEquality().hash(_this.clashProviders),const DeepCollectionEquality().hash(_this.profileProviders),const DeepCollectionEquality().hash(_this.appProxies),const DeepCollectionEquality().hash(_this.proxyDialers),const DeepCollectionEquality().hash(_this.exitTargets),const DeepCollectionEquality().hash(_this.mitmModules),const DeepCollectionEquality().hash(_this.appProxySecondaryStamps),const DeepCollectionEquality().hash(_this.appProxySecondarySelections));
 }
 
 @override
 String toString() {
   final _this = this as SetupState;
-  return 'SetupState(profileId: ${_this.profileId}, profileLastUpdateDate: ${_this.profileLastUpdateDate}, profileType: ${_this.profileType}, rules: ${_this.rules}, proxyGroups: ${_this.proxyGroups}, addedRules: ${_this.addedRules}, script: ${_this.script}, overrides: ${_this.overrides}, trustInbounds: ${_this.trustInbounds}, clashProviders: ${_this.clashProviders}, profileProviders: ${_this.profileProviders}, appProxies: ${_this.appProxies}, proxyDialers: ${_this.proxyDialers}, exitTargets: ${_this.exitTargets}, mitmModules: ${_this.mitmModules}, appProxySecondaryStamps: ${_this.appProxySecondaryStamps})';
+  return 'SetupState(profileId: ${_this.profileId}, profileLastUpdateDate: ${_this.profileLastUpdateDate}, profileType: ${_this.profileType}, rules: ${_this.rules}, proxyGroups: ${_this.proxyGroups}, addedRules: ${_this.addedRules}, script: ${_this.script}, overrides: ${_this.overrides}, trustInbounds: ${_this.trustInbounds}, clashProviders: ${_this.clashProviders}, profileProviders: ${_this.profileProviders}, appProxies: ${_this.appProxies}, proxyDialers: ${_this.proxyDialers}, exitTargets: ${_this.exitTargets}, mitmModules: ${_this.mitmModules}, appProxySecondaryStamps: ${_this.appProxySecondaryStamps}, appProxySecondarySelections: ${_this.appProxySecondarySelections})';
 }
 
 
@@ -6424,7 +6427,7 @@ abstract mixin class $SetupStateCopyWith<$Res>  {
   factory $SetupStateCopyWith(SetupState value, $Res Function(SetupState) _then) = _$SetupStateCopyWithImpl;
 @useResult
 $Res call({
- int? profileId, int? profileLastUpdateDate, ProfileType profileType, List<Rule> rules, List<ProxyGroup> proxyGroups, List<Rule> addedRules, Script? script, ProfileOverrides overrides, bool trustInbounds, List<ClashProvider> clashProviders, Map<String, int> profileProviders, List<CustomProxy> appProxies, Map<int, String> proxyDialers, Map<String, String> exitTargets, List<MitmModuleSource> mitmModules, Map<int, int?> appProxySecondaryStamps
+ int? profileId, int? profileLastUpdateDate, ProfileType profileType, List<Rule> rules, List<ProxyGroup> proxyGroups, List<Rule> addedRules, Script? script, ProfileOverrides overrides, bool trustInbounds, List<ClashProvider> clashProviders, Map<String, int> profileProviders, List<CustomProxy> appProxies, Map<int, String> proxyDialers, Map<String, String> exitTargets, List<MitmModuleSource> mitmModules, Map<int, int?> appProxySecondaryStamps, Map<int, Map<String, String>> appProxySecondarySelections
 });
 
 
@@ -6441,7 +6444,7 @@ class _$SetupStateCopyWithImpl<$Res>
 
 /// Create a copy of SetupState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? profileId = freezed,Object? profileLastUpdateDate = freezed,Object? profileType = null,Object? rules = null,Object? proxyGroups = null,Object? addedRules = null,Object? script = freezed,Object? overrides = null,Object? trustInbounds = null,Object? clashProviders = null,Object? profileProviders = null,Object? appProxies = null,Object? proxyDialers = null,Object? exitTargets = null,Object? mitmModules = null,Object? appProxySecondaryStamps = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? profileId = freezed,Object? profileLastUpdateDate = freezed,Object? profileType = null,Object? rules = null,Object? proxyGroups = null,Object? addedRules = null,Object? script = freezed,Object? overrides = null,Object? trustInbounds = null,Object? clashProviders = null,Object? profileProviders = null,Object? appProxies = null,Object? proxyDialers = null,Object? exitTargets = null,Object? mitmModules = null,Object? appProxySecondaryStamps = null,Object? appProxySecondarySelections = null,}) {
   return _then(SetupState(
 profileId: freezed == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
 as int?,profileLastUpdateDate: freezed == profileLastUpdateDate ? _self.profileLastUpdateDate : profileLastUpdateDate // ignore: cast_nullable_to_non_nullable
@@ -6459,7 +6462,8 @@ as List<CustomProxy>,proxyDialers: null == proxyDialers ? _self.proxyDialers : p
 as Map<int, String>,exitTargets: null == exitTargets ? _self.exitTargets : exitTargets // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,mitmModules: null == mitmModules ? _self.mitmModules : mitmModules // ignore: cast_nullable_to_non_nullable
 as List<MitmModuleSource>,appProxySecondaryStamps: null == appProxySecondaryStamps ? _self.appProxySecondaryStamps : appProxySecondaryStamps // ignore: cast_nullable_to_non_nullable
-as Map<int, int?>,
+as Map<int, int?>,appProxySecondarySelections: null == appProxySecondarySelections ? _self.appProxySecondarySelections : appProxySecondarySelections // ignore: cast_nullable_to_non_nullable
+as Map<int, Map<String, String>>,
   ));
 }
 /// Create a copy of SetupState
@@ -6565,10 +6569,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? profileId,  int? profileLastUpdateDate,  ProfileType profileType,  List<Rule> rules,  List<ProxyGroup> proxyGroups,  List<Rule> addedRules,  Script? script,  ProfileOverrides overrides,  bool trustInbounds,  List<ClashProvider> clashProviders,  Map<String, int> profileProviders,  List<CustomProxy> appProxies,  Map<int, String> proxyDialers,  Map<String, String> exitTargets,  List<MitmModuleSource> mitmModules,  Map<int, int?> appProxySecondaryStamps)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? profileId,  int? profileLastUpdateDate,  ProfileType profileType,  List<Rule> rules,  List<ProxyGroup> proxyGroups,  List<Rule> addedRules,  Script? script,  ProfileOverrides overrides,  bool trustInbounds,  List<ClashProvider> clashProviders,  Map<String, int> profileProviders,  List<CustomProxy> appProxies,  Map<int, String> proxyDialers,  Map<String, String> exitTargets,  List<MitmModuleSource> mitmModules,  Map<int, int?> appProxySecondaryStamps,  Map<int, Map<String, String>> appProxySecondarySelections)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SetupState() when $default != null:
-return $default(_that.profileId,_that.profileLastUpdateDate,_that.profileType,_that.rules,_that.proxyGroups,_that.addedRules,_that.script,_that.overrides,_that.trustInbounds,_that.clashProviders,_that.profileProviders,_that.appProxies,_that.proxyDialers,_that.exitTargets,_that.mitmModules,_that.appProxySecondaryStamps);case _:
+return $default(_that.profileId,_that.profileLastUpdateDate,_that.profileType,_that.rules,_that.proxyGroups,_that.addedRules,_that.script,_that.overrides,_that.trustInbounds,_that.clashProviders,_that.profileProviders,_that.appProxies,_that.proxyDialers,_that.exitTargets,_that.mitmModules,_that.appProxySecondaryStamps,_that.appProxySecondarySelections);case _:
   return orElse();
 
 }
@@ -6586,10 +6590,10 @@ return $default(_that.profileId,_that.profileLastUpdateDate,_that.profileType,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? profileId,  int? profileLastUpdateDate,  ProfileType profileType,  List<Rule> rules,  List<ProxyGroup> proxyGroups,  List<Rule> addedRules,  Script? script,  ProfileOverrides overrides,  bool trustInbounds,  List<ClashProvider> clashProviders,  Map<String, int> profileProviders,  List<CustomProxy> appProxies,  Map<int, String> proxyDialers,  Map<String, String> exitTargets,  List<MitmModuleSource> mitmModules,  Map<int, int?> appProxySecondaryStamps)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? profileId,  int? profileLastUpdateDate,  ProfileType profileType,  List<Rule> rules,  List<ProxyGroup> proxyGroups,  List<Rule> addedRules,  Script? script,  ProfileOverrides overrides,  bool trustInbounds,  List<ClashProvider> clashProviders,  Map<String, int> profileProviders,  List<CustomProxy> appProxies,  Map<int, String> proxyDialers,  Map<String, String> exitTargets,  List<MitmModuleSource> mitmModules,  Map<int, int?> appProxySecondaryStamps,  Map<int, Map<String, String>> appProxySecondarySelections)  $default,) {final _that = this;
 switch (_that) {
 case _SetupState():
-return $default(_that.profileId,_that.profileLastUpdateDate,_that.profileType,_that.rules,_that.proxyGroups,_that.addedRules,_that.script,_that.overrides,_that.trustInbounds,_that.clashProviders,_that.profileProviders,_that.appProxies,_that.proxyDialers,_that.exitTargets,_that.mitmModules,_that.appProxySecondaryStamps);case _:
+return $default(_that.profileId,_that.profileLastUpdateDate,_that.profileType,_that.rules,_that.proxyGroups,_that.addedRules,_that.script,_that.overrides,_that.trustInbounds,_that.clashProviders,_that.profileProviders,_that.appProxies,_that.proxyDialers,_that.exitTargets,_that.mitmModules,_that.appProxySecondaryStamps,_that.appProxySecondarySelections);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -6606,10 +6610,10 @@ return $default(_that.profileId,_that.profileLastUpdateDate,_that.profileType,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? profileId,  int? profileLastUpdateDate,  ProfileType profileType,  List<Rule> rules,  List<ProxyGroup> proxyGroups,  List<Rule> addedRules,  Script? script,  ProfileOverrides overrides,  bool trustInbounds,  List<ClashProvider> clashProviders,  Map<String, int> profileProviders,  List<CustomProxy> appProxies,  Map<int, String> proxyDialers,  Map<String, String> exitTargets,  List<MitmModuleSource> mitmModules,  Map<int, int?> appProxySecondaryStamps)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? profileId,  int? profileLastUpdateDate,  ProfileType profileType,  List<Rule> rules,  List<ProxyGroup> proxyGroups,  List<Rule> addedRules,  Script? script,  ProfileOverrides overrides,  bool trustInbounds,  List<ClashProvider> clashProviders,  Map<String, int> profileProviders,  List<CustomProxy> appProxies,  Map<int, String> proxyDialers,  Map<String, String> exitTargets,  List<MitmModuleSource> mitmModules,  Map<int, int?> appProxySecondaryStamps,  Map<int, Map<String, String>> appProxySecondarySelections)?  $default,) {final _that = this;
 switch (_that) {
 case _SetupState() when $default != null:
-return $default(_that.profileId,_that.profileLastUpdateDate,_that.profileType,_that.rules,_that.proxyGroups,_that.addedRules,_that.script,_that.overrides,_that.trustInbounds,_that.clashProviders,_that.profileProviders,_that.appProxies,_that.proxyDialers,_that.exitTargets,_that.mitmModules,_that.appProxySecondaryStamps);case _:
+return $default(_that.profileId,_that.profileLastUpdateDate,_that.profileType,_that.rules,_that.proxyGroups,_that.addedRules,_that.script,_that.overrides,_that.trustInbounds,_that.clashProviders,_that.profileProviders,_that.appProxies,_that.proxyDialers,_that.exitTargets,_that.mitmModules,_that.appProxySecondaryStamps,_that.appProxySecondarySelections);case _:
   return null;
 
 }
@@ -6621,7 +6625,7 @@ return $default(_that.profileId,_that.profileLastUpdateDate,_that.profileType,_t
 
 
 class _SetupState implements SetupState {
-  const _SetupState({required this.profileId, required this.profileLastUpdateDate, required this.profileType, required  List<Rule> rules, required  List<ProxyGroup> proxyGroups, required  List<Rule> addedRules, required this.script, required this.overrides, this.trustInbounds = false,  List<ClashProvider> clashProviders = const [],  Map<String, int> profileProviders = const {},  List<CustomProxy> appProxies = const [],  Map<int, String> proxyDialers = const {},  Map<String, String> exitTargets = const {},  List<MitmModuleSource> mitmModules = const [],  Map<int, int?> appProxySecondaryStamps = const {}}): _rules = rules,_proxyGroups = proxyGroups,_addedRules = addedRules,_clashProviders = clashProviders,_profileProviders = profileProviders,_appProxies = appProxies,_proxyDialers = proxyDialers,_exitTargets = exitTargets,_mitmModules = mitmModules,_appProxySecondaryStamps = appProxySecondaryStamps;
+  const _SetupState({required this.profileId, required this.profileLastUpdateDate, required this.profileType, required  List<Rule> rules, required  List<ProxyGroup> proxyGroups, required  List<Rule> addedRules, required this.script, required this.overrides, this.trustInbounds = false,  List<ClashProvider> clashProviders = const [],  Map<String, int> profileProviders = const {},  List<CustomProxy> appProxies = const [],  Map<int, String> proxyDialers = const {},  Map<String, String> exitTargets = const {},  List<MitmModuleSource> mitmModules = const [],  Map<int, int?> appProxySecondaryStamps = const {},  Map<int, Map<String, String>> appProxySecondarySelections = const {}}): _rules = rules,_proxyGroups = proxyGroups,_addedRules = addedRules,_clashProviders = clashProviders,_profileProviders = profileProviders,_appProxies = appProxies,_proxyDialers = proxyDialers,_exitTargets = exitTargets,_mitmModules = mitmModules,_appProxySecondaryStamps = appProxySecondaryStamps,_appProxySecondarySelections = appProxySecondarySelections;
   
 
 @override final  int? profileId;
@@ -6700,6 +6704,13 @@ class _SetupState implements SetupState {
   return EqualUnmodifiableMapView(_appProxySecondaryStamps);
 }
 
+ final  Map<int, Map<String, String>> _appProxySecondarySelections;
+@override@JsonKey() Map<int, Map<String, String>> get appProxySecondarySelections {
+  if (_appProxySecondarySelections is EqualUnmodifiableMapView) return _appProxySecondarySelections;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_appProxySecondarySelections);
+}
+
 
 /// Create a copy of SetupState
 /// with the given fields replaced by the non-null parameter values.
@@ -6711,18 +6722,18 @@ _$SetupStateCopyWith<_SetupState> get copyWith => __$SetupStateCopyWithImpl<_Set
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetupState&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.profileLastUpdateDate, profileLastUpdateDate) || other.profileLastUpdateDate == profileLastUpdateDate)&&(identical(other.profileType, profileType) || other.profileType == profileType)&&const DeepCollectionEquality().equals(other.rules, _rules)&&const DeepCollectionEquality().equals(other.proxyGroups, _proxyGroups)&&const DeepCollectionEquality().equals(other.addedRules, _addedRules)&&(identical(other.script, script) || other.script == script)&&(identical(other.overrides, overrides) || other.overrides == overrides)&&(identical(other.trustInbounds, trustInbounds) || other.trustInbounds == trustInbounds)&&const DeepCollectionEquality().equals(other.clashProviders, _clashProviders)&&const DeepCollectionEquality().equals(other.profileProviders, _profileProviders)&&const DeepCollectionEquality().equals(other.appProxies, _appProxies)&&const DeepCollectionEquality().equals(other.proxyDialers, _proxyDialers)&&const DeepCollectionEquality().equals(other.exitTargets, _exitTargets)&&const DeepCollectionEquality().equals(other.mitmModules, _mitmModules)&&const DeepCollectionEquality().equals(other.appProxySecondaryStamps, _appProxySecondaryStamps));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetupState&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.profileLastUpdateDate, profileLastUpdateDate) || other.profileLastUpdateDate == profileLastUpdateDate)&&(identical(other.profileType, profileType) || other.profileType == profileType)&&const DeepCollectionEquality().equals(other.rules, _rules)&&const DeepCollectionEquality().equals(other.proxyGroups, _proxyGroups)&&const DeepCollectionEquality().equals(other.addedRules, _addedRules)&&(identical(other.script, script) || other.script == script)&&(identical(other.overrides, overrides) || other.overrides == overrides)&&(identical(other.trustInbounds, trustInbounds) || other.trustInbounds == trustInbounds)&&const DeepCollectionEquality().equals(other.clashProviders, _clashProviders)&&const DeepCollectionEquality().equals(other.profileProviders, _profileProviders)&&const DeepCollectionEquality().equals(other.appProxies, _appProxies)&&const DeepCollectionEquality().equals(other.proxyDialers, _proxyDialers)&&const DeepCollectionEquality().equals(other.exitTargets, _exitTargets)&&const DeepCollectionEquality().equals(other.mitmModules, _mitmModules)&&const DeepCollectionEquality().equals(other.appProxySecondaryStamps, _appProxySecondaryStamps)&&const DeepCollectionEquality().equals(other.appProxySecondarySelections, _appProxySecondarySelections));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,profileId,profileLastUpdateDate,profileType,const DeepCollectionEquality().hash(_rules),const DeepCollectionEquality().hash(_proxyGroups),const DeepCollectionEquality().hash(_addedRules),script,overrides,trustInbounds,const DeepCollectionEquality().hash(_clashProviders),const DeepCollectionEquality().hash(_profileProviders),const DeepCollectionEquality().hash(_appProxies),const DeepCollectionEquality().hash(_proxyDialers),const DeepCollectionEquality().hash(_exitTargets),const DeepCollectionEquality().hash(_mitmModules),const DeepCollectionEquality().hash(_appProxySecondaryStamps));
+    return Object.hash(runtimeType,profileId,profileLastUpdateDate,profileType,const DeepCollectionEquality().hash(_rules),const DeepCollectionEquality().hash(_proxyGroups),const DeepCollectionEquality().hash(_addedRules),script,overrides,trustInbounds,const DeepCollectionEquality().hash(_clashProviders),const DeepCollectionEquality().hash(_profileProviders),const DeepCollectionEquality().hash(_appProxies),const DeepCollectionEquality().hash(_proxyDialers),const DeepCollectionEquality().hash(_exitTargets),const DeepCollectionEquality().hash(_mitmModules),const DeepCollectionEquality().hash(_appProxySecondaryStamps),const DeepCollectionEquality().hash(_appProxySecondarySelections));
 }
 
 @override
 String toString() {
-    return 'SetupState(profileId: $profileId, profileLastUpdateDate: $profileLastUpdateDate, profileType: $profileType, rules: $rules, proxyGroups: $proxyGroups, addedRules: $addedRules, script: $script, overrides: $overrides, trustInbounds: $trustInbounds, clashProviders: $clashProviders, profileProviders: $profileProviders, appProxies: $appProxies, proxyDialers: $proxyDialers, exitTargets: $exitTargets, mitmModules: $mitmModules, appProxySecondaryStamps: $appProxySecondaryStamps)';
+    return 'SetupState(profileId: $profileId, profileLastUpdateDate: $profileLastUpdateDate, profileType: $profileType, rules: $rules, proxyGroups: $proxyGroups, addedRules: $addedRules, script: $script, overrides: $overrides, trustInbounds: $trustInbounds, clashProviders: $clashProviders, profileProviders: $profileProviders, appProxies: $appProxies, proxyDialers: $proxyDialers, exitTargets: $exitTargets, mitmModules: $mitmModules, appProxySecondaryStamps: $appProxySecondaryStamps, appProxySecondarySelections: $appProxySecondarySelections)';
 }
 
 
@@ -6733,7 +6744,7 @@ abstract mixin class _$SetupStateCopyWith<$Res> implements $SetupStateCopyWith<$
   factory _$SetupStateCopyWith(_SetupState value, $Res Function(_SetupState) _then) = __$SetupStateCopyWithImpl;
 @override @useResult
 $Res call({
- int? profileId, int? profileLastUpdateDate, ProfileType profileType, List<Rule> rules, List<ProxyGroup> proxyGroups, List<Rule> addedRules, Script? script, ProfileOverrides overrides, bool trustInbounds, List<ClashProvider> clashProviders, Map<String, int> profileProviders, List<CustomProxy> appProxies, Map<int, String> proxyDialers, Map<String, String> exitTargets, List<MitmModuleSource> mitmModules, Map<int, int?> appProxySecondaryStamps
+ int? profileId, int? profileLastUpdateDate, ProfileType profileType, List<Rule> rules, List<ProxyGroup> proxyGroups, List<Rule> addedRules, Script? script, ProfileOverrides overrides, bool trustInbounds, List<ClashProvider> clashProviders, Map<String, int> profileProviders, List<CustomProxy> appProxies, Map<int, String> proxyDialers, Map<String, String> exitTargets, List<MitmModuleSource> mitmModules, Map<int, int?> appProxySecondaryStamps, Map<int, Map<String, String>> appProxySecondarySelections
 });
 
 
@@ -6750,7 +6761,7 @@ class __$SetupStateCopyWithImpl<$Res>
 
 /// Create a copy of SetupState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? profileId = freezed,Object? profileLastUpdateDate = freezed,Object? profileType = null,Object? rules = null,Object? proxyGroups = null,Object? addedRules = null,Object? script = freezed,Object? overrides = null,Object? trustInbounds = null,Object? clashProviders = null,Object? profileProviders = null,Object? appProxies = null,Object? proxyDialers = null,Object? exitTargets = null,Object? mitmModules = null,Object? appProxySecondaryStamps = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? profileId = freezed,Object? profileLastUpdateDate = freezed,Object? profileType = null,Object? rules = null,Object? proxyGroups = null,Object? addedRules = null,Object? script = freezed,Object? overrides = null,Object? trustInbounds = null,Object? clashProviders = null,Object? profileProviders = null,Object? appProxies = null,Object? proxyDialers = null,Object? exitTargets = null,Object? mitmModules = null,Object? appProxySecondaryStamps = null,Object? appProxySecondarySelections = null,}) {
   return _then(_SetupState(
 profileId: freezed == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
 as int?,profileLastUpdateDate: freezed == profileLastUpdateDate ? _self.profileLastUpdateDate : profileLastUpdateDate // ignore: cast_nullable_to_non_nullable
@@ -6768,7 +6779,8 @@ as List<CustomProxy>,proxyDialers: null == proxyDialers ? _self._proxyDialers : 
 as Map<int, String>,exitTargets: null == exitTargets ? _self._exitTargets : exitTargets // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,mitmModules: null == mitmModules ? _self._mitmModules : mitmModules // ignore: cast_nullable_to_non_nullable
 as List<MitmModuleSource>,appProxySecondaryStamps: null == appProxySecondaryStamps ? _self._appProxySecondaryStamps : appProxySecondaryStamps // ignore: cast_nullable_to_non_nullable
-as Map<int, int?>,
+as Map<int, int?>,appProxySecondarySelections: null == appProxySecondarySelections ? _self._appProxySecondarySelections : appProxySecondarySelections // ignore: cast_nullable_to_non_nullable
+as Map<int, Map<String, String>>,
   ));
 }
 

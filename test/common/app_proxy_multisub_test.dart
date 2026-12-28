@@ -269,5 +269,23 @@ void main() {
         r'\Ap-HK`^p-US`[\A^]',
       );
     });
+
+    test('rewrites legacy FINAL and URL-REGEX rules for scope', () {
+      expect(
+        rewriteRuleForScope('FINAL,Proxy', prefix: 'sub-'),
+        'MATCH,sub-Proxy',
+      );
+      expect(
+        rewriteRuleForScope('FINAL,DIRECT', prefix: 'sub-'),
+        'MATCH,DIRECT',
+      );
+      expect(
+        rewriteRuleForScope(
+          'URL-REGEX,^https://example\\.com,Proxy',
+          prefix: 'sub-',
+        ),
+        'URL-REGEX,^https://example\\.com,sub-Proxy',
+      );
+    });
   });
 }

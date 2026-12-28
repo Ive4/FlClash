@@ -13,6 +13,14 @@ ConfigPatch updateParams(Ref ref) {
   final trafficStatistics = ref.watch(
     appSettingProvider.select((state) => state.trafficStatistics),
   );
+  final appProxyActive = system.isDesktop
+      ? ref
+            .watch(appProxySettingProvider)
+            .hasActiveEffect(
+              profileId: ref.watch(currentProfileIdProvider),
+              isAndroid: system.isAndroid,
+            )
+      : false;
   final developerBuild = ref.watch(isDeveloperBuildProvider);
   return ref.watch(
     patchClashConfigProvider.select(
@@ -22,6 +30,7 @@ ConfigPatch updateParams(Ref ref) {
           trafficStatistics: trafficStatistics,
           tunAllowed: !tunDisabled,
           developerBuild: developerBuild,
+          appProxyActive: appProxyActive,
         ),
         authentication: authentication.credentials,
         hostCredential: hostCredential,
@@ -114,6 +123,7 @@ TrayState trayState(Ref ref) {
         autoLaunch: state.autoLaunch,
         showTrayTitle: state.showTrayTitle,
         monochromeTrayIcon: state.monochromeTrayIcon,
+        showTrayIcon: state.showTrayIcon,
       ),
     ),
   );
@@ -142,6 +152,7 @@ TrayState trayState(Ref ref) {
     },
     showTrayTitle: appSetting.showTrayTitle,
     monochromeTrayIcon: appSetting.monochromeTrayIcon,
+    showTrayIcon: appSetting.showTrayIcon,
     developerBuild: developerBuild,
     hotKeys: hotKeys,
     extras: ref.watch(trayExtrasProvider),
@@ -241,7 +252,9 @@ TrayDelays trayDelays(Ref ref) {
 @riverpod
 TrayTitleState trayTitleState(Ref ref) {
   final showTrayTitle = ref.watch(
-    appSettingProvider.select((state) => state.showTrayTitle),
+    appSettingProvider.select(
+      (state) => state.showTrayIcon && state.showTrayTitle,
+    ),
   );
   if (!showTrayTitle) {
     return const TrayTitleState(showTrayTitle: false, traffic: Traffic());

@@ -167,6 +167,9 @@ class SystemAction extends _$SystemAction {
     if (!_isWindowReleaseActive(generation)) {
       return;
     }
+    if (ref.read(coreStatusProvider) == CoreStatus.connected) {
+      unawaited(_core.api.releaseMemory().catchError((Object _) {}));
+    }
     await desktopMemoryReclaimer.releaseUnusedMemory();
     _memoryReclaimTimer = Timer(const Duration(milliseconds: 500), () {
       _memoryReclaimTimer = null;
@@ -190,7 +193,7 @@ class SystemAction extends _$SystemAction {
         frameDone.complete();
       }
     });
-    SchedulerBinding.instance.scheduleFrame();
+    SchedulerBinding.instance.scheduleForcedFrame();
     await frameDone.future.timeout(
       const Duration(milliseconds: 80),
       onTimeout: () {},

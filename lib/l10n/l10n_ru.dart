@@ -5780,4 +5780,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateAllProfiles => 'Обновить все профили';
+
+  @override
+  String get tray => 'Трей';
+
+  @override
+  String get showTrayIcon => 'Показывать значок в трее';
 }

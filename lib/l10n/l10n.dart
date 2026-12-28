@@ -10106,6 +10106,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update all profiles'**
   String get updateAllProfiles;
+
+  /// No description provided for @tray.
+  ///
+  /// In en, this message translates to:
+  /// **'Tray'**
+  String get tray;
+
+  /// No description provided for @showTrayIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tray icon'**
+  String get showTrayIcon;
 }
 
 class _AppLocalizationsDelegate

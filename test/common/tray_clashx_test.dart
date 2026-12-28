@@ -238,14 +238,18 @@ void main() {
       final tray = AppTray.forPlatform(isMacOS: isMacOS, isWindows: isWindows);
 
       final content = await render(tray);
-      final submenu = _topItem(content, 'Proxy');
+      final proxiesMenu = _topItem(content, currentAppLocalizations.proxies);
+      final submenu = _findItem(proxiesMenu.items, 'Proxy')!;
       expect(submenu.kind, TrayItemKind.submenu);
       expect(submenu.detail, '88');
       expect(submenu.items.map((item) => item.detail), [
         '88',
         currentAppLocalizations.timeout,
       ]);
-      expect(_topItem(content, HotAction.delayTest.label), isNotNull);
+      expect(
+        _findItem(proxiesMenu.items, HotAction.delayTest.label),
+        isNotNull,
+      );
     });
   }
 
@@ -348,35 +352,38 @@ void main() {
     },
   );
 
-  test('runtime extras appear only when running and invoke actions', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-    createContainer(allowLan: true);
-    final tray = AppTray.forPlatform(isMacOS: false, isWindows: true);
-    final l = currentAppLocalizations;
+  test(
+    'runtime extras appear inside More when running and invoke actions',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      createContainer(allowLan: true);
+      final tray = AppTray.forPlatform(isMacOS: false, isWindows: true);
+      final l = currentAppLocalizations;
 
-    final stopped = await render(tray, isStart: false);
-    expect(stopped.menu.map((item) => item.label), isNot(contains(l.allowLan)));
-    expect(
-      stopped.menu.map((item) => item.label),
-      isNot(contains(l.closeActiveConnections)),
-    );
-    expect(
-      stopped.menu.map((item) => item.label),
-      isNot(contains(l.restartCore)),
-    );
+      final stopped = await render(tray, isStart: false);
+      final stoppedMore = _topItem(stopped, l.more);
+      expect(
+        stopped.menu.map((item) => item.label),
+        isNot(contains(l.allowLan)),
+      );
+      expect(_findItem(stoppedMore.items, l.closeActiveConnections), isNull);
+      expect(_findItem(stoppedMore.items, l.restartCore), isNull);
+      expect(_findItem(stoppedMore.items, l.copyEnvVar), isNotNull);
 
-    final running = await render(tray, isStart: true);
-    final allowLanItem = _topItem(running, l.allowLan);
-    expect(allowLanItem.checked, isTrue);
+      final running = await render(tray, isStart: true);
+      final runningMore = _topItem(running, l.more);
+      expect(_findItem(runningMore.items, l.allowLan), isNull);
 
-    await _select(host, allowLanItem);
-    await _select(host, _topItem(running, l.closeActiveConnections));
-    await _select(host, _topItem(running, l.restartCore));
+      await _select(
+        host,
+        _findItem(runningMore.items, l.closeActiveConnections)!,
+      );
+      await _select(host, _findItem(runningMore.items, l.restartCore)!);
 
-    expect(container.read(patchClashConfigProvider).allowLan, isFalse);
-    verify(() => mocks.api.closeConnections()).called(1);
-    expect(coreAction.restartCalls, 1);
-  });
+      verify(() => mocks.api.closeConnections()).called(1);
+      expect(coreAction.restartCalls, 1);
+    },
+  );
 
   test('trayExtras computes equality cleanly', () {
     const a = TrayExtras(

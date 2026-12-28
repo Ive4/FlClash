@@ -1905,5 +1905,7 @@
     }
   },
   "appProxyUdpDisabled": "No UDP",
-  "updateAllProfiles": "Update all profiles"
+  "updateAllProfiles": "Update all profiles",
+  "tray": "Tray",
+  "showTrayIcon": "Show tray icon"
 }

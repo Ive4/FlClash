@@ -108,6 +108,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
       : RequestsViewProps.fromJson(
           json['requestsView'] as Map<String, dynamic>,
         ),
+  showTrayIcon: json['showTrayIcon'] as bool? ?? true,
 );
 
 Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
@@ -155,6 +156,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'tableColumnWidths': instance.tableColumnWidths,
       'usagePeriod': _$UsagePeriodEnumMap[instance.usagePeriod]!,
       'requestsView': instance.requestsView,
+      'showTrayIcon': instance.showTrayIcon,
     };
 
 const _$StatusCardStyleEnumMap = {

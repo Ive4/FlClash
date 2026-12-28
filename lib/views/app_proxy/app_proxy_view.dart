@@ -184,10 +184,8 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
   }
 
   Future<void> _addApps(_ViewCtx ctx, {bool smartSelect = false}) async {
-    final existing = {
-      for (final r in _platformRules(ctx.props.scopeOf(ctx.scopeId)))
-        ruleIdentityKey(r),
-    };
+    final existingRules = _platformRules(ctx.props.scopeOf(ctx.scopeId));
+    final existing = {for (final r in existingRules) ruleIdentityKey(r)};
     final added = _isAndroid
         ? await showInstalledAppsPicker(
             context: context,
@@ -199,6 +197,7 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
         : await showRunningAppsPicker(
             context: context,
             existingIdentityKeys: existing,
+            existingRules: existingRules,
             mode: ctx.props.mode,
             activeProfileId: ctx.activeProfileId,
             catalogs: ctx.catalogs,

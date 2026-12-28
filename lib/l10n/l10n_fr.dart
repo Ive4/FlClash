@@ -5828,4 +5828,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updateAllProfiles => 'Mettre à jour tous les profils';
+
+  @override
+  String get tray => 'Barre d\'état';
+
+  @override
+  String get showTrayIcon => 'Afficher l\'icône dans la barre';
 }

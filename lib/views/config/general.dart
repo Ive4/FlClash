@@ -55,9 +55,18 @@ class FindProcessItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
-    final forced = ref.watch(
+    final trafficStats = ref.watch(
       appSettingProvider.select((state) => state.trafficStatistics),
     );
+    final appProxyActive = system.isDesktop
+        ? ref
+              .watch(appProxySettingProvider)
+              .hasActiveEffect(
+                profileId: ref.watch(currentProfileIdProvider),
+                isAndroid: system.isAndroid,
+              )
+        : false;
+    final forced = trafficStats || appProxyActive;
     return ConfigToggleItem(
       title: (l) => l.alwaysFindProcess,
       enabled: !forced,
@@ -314,6 +323,28 @@ class GeneralView extends ConsumerWidget {
     ];
   }
 
+  List<Widget> _trayItems({required bool showTrayIcon}) {
+    return [
+      _appSettingToggle(
+        title: (l) => l.showTrayIcon,
+        select: (state) => state.showTrayIcon,
+        update: (state, value) => state.copyWith(showTrayIcon: value),
+      ),
+      if (showTrayIcon && system.isMacOS) ...[
+        _appSettingToggle(
+          title: (l) => l.speedStatistics,
+          select: (state) => state.showTrayTitle,
+          update: (state, value) => state.copyWith(showTrayTitle: value),
+        ),
+        _appSettingToggle(
+          title: (l) => l.monochromeIcon,
+          select: (state) => state.monochromeTrayIcon,
+          update: (state, value) => state.copyWith(monochromeTrayIcon: value),
+        ),
+      ],
+    ];
+  }
+
   List<Widget> _inboundItems({
     required bool authentication,
     required bool externalController,
@@ -416,6 +447,9 @@ class GeneralView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final appLocalizations = context.appLocalizations;
+    final showTrayIcon = ref.watch(
+      appSettingProvider.select((state) => state.showTrayIcon),
+    );
     final authentication = ref.watch(
       networkSettingProvider.select((state) => state.authentication.enable),
     );
@@ -433,6 +467,11 @@ class GeneralView extends ConsumerWidget {
             items: _startupItems(appLocalizations),
             footer: appLocalizations.autoRunDesc,
           ),
+          if (system.isDesktop)
+            generateSection(
+              title: appLocalizations.tray,
+              items: _trayItems(showTrayIcon: showTrayIcon),
+            ),
           generateSection(
             title: appLocalizations.requests,
             items: _requestItems(),

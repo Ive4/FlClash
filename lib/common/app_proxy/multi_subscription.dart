@@ -216,7 +216,7 @@ String rewriteRuleForScope(
     return overrideOutbound ?? '$prefix$t';
   }
 
-  if (upper == 'MATCH') {
+  if (upper == 'MATCH' || upper == 'FINAL') {
     final target = rest.trim();
     if (target.isEmpty) return trimmed;
     if (!udp && !isBuiltinProxyTarget(target) && overrideOutbound != null) {
@@ -249,6 +249,7 @@ String rewriteRuleForScope(
     return parts.join(',');
   }
   if (upper == 'DOMAIN-REGEX' ||
+      upper == 'URL-REGEX' ||
       upper == 'PROCESS-NAME-REGEX' ||
       upper == 'PROCESS-PATH-REGEX') {
     final lastComma = rest.lastIndexOf(',');

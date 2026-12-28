@@ -55,6 +55,15 @@ class _WindowContainerState extends ConsumerState<WindowManager>
         });
       }
     });
+    ref.listenManual(appSettingProvider.select((state) => state.showTrayIcon), (
+      prev,
+      next,
+    ) {
+      window?.skipTaskbarOnHide = next;
+      if (!next) {
+        unawaited(desktopWindow.setSkipTaskbar(false));
+      }
+    }, fireImmediately: true);
     ref.listenManual(windowBlurRequestProvider, (prev, next) {
       if (prev != next) {
         unawaited(_applyWindowBlur(next));

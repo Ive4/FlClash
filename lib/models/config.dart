@@ -345,6 +345,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default({}) Map<String, Map<String, double>> tableColumnWidths,
     @Default(UsagePeriod.day) UsagePeriod usagePeriod,
     @Default(RequestsViewProps()) RequestsViewProps requestsView,
+    @Default(true) bool showTrayIcon,
   }) = _AppSettingProps;
 
   factory AppSettingProps.fromJson(Map<String, Object?> json) =>

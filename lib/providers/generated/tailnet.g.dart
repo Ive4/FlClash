@@ -461,7 +461,7 @@ final class TailnetStatusForProvider
   }
 }
 
-String _$tailnetStatusForHash() => r'93f1a694ae14b7085d5c46438c92c55b10b613dd';
+String _$tailnetStatusForHash() => r'47fcb307e7b752f1038995dcf69d8ae0a106fda7';
 
 final class TailnetStatusForFamily extends $Family
     with $FunctionalFamilyOverride<Stream<MeshStatus?>, String> {
@@ -518,7 +518,7 @@ final class TailnetStatusProvider
   }
 }
 
-String _$tailnetStatusHash() => r'81efd03379b17f9d41c9f9fae8cfbe32fdc0075f';
+String _$tailnetStatusHash() => r'bbc3a15b937439042f800cd9f1a58d01401682e6';
 
 @ProviderFor(TailnetSignInFor)
 final tailnetSignInForProvider = TailnetSignInForFamily._();

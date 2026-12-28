@@ -20,6 +20,7 @@ class Window implements WindowPort {
   static Window? _instance;
   bool _supportsPosition = false;
   bool _surfaceReleased = false;
+  bool skipTaskbarOnHide = true;
   WindowEffect? _blurEffect;
   late final WindowVisibilityController _visibility =
       WindowVisibilityController(
@@ -27,6 +28,7 @@ class Window implements WindowPort {
         hideWindow: _hideWindow,
         isWindowVisible: _isWindowVisible,
         setSkipTaskbar: (skip) => desktopWindow.setSkipTaskbar(skip),
+        shouldSkipTaskbarOnHide: () => skipTaskbarOnHide,
         dockSettleDuration: system.isMacOS
             ? const Duration(seconds: 1)
             : Duration.zero,
@@ -357,16 +359,19 @@ class WindowVisibilityController {
     required Future<void> Function() hideWindow,
     required Future<bool> Function() isWindowVisible,
     required Future<void> Function(bool skip) setSkipTaskbar,
+    bool Function()? shouldSkipTaskbarOnHide,
     required this.dockSettleDuration,
   }) : _showWindow = showWindow,
        _hideWindow = hideWindow,
        _isWindowVisible = isWindowVisible,
-       _setSkipTaskbar = setSkipTaskbar;
+       _setSkipTaskbar = setSkipTaskbar,
+       _shouldSkipTaskbarOnHide = shouldSkipTaskbarOnHide;
 
   final Future<void> Function() _showWindow;
   final Future<void> Function() _hideWindow;
   final Future<bool> Function() _isWindowVisible;
   final Future<void> Function(bool skip) _setSkipTaskbar;
+  final bool Function()? _shouldSkipTaskbarOnHide;
   final Duration dockSettleDuration;
 
   Future<void>? _queue;
@@ -410,6 +415,11 @@ class WindowVisibilityController {
 
   Future<void> _hide() async {
     await _hideWindow();
+    if (!(_shouldSkipTaskbarOnHide?.call() ?? true)) {
+      _dockHidePending = false;
+      await _setSkipTaskbar(false);
+      return;
+    }
     if (_dockSettleTimer?.isActive ?? false) {
       _dockHidePending = true;
       return;
@@ -428,7 +438,7 @@ class WindowVisibilityController {
           return;
         }
         _dockHidePending = false;
-        await _setSkipTaskbar(true);
+        await _setSkipTaskbar(_shouldSkipTaskbarOnHide?.call() ?? true);
       }),
     );
   }

@@ -3,9 +3,62 @@ import FlutterMacOS
 import ObjectiveC.runtime
 import QuartzCore
 
+private typealias EngineVoidCallback = @convention(c) (UnsafeMutableRawPointer?) -> Void
+
+private final class EngineCallbackTable {
+    private let lock = NSLock()
+    private var nextID: UInt = 1
+    private var callbacks: [UInt: () -> Void] = [:]
+
+    func register(_ block: @escaping () -> Void, timeoutMs: Int = 150) -> UnsafeMutableRawPointer? {
+        lock.lock()
+        var token = nextID
+        if token == 0 {
+            token = 1
+        }
+        nextID = token &+ 1
+        callbacks[token] = block
+        lock.unlock()
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(timeoutMs)) { [weak self] in
+            self?.take(token)?()
+        }
+        return UnsafeMutableRawPointer(bitPattern: token)
+    }
+
+    func take(_ token: UInt) -> (() -> Void)? {
+        lock.lock()
+        let block = callbacks.removeValue(forKey: token)
+        lock.unlock()
+        return block
+    }
+
+    func fire(_ token: UInt) {
+        guard let block = take(token) else {
+            return
+        }
+        DispatchQueue.main.async(execute: block)
+    }
+}
+
+private func engineVoidCallback(_ userData: UnsafeMutableRawPointer?) {
+    guard let userData else {
+        return
+    }
+    MainFlutterWindow.callbackTable.fire(UInt(bitPattern: userData))
+}
+
 class MainFlutterWindow: NSWindow {
+    fileprivate static let callbackTable = EngineCallbackTable()
+    private static let sendWindowMetricsProcIndex = 8
+    private static let postRenderThreadTaskProcIndex = 26
+    private static let notifyLowMemoryProcIndex = 32
+    private static let scheduleFrameProcIndex = 35
+    private static let setNextFrameCallbackProcIndex = 36
+
     private var hiddenAtLaunch = false
     private var metricsZeroed = false
+    private var reclaimGeneration: UInt64 = 0
     private weak var flutterViewController: FlutterViewController?
     private var memoryReclaimChannel: FlutterMethodChannel?
 
@@ -33,24 +86,69 @@ class MainFlutterWindow: NSWindow {
             }
             switch call.method {
             case "releaseSurface":
-                if !self.isVisible {
-                    self.sendZeroWindowMetrics(for: flutterViewController)
-                    self.metricsZeroed = true
+                if self.isVisible {
+                    result(nil)
+                    return
+                }
+                self.reclaimGeneration &+= 1
+                let generation = self.reclaimGeneration
+                self.metricsZeroed = true
+                self.sendWindowMetrics(for: flutterViewController, width: 1, height: 1)
+                Self.waitForNextEngineFrame(flutterViewController.engine) { [weak self, weak flutterViewController] in
+                    guard let self, let flutterViewController,
+                          !self.isVisible,
+                          self.metricsZeroed,
+                          self.reclaimGeneration == generation else {
+                        result(nil)
+                        return
+                    }
+                    self.sendWindowMetrics(for: flutterViewController, width: 0, height: 0)
                     Self.flushFlutterSurfaces(for: flutterViewController)
                     Self.notifyEngineLowMemory(flutterViewController.engine)
-                    Self.reclaimMallocMemory()
+                    Self.waitForRenderThread(flutterViewController.engine) { [weak self, weak flutterViewController] in
+                        if let self, let flutterViewController,
+                           !self.isVisible,
+                           self.metricsZeroed,
+                           self.reclaimGeneration == generation {
+                            Self.flushFlutterSurfaces(for: flutterViewController)
+                            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(35)) { [weak self, weak flutterViewController] in
+                                guard let self, let flutterViewController,
+                                      !self.isVisible,
+                                      self.metricsZeroed,
+                                      self.reclaimGeneration == generation else {
+                                    return
+                                }
+                                Self.flushFlutterSurfaces(for: flutterViewController)
+                            }
+                            Self.reclaimMallocMemory()
+                        }
+                        result(nil)
+                    }
                 }
-                result(nil)
             case "restoreSurface":
                 self.restoreWindowMetricsIfNeeded(for: flutterViewController)
                 result(nil)
             case "reclaimMemory":
+                let generation = self.reclaimGeneration
                 if !self.isVisible {
+                    if self.metricsZeroed {
+                        self.sendWindowMetrics(for: flutterViewController, width: 0, height: 0)
+                    }
                     Self.flushFlutterSurfaces(for: flutterViewController)
                     Self.notifyEngineLowMemory(flutterViewController.engine)
+                    Self.waitForRenderThread(flutterViewController.engine) { [weak self, weak flutterViewController] in
+                        if let self, let flutterViewController,
+                           !self.isVisible,
+                           self.reclaimGeneration == generation {
+                            Self.flushFlutterSurfaces(for: flutterViewController)
+                        }
+                        Self.reclaimMallocMemory()
+                        result(nil)
+                    }
+                } else {
+                    Self.reclaimMallocMemory()
+                    result(nil)
                 }
-                Self.reclaimMallocMemory()
-                result(nil)
             default:
                 result(FlutterMethodNotImplemented)
             }
@@ -58,16 +156,9 @@ class MainFlutterWindow: NSWindow {
         memoryReclaimChannel = channel
     }
 
-    private func sendZeroWindowMetrics(for viewController: FlutterViewController) {
-        guard let (cEngine, procTable) = Self.engineHandles(for: viewController.engine) else {
-            return
-        }
-        let structSize = procTable.load(as: Int.self)
-        let pointerStride = MemoryLayout<UnsafeRawPointer>.stride
-        // Index 8 in FlutterEngineProcTable is SendWindowMetricsEvent.
-        let sendOffset = 8 * pointerStride
-        guard structSize >= sendOffset + pointerStride,
-              let fnPtr = procTable.advanced(by: sendOffset).load(as: UnsafeRawPointer?.self) else {
+    private func sendWindowMetrics(for viewController: FlutterViewController, width: UInt64, height: UInt64) {
+        guard let (cEngine, procTable) = Self.engineHandles(for: viewController.engine),
+              let fnPtr = Self.procEntry(procTable, index: Self.sendWindowMetricsProcIndex) else {
             return
         }
         let scale = max(Double(self.backingScaleFactor), 1.0)
@@ -75,9 +166,15 @@ class MainFlutterWindow: NSWindow {
         var event = [UInt64](repeating: 0, count: 17)
         // FlutterWindowMetricsEvent is 136 bytes (0x88) in the C ABI.
         event[0] = 136
+        event[1] = width
+        event[2] = height
         event[3] = scale.bitPattern
         event[10] = displayID
         event[11] = UInt64(bitPattern: viewController.viewIdentifier)
+        event[13] = width
+        event[14] = height
+        event[15] = width
+        event[16] = height
         typealias SendWindowMetrics = @convention(c) (UnsafeMutableRawPointer, UnsafeRawPointer) -> Int32
         let send = unsafeBitCast(fnPtr, to: SendWindowMetrics.self)
         event.withUnsafeBytes { buffer in
@@ -88,6 +185,7 @@ class MainFlutterWindow: NSWindow {
     }
 
     private func restoreWindowMetricsIfNeeded(for viewController: FlutterViewController) {
+        reclaimGeneration &+= 1
         guard metricsZeroed else {
             return
         }
@@ -97,6 +195,53 @@ class MainFlutterWindow: NSWindow {
             selector: "updateWindowMetricsForViewController:",
             argument: viewController
         )
+    }
+
+    private static func procEntry(_ procTable: UnsafeRawPointer, index: Int) -> UnsafeRawPointer? {
+        let structSize = procTable.load(as: Int.self)
+        let pointerStride = MemoryLayout<UnsafeRawPointer>.stride
+        let offset = index * pointerStride
+        guard structSize >= offset + pointerStride else {
+            return nil
+        }
+        return procTable.advanced(by: offset).load(as: UnsafeRawPointer?.self)
+    }
+
+    private static func waitForNextEngineFrame(_ engine: FlutterEngine, completion: @escaping () -> Void) {
+        guard let (cEngine, procTable) = engineHandles(for: engine),
+              let setNextPtr = procEntry(procTable, index: setNextFrameCallbackProcIndex),
+              let schedulePtr = procEntry(procTable, index: scheduleFrameProcIndex) else {
+            DispatchQueue.main.async(execute: completion)
+            return
+        }
+        typealias SetNextFrameCallback = @convention(c) (UnsafeMutableRawPointer, EngineVoidCallback, UnsafeMutableRawPointer?) -> Int32
+        typealias ScheduleFrame = @convention(c) (UnsafeMutableRawPointer) -> Int32
+        let setNext = unsafeBitCast(setNextPtr, to: SetNextFrameCallback.self)
+        let schedule = unsafeBitCast(schedulePtr, to: ScheduleFrame.self)
+        let token = callbackTable.register(completion)
+        if setNext(cEngine, engineVoidCallback, token) != 0 {
+            if let token {
+                callbackTable.fire(UInt(bitPattern: token))
+            }
+            return
+        }
+        if schedule(cEngine) != 0, let token {
+            callbackTable.fire(UInt(bitPattern: token))
+        }
+    }
+
+    private static func waitForRenderThread(_ engine: FlutterEngine, completion: @escaping () -> Void) {
+        guard let (cEngine, procTable) = engineHandles(for: engine),
+              let postPtr = procEntry(procTable, index: postRenderThreadTaskProcIndex) else {
+            DispatchQueue.main.async(execute: completion)
+            return
+        }
+        typealias PostRenderThreadTask = @convention(c) (UnsafeMutableRawPointer, EngineVoidCallback, UnsafeMutableRawPointer?) -> Int32
+        let post = unsafeBitCast(postPtr, to: PostRenderThreadTask.self)
+        let token = callbackTable.register(completion)
+        if post(cEngine, engineVoidCallback, token) != 0, let token {
+            callbackTable.fire(UInt(bitPattern: token))
+        }
     }
 
     private static func reclaimMallocMemory() {
@@ -215,19 +360,8 @@ class MainFlutterWindow: NSWindow {
     }
 
     private static func notifyEngineLowMemory(_ engine: FlutterEngine) {
-        guard let (cEngine, procTable) = engineHandles(for: engine) else {
-            return
-        }
-        let structSize = procTable.load(as: Int.self)
-        let pointerStride = MemoryLayout<UnsafeRawPointer>.stride
-        // Index 32 in FlutterEngineProcTable is NotifyLowMemoryWarning.
-        let notifyOffset = 32 * pointerStride
-        guard structSize >= notifyOffset + pointerStride else {
-            return
-        }
-        guard let fnPtr = procTable
-            .advanced(by: notifyOffset)
-            .load(as: UnsafeRawPointer?.self) else {
+        guard let (cEngine, procTable) = engineHandles(for: engine),
+              let fnPtr = procEntry(procTable, index: notifyLowMemoryProcIndex) else {
             return
         }
         typealias NotifyLowMemory = @convention(c) (UnsafeMutableRawPointer) -> Int32

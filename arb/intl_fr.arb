@@ -1665,5 +1665,7 @@
   "apps": "Applis",
   "appProxyCustomRuleCount": "{count, plural, =1{1 règle personnalisée} other{{count} règles personnalisées}}",
   "appProxyUdpDisabled": "Sans UDP",
-  "updateAllProfiles": "Mettre à jour tous les profils"
+  "updateAllProfiles": "Mettre à jour tous les profils",
+  "tray": "Barre d'état",
+  "showTrayIcon": "Afficher l'icône dans la barre"
 }

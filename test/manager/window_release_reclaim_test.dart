@@ -13,8 +13,10 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:native/window.dart' show WindowListener;
 
+import '../helpers/core_mocks.dart';
 import '../helpers/fake_desktop_window.dart';
 import '../helpers/preferences.dart';
 import '../helpers/test_app.dart';
@@ -124,6 +126,7 @@ void main() {
   Future<WindowListener> pumpApp(
     WidgetTester tester, {
     AppIconSource? iconSource,
+    CoreMocks? mocks,
   }) async {
     setTestView(tester, const Size(1200, 800));
     container = ProviderContainer(
@@ -133,6 +136,10 @@ void main() {
         systemActionProvider.overrideWith(_NoExitSystemAction.new),
         if (iconSource != null)
           packageIconSourceProvider.overrideWithValue(iconSource),
+        if (mocks != null) ...[
+          coreHandlerProvider.overrideWithValue(mocks.controller),
+          coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
+        ],
         viewSizeProvider.overrideWithBuild((_, _) => const Size(1200, 800)),
         navigationItemsStateProvider.overrideWithValue(
           NavigationItemsState(
@@ -214,4 +221,61 @@ void main() {
     expect(find.text('dashboard-body'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
   });
+
+  testWidgets('close trims core memory when connected', (tester) async {
+    final mocks = coreMocks();
+    when(() => mocks.api.releaseMemory()).thenAnswer((_) async {});
+    await pumpApp(tester, mocks: mocks);
+
+    await closeAndPump(tester);
+
+    verify(() => mocks.api.releaseMemory()).called(1);
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets(
+    'shrunk non-empty surface size while released preserves viewSizeProvider',
+    (tester) async {
+      await pumpApp(tester);
+      await closeAndPump(tester);
+
+      container
+          .read(themeActionProvider.notifier)
+          .updateViewSize(const Size(0.5, 0.5));
+      await tester.pump();
+      expect(container.read(viewSizeProvider), const Size(1200, 800));
+
+      container.read(systemActionProvider.notifier).restoreWindow();
+      container
+          .read(themeActionProvider.notifier)
+          .updateViewSize(const Size(1000, 700));
+      await tester.pump();
+      expect(container.read(viewSizeProvider), const Size(1000, 700));
+      await tester.pump(const Duration(seconds: 2));
+    },
+  );
+
+  testWidgets(
+    'close unmounts promptly on first frame even when lifecycle is already hidden',
+    (tester) async {
+      await pumpApp(tester);
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+
+      final closing = container
+          .read(systemActionProvider.notifier)
+          .handleClose();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+
+      expect(find.text('dashboard-body'), findsNothing);
+      await tester.pump(const Duration(milliseconds: 100));
+      await closing;
+      await tester.pump(const Duration(seconds: 2));
+    },
+  );
 }

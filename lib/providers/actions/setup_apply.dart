@@ -111,6 +111,14 @@ class SetupConfigApplier {
     trafficStatistics: _ref.read(appSettingProvider).trafficStatistics,
     tunAllowed: _admitsTun(session),
     developerBuild: _ref.read(isDeveloperBuildProvider),
+    appProxyActive:
+        system.isDesktop &&
+        _ref
+            .read(appProxySettingProvider)
+            .hasActiveEffect(
+              profileId: _ref.read(currentProfileIdProvider),
+              isAndroid: system.isAndroid,
+            ),
   );
 
   ConfigInputs _effectiveInputs(DesktopCoreSession? session) {
@@ -240,10 +248,18 @@ class SetupConfigApplier {
       for (final MapEntry(:key, :value) in tailscaleInbounds.entries)
         if (value.tcp.isNotEmpty || value.udp.isNotEmpty) key: value,
     };
+    final activeSelection = _ref.read(selectedMapProvider);
+    final selection = switch (build) {
+      _Built(:final profile) when profile.secondarySelection.isNotEmpty => {
+        ...profile.secondarySelection,
+        ...activeSelection,
+      },
+      _ => activeSelection,
+    };
     try {
       final pushed = await _core().setupConfig(
         profile: source,
-        selection: _ref.read(selectedMapProvider),
+        selection: selection,
         options: options,
         host: host,
         tailscaleInbound: tailscaleInbound,

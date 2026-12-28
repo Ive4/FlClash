@@ -290,7 +290,7 @@ void main() {
     );
     expect(saved, hasLength(2));
     for (final rule in saved) {
-      expect(rule.target, AppProxyTarget.group('Proxy'));
+      expect(rule.target, AppProxyTarget.group('Proxy', profileId: 1));
     }
   });
 }

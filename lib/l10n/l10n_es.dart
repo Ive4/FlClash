@@ -5825,4 +5825,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateAllProfiles => 'Actualizar todos los perfiles';
+
+  @override
+  String get tray => 'Bandeja';
+
+  @override
+  String get showTrayIcon => 'Mostrar icono en la bandeja';
 }

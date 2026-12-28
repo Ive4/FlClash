@@ -1665,5 +1665,7 @@
   "apps": "アプリ",
   "appProxyCustomRuleCount": "{count, plural, other{専用ルール {count} 件}}",
   "appProxyUdpDisabled": "UDP 無効",
-  "updateAllProfiles": "すべてのプロファイルを更新"
+  "updateAllProfiles": "すべてのプロファイルを更新",
+  "tray": "トレイ",
+  "showTrayIcon": "トレイアイコンを表示"
 }

@@ -150,4 +150,23 @@ void main() {
 
     expect(calls, ['hide', 'dock:off', 'show', 'dock:on']);
   });
+
+  test(
+    'keeps Dock/taskbar icon visible on hide when policy opts out',
+    () async {
+      final calls = <String>[];
+      final controller = WindowVisibilityController(
+        showWindow: () async => calls.add('show'),
+        hideWindow: () async => calls.add('hide'),
+        isWindowVisible: () async => true,
+        setSkipTaskbar: (skip) async =>
+            calls.add(skip ? 'dock:off' : 'dock:on'),
+        shouldSkipTaskbarOnHide: () => false,
+        dockSettleDuration: Duration.zero,
+      );
+
+      await controller.hide();
+      expect(calls, ['hide', 'dock:on']);
+    },
+  );
 }

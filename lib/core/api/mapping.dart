@@ -304,8 +304,9 @@ models.PatchClashConfig effectiveConfigOf(
   required bool trafficStatistics,
   required bool tunAllowed,
   required bool developerBuild,
+  bool appProxyActive = false,
 }) {
-  final base = config.forTrafficStatistics(trafficStatistics);
+  final base = config.forTrafficStatistics(trafficStatistics || appProxyActive);
   return base.copyWith(
     tun: base.tun.copyWith(
       enable: base.tun.enable && tunAllowed && !developerBuild,

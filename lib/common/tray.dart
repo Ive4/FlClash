@@ -28,6 +28,7 @@ class AppTray implements TrayPort {
   final bool isWindows;
 
   bool _isShutDown = false;
+  bool _isVisible = false;
 
   AppTray._internal({required this.isMacOS, required this.isWindows});
 
@@ -87,6 +88,7 @@ class AppTray implements TrayPort {
   @override
   Future<void> shutdown() async {
     _isShutDown = true;
+    _isVisible = false;
     // Removing a status item makes macOS forget where the user dragged it in
     // the menu bar; one that goes away with the process keeps its place.
     if (isMacOS) {
@@ -102,6 +104,11 @@ class AppTray implements TrayPort {
     required ProviderReader read,
   }) async {
     if (_isShutDown) {
+      return;
+    }
+    if (!trayState.showTrayIcon) {
+      _isVisible = false;
+      await Tray.instance.hide();
       return;
     }
     final imageMissing = await Tray.instance.show(
@@ -123,6 +130,7 @@ class AppTray implements TrayPort {
         menu: _buildMenu(trayState: trayState, read: read),
       ),
     );
+    _isVisible = true;
     if (imageMissing != null) {
       commonPrint.log(
         'Tray shown without its icon image: $imageMissing',
@@ -136,7 +144,7 @@ class AppTray implements TrayPort {
     required bool showTrayTitle,
     required Traffic traffic,
   }) async {
-    if (_isShutDown || !isMacOS) {
+    if (_isShutDown || !isMacOS || !_isVisible) {
       return;
     }
     await Tray.instance.setTitle(showTrayTitle ? traffic.trayTitle : '');
@@ -166,6 +174,28 @@ class AppTray implements TrayPort {
         systemAction.handleExit();
       },
     );
+    final modeSubmenu = TrayMenuSubmenu(
+      label: appLocalizations.outboundMode,
+      detail: trayState.mode.label,
+      items: [
+        for (final mode in Mode.values)
+          TrayMenuCheckbox(
+            label: mode.label,
+            checked: mode == trayState.mode,
+            detail: shortcut(switch (mode) {
+              Mode.rule => HotAction.ruleMode,
+              Mode.global => HotAction.globalMode,
+              Mode.direct => HotAction.directMode,
+            }),
+            onSelected: () {
+              setupAction.changeMode(mode);
+            },
+          ),
+      ],
+    );
+    final groupItems = listsGroups
+        ? _buildGroupMenu(trayState: trayState, read: read)
+        : const <TrayMenuItem>[];
 
     return [
       showItem,
@@ -177,36 +207,13 @@ class AppTray implements TrayPort {
         detail: shortcut(HotAction.start),
         onSelected: commonAction.toggleRunning,
       ),
-      if (isMacOS) ...[
-        TrayMenuCheckbox(
-          label: appLocalizations.speedStatistics,
-          checked: trayState.showTrayTitle,
-          onSelected: commonAction.updateSpeedStatistics,
-        ),
-        TrayMenuCheckbox(
-          label: appLocalizations.monochromeIcon,
-          checked: trayState.monochromeTrayIcon,
-          onSelected: commonAction.updateMonochromeTrayIcon,
-        ),
-      ],
       const TrayMenuSeparator(),
-      for (final mode in Mode.values)
-        TrayMenuCheckbox(
-          label: mode.label,
-          checked: mode == trayState.mode,
-          detail: shortcut(switch (mode) {
-            Mode.rule => HotAction.ruleMode,
-            Mode.global => HotAction.globalMode,
-            Mode.direct => HotAction.directMode,
-          }),
-          onSelected: () {
-            setupAction.changeMode(mode);
-          },
-        ),
-      const TrayMenuSeparator(),
-      if (listsGroups) ..._buildGroupMenu(trayState: trayState, read: read),
+      modeSubmenu,
+      if (groupItems.isNotEmpty)
+        TrayMenuSubmenu(label: appLocalizations.proxies, items: groupItems),
       ..._buildProfilesMenu(trayState: trayState, read: read),
       ..._buildAppProxyMenu(trayState: trayState, read: read),
+      const TrayMenuSeparator(),
       if (trayState.isStart) ...[
         TrayMenuCheckbox(
           label: appLocalizations.tun,
@@ -220,18 +227,20 @@ class AppTray implements TrayPort {
           detail: shortcut(HotAction.proxy),
           onSelected: systemAction.updateSystemProxy,
         ),
-        ..._buildRuntimeExtras(trayState: trayState, read: read),
-        const TrayMenuSeparator(),
       ],
-      TrayMenuCheckbox(
-        label: appLocalizations.autoLaunch,
-        checked: trayState.autoLaunch,
-        onSelected: systemAction.updateAutoLaunch,
-      ),
-      TrayMenuAction(
-        label: appLocalizations.copyEnvVar,
-        detail: shortcut(HotAction.copyEnv),
-        onSelected: systemAction.copyProxyEnv,
+      TrayMenuSubmenu(
+        label: appLocalizations.more,
+        items: [
+          TrayMenuAction(
+            label: appLocalizations.copyEnvVar,
+            detail: shortcut(HotAction.copyEnv),
+            onSelected: systemAction.copyProxyEnv,
+          ),
+          if (trayState.isStart) ...[
+            const TrayMenuSeparator(),
+            ..._buildRuntimeExtras(trayState: trayState, read: read),
+          ],
+        ],
       ),
       const TrayMenuSeparator(),
       exitItem,
@@ -287,6 +296,7 @@ class AppTray implements TrayPort {
             read(currentPageLabelProvider.notifier).toPage(PageLabel.proxies);
           },
         ),
+      const TrayMenuSeparator(),
       TrayMenuAction(
         label: HotAction.delayTest.label,
         detail: _shortcut(trayState, HotAction.delayTest),
@@ -294,7 +304,6 @@ class AppTray implements TrayPort {
           proxiesAction.delayTestGroups(trayState.groups);
         },
       ),
-      const TrayMenuSeparator(),
     ];
   }
 

@@ -1665,5 +1665,7 @@
   "apps": "앱",
   "appProxyCustomRuleCount": "{count, plural, other{전용 규칙 {count}개}}",
   "appProxyUdpDisabled": "UDP 꺼짐",
-  "updateAllProfiles": "모든 프로필 업데이트"
+  "updateAllProfiles": "모든 프로필 업데이트",
+  "tray": "트레이",
+  "showTrayIcon": "트레이 아이콘 표시"
 }

@@ -6,6 +6,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -14,8 +15,9 @@ import 'package:riverpod/riverpod.dart';
 import 'package:native/tray.dart';
 
 import '../helpers/fake_tray_host.dart';
+import '../helpers/test_profiles.dart';
 
-TrayState _trayState({bool isStart = false}) {
+TrayState _trayState({bool isStart = false, bool showTrayIcon = true}) {
   return TrayState(
     mode: Mode.rule,
     port: 7890,
@@ -26,6 +28,7 @@ TrayState _trayState({bool isStart = false}) {
     isStart: isStart,
     groups: const [],
     showTrayTitle: false,
+    showTrayIcon: showTrayIcon,
     developerBuild: false,
   );
 }
@@ -43,7 +46,9 @@ void main() {
   setUp(() {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     host = FakeTrayHost();
-    container = ProviderContainer();
+    container = ProviderContainer(
+      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
+    );
     Tray.instance.resetForTesting(host);
   });
 
@@ -130,5 +135,26 @@ void main() {
     );
 
     expect(host.callCount, 0);
+  });
+
+  test('hiding tray icon hides status item and suppresses titles', () async {
+    final tray = AppTray.forPlatform(isMacOS: true, isWindows: false);
+    await tray.update(
+      trayState: _trayState(showTrayIcon: true),
+      traffic: const Traffic(),
+      read: container.read,
+    );
+    expect(host.shown, hasLength(1));
+
+    await tray.update(
+      trayState: _trayState(showTrayIcon: false),
+      traffic: const Traffic(),
+      read: container.read,
+    );
+    expect(host.hideCount, 1);
+
+    host.clear();
+    await tray.updateTitle(showTrayTitle: true, traffic: const Traffic());
+    expect(host.titles, isEmpty);
   });
 }

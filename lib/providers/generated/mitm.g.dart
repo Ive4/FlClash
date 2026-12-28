@@ -670,7 +670,7 @@ final class MitmModuleNetworkChangesProvider
 }
 
 String _$mitmModuleNetworkChangesHash() =>
-    r'e990132f63724db85416fc285457943fd3a5c793';
+    r'ac770fe9734e215b1fb0fc369573340dcf5d6cff';
 
 final class MitmModuleNetworkChangesFamily extends $Family
     with

@@ -295,10 +295,7 @@ class _AppProxyTargetPickerSheetState
     final nodes = <_TargetItem>[];
     for (final entry in catalog.groups.entries) {
       final item = _matchEntry(
-        target: AppProxyTarget.group(
-          entry.key,
-          profileId: isSecondary ? catalog.profileId : null,
-        ),
+        target: AppProxyTarget.group(entry.key, profileId: catalog.profileId),
         title: entry.key,
         subtitle: entry.value,
         catalogLabel: label,
@@ -313,7 +310,7 @@ class _AppProxyTargetPickerSheetState
       final item = _matchEntry(
         target: AppProxyTarget.node(
           entry.key,
-          profileId: isSecondary ? catalog.profileId : null,
+          profileId: catalog.profileId,
           fingerprint: entry.value.fingerprint,
         ),
         title: entry.key,
@@ -352,8 +349,7 @@ class _AppProxyTargetPickerSheetState
       liveNames: liveNames,
     );
     final topItems = <_TargetItem>[
-      if (isSecondary &&
-          widget.allowProfile &&
+      if (widget.allowProfile &&
           _query.matches([l.appProxyUseEntireSubscription, label]))
         _TargetItem(
           target: AppProxyTarget.profile(

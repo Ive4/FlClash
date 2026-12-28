@@ -1665,5 +1665,7 @@
   "apps": "应用",
   "appProxyCustomRuleCount": "{count, plural, other{{count} 条专属规则}}",
   "appProxyUdpDisabled": "禁用 UDP",
-  "updateAllProfiles": "更新全部配置"
+  "updateAllProfiles": "更新全部配置",
+  "tray": "任务栏与托盘",
+  "showTrayIcon": "显示任务栏图标"
 }
