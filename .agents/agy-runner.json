@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "displayName": "FlClash",
+  "services": [],
+  "deliveries": [
+    {
+      "artifactPatterns": [
+        "build/macos/Build/Products/Release/*.app"
+      ],
+      "command": "if [ -f env.json ]; then flutter build macos --release --dart-define-from-file=env.json; else flutter build macos --release; fi",
+      "id": "macos-app",
+      "name": "macOS App",
+      "notifyOnFinish": true,
+      "postActions": [
+        {
+          "id": "install",
+          "kind": "install_macos_app",
+          "label": "安装"
+        }
+      ]
+    },
+    {
+      "artifactPatterns": [
+        "dist/*.dmg"
+      ],
+      "command": "bash tool/build_macos.sh",
+      "id": "macos-dmg",
+      "name": "macOS DMG",
+      "notifyOnFinish": true,
+      "postActions": [
+        {
+          "id": "open",
+          "kind": "open_file",
+          "label": "打开"
+        }
+      ]
+    },
+    {
+      "artifactPatterns": [
+        "dist/*.apk"
+      ],
+      "command": "dart tool/package.dart android --arch arm64",
+      "id": "android-apk",
+      "name": "Android APK",
+      "notifyOnFinish": true,
+      "postActions": [
+        {
+          "id": "open",
+          "kind": "open_file",
+          "label": "打开"
+        }
+      ]
+    },
+    {
+      "artifactPatterns": [
+        "build/site/index.html"
+      ],
+      "command": "bash tool/build_site.sh",
+      "id": "site",
+      "name": "官网静态产物",
+      "notifyOnFinish": true,
+      "postActions": [
+        {
+          "id": "preview",
+          "kind": "preview_static",
+          "label": "预览",
+          "target": "build/site"
+        }
+      ]
+    }
+  ]
+}
