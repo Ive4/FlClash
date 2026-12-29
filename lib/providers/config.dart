@@ -270,9 +270,6 @@ List<Override> buildConfigOverrides(Config config) {
     ),
     excludeSSIDsProvider.overrideWithBuild((_, _) => config.excludeSSIDs),
     tailscalesSettingProvider.overrideWithBuild((_, _) => tailscales),
-    tailscaleSettingProvider.overrideWithBuild(
-      (_, _) => primaryTailscaleOf(tailscales),
-    ),
     appProxySettingProvider.overrideWithBuild((_, _) => config.appProxyProps),
   ];
 }
