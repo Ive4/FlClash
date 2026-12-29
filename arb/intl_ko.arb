@@ -1734,5 +1734,16 @@
   "tailscaleDiagPathProbe": "경로 탐색",
   "tailscaleDiagPortProbe": "로컬 포트 탐색",
   "tailscaleDiagPortListening": "수신 대기 중",
-  "tailscaleDiagPortClosed": "닫힘"
+  "tailscaleDiagPortClosed": "닫힘",
+  "tailscaleCliCompat": "시스템 CLI",
+  "tailscaleCliShim": "Tailscale CLI 심",
+  "tailscaleCliShimDesc": "로컬 앱이 표준 tailscale 명령으로 이 tailnet을 감지할 수 있도록 합니다.",
+  "tailscaleCliShimInstalled": "{path}에 설치됨",
+  "tailscaleCliShimShadowed": "{path}의 기존 Tailscale에 가려져 있습니다",
+  "tailscaleCliShimConflict": "{path}에 기존 Tailscale이 있습니다. 덮어쓰지 않도록 먼저 제거하세요.",
+  "tailscaleCliShimDevNote": "개발 빌드는 시스템 CLI 심을 설치하지 않습니다.",
+  "tailscaleCliShimInstall": "설치",
+  "tailscaleCliShimRemove": "제거",
+  "tailscaleCliShimInstalledBanner": "Tailscale CLI 심이 설치되었습니다",
+  "tailscaleCliShimRemovedBanner": "Tailscale CLI 심이 제거되었습니다"
 }

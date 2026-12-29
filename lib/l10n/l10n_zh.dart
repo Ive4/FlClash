@@ -5690,4 +5690,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tailscaleDiagPortClosed => '未监听';
+
+  @override
+  String get tailscaleCliCompat => '系统 CLI 兼容';
+
+  @override
+  String get tailscaleCliShim => 'Tailscale CLI 兼容垫片';
+
+  @override
+  String get tailscaleCliShimDesc => '让本地应用通过标准 tailscale 命令识别当前网络。';
+
+  @override
+  String tailscaleCliShimInstalled(String path) {
+    return '已安装至 $path';
+  }
+
+  @override
+  String tailscaleCliShimShadowed(String path) {
+    return '被已存在的 $path 覆盖，外部应用将优先调用原客户端';
+  }
+
+  @override
+  String tailscaleCliShimConflict(String path) {
+    return '检测到 $path 已存在非 FlClash 安装的 Tailscale，为避免覆盖已取消操作。';
+  }
+
+  @override
+  String get tailscaleCliShimDevNote => '开发构建不会安装系统 CLI 兼容垫片。';
+
+  @override
+  String get tailscaleCliShimInstall => '安装';
+
+  @override
+  String get tailscaleCliShimRemove => '移除';
+
+  @override
+  String get tailscaleCliShimInstalledBanner => '已安装 Tailscale CLI 兼容垫片';
+
+  @override
+  String get tailscaleCliShimRemovedBanner => '已移除 Tailscale CLI 兼容垫片';
 }

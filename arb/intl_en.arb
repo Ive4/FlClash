@@ -2036,5 +2036,37 @@
   "tailscaleDiagPathProbe": "Path probe",
   "tailscaleDiagPortProbe": "Local port probe",
   "tailscaleDiagPortListening": "Listening",
-  "tailscaleDiagPortClosed": "Closed"
+  "tailscaleDiagPortClosed": "Closed",
+  "tailscaleCliCompat": "System CLI",
+  "tailscaleCliShim": "Tailscale CLI shim",
+  "tailscaleCliShimDesc": "Lets local apps detect this tailnet via standard tailscale commands.",
+  "tailscaleCliShimInstalled": "Installed at {path}",
+  "@tailscaleCliShimInstalled": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "tailscaleCliShimShadowed": "Shadowed by existing Tailscale at {path}",
+  "@tailscaleCliShimShadowed": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "tailscaleCliShimConflict": "Existing Tailscale found at {path}. Remove it first to avoid overwriting.",
+  "@tailscaleCliShimConflict": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "tailscaleCliShimDevNote": "Developer builds do not install the system CLI shim.",
+  "tailscaleCliShimInstall": "Install",
+  "tailscaleCliShimRemove": "Remove",
+  "tailscaleCliShimInstalledBanner": "Tailscale CLI shim installed",
+  "tailscaleCliShimRemovedBanner": "Tailscale CLI shim removed"
 }

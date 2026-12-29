@@ -6028,4 +6028,46 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tailscaleDiagPortClosed => 'Закрыт';
+
+  @override
+  String get tailscaleCliCompat => 'Системный CLI';
+
+  @override
+  String get tailscaleCliShim => 'CLI-прослойка Tailscale';
+
+  @override
+  String get tailscaleCliShimDesc =>
+      'Позволяет локальным приложениям находить эту сеть через стандартные команды tailscale.';
+
+  @override
+  String tailscaleCliShimInstalled(String path) {
+    return 'Установлено в $path';
+  }
+
+  @override
+  String tailscaleCliShimShadowed(String path) {
+    return 'Перекрывается существующим Tailscale в $path';
+  }
+
+  @override
+  String tailscaleCliShimConflict(String path) {
+    return 'В $path найден существующий Tailscale. Сначала удалите его, чтобы избежать перезаписи.';
+  }
+
+  @override
+  String get tailscaleCliShimDevNote =>
+      'Сборки для разработчиков не устанавливают системную CLI-прослойку.';
+
+  @override
+  String get tailscaleCliShimInstall => 'Установить';
+
+  @override
+  String get tailscaleCliShimRemove => 'Удалить';
+
+  @override
+  String get tailscaleCliShimInstalledBanner =>
+      'CLI-прослойка Tailscale установлена';
+
+  @override
+  String get tailscaleCliShimRemovedBanner => 'CLI-прослойка Tailscale удалена';
 }

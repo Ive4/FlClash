@@ -5746,4 +5746,44 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tailscaleDiagPortClosed => '閉じている';
+
+  @override
+  String get tailscaleCliCompat => 'システム CLI';
+
+  @override
+  String get tailscaleCliShim => 'Tailscale CLI シム';
+
+  @override
+  String get tailscaleCliShimDesc =>
+      '標準の tailscale コマンドでローカルアプリがこの tailnet を検出できるようにします。';
+
+  @override
+  String tailscaleCliShimInstalled(String path) {
+    return '$path にインストール済み';
+  }
+
+  @override
+  String tailscaleCliShimShadowed(String path) {
+    return '既存の $path に上書きされており、外部アプリは元のクライアントを優先します';
+  }
+
+  @override
+  String tailscaleCliShimConflict(String path) {
+    return '$path に既存の Tailscale が見つかりました。上書きを避けるため先に削除してください。';
+  }
+
+  @override
+  String get tailscaleCliShimDevNote => '開発ビルドではシステム CLI シムをインストールしません。';
+
+  @override
+  String get tailscaleCliShimInstall => 'インストール';
+
+  @override
+  String get tailscaleCliShimRemove => '削除';
+
+  @override
+  String get tailscaleCliShimInstalledBanner => 'Tailscale CLI シムをインストールしました';
+
+  @override
+  String get tailscaleCliShimRemovedBanner => 'Tailscale CLI シムを削除しました';
 }

@@ -1734,5 +1734,16 @@
   "tailscaleDiagPathProbe": "路径探测",
   "tailscaleDiagPortProbe": "本地端口探测",
   "tailscaleDiagPortListening": "监听中",
-  "tailscaleDiagPortClosed": "未监听"
+  "tailscaleDiagPortClosed": "未监听",
+  "tailscaleCliCompat": "系统 CLI 兼容",
+  "tailscaleCliShim": "Tailscale CLI 兼容垫片",
+  "tailscaleCliShimDesc": "让本地应用通过标准 tailscale 命令识别当前网络。",
+  "tailscaleCliShimInstalled": "已安装至 {path}",
+  "tailscaleCliShimShadowed": "被已存在的 {path} 覆盖，外部应用将优先调用原客户端",
+  "tailscaleCliShimConflict": "检测到 {path} 已存在非 FlClash 安装的 Tailscale，为避免覆盖已取消操作。",
+  "tailscaleCliShimDevNote": "开发构建不会安装系统 CLI 兼容垫片。",
+  "tailscaleCliShimInstall": "安装",
+  "tailscaleCliShimRemove": "移除",
+  "tailscaleCliShimInstalledBanner": "已安装 Tailscale CLI 兼容垫片",
+  "tailscaleCliShimRemovedBanner": "已移除 Tailscale CLI 兼容垫片"
 }

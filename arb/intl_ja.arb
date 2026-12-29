@@ -1734,5 +1734,16 @@
   "tailscaleDiagPathProbe": "経路プローブ",
   "tailscaleDiagPortProbe": "ローカルポートプローブ",
   "tailscaleDiagPortListening": "待受中",
-  "tailscaleDiagPortClosed": "閉じている"
+  "tailscaleDiagPortClosed": "閉じている",
+  "tailscaleCliCompat": "システム CLI",
+  "tailscaleCliShim": "Tailscale CLI シム",
+  "tailscaleCliShimDesc": "標準の tailscale コマンドでローカルアプリがこの tailnet を検出できるようにします。",
+  "tailscaleCliShimInstalled": "{path} にインストール済み",
+  "tailscaleCliShimShadowed": "既存の {path} に上書きされており、外部アプリは元のクライアントを優先します",
+  "tailscaleCliShimConflict": "{path} に既存の Tailscale が見つかりました。上書きを避けるため先に削除してください。",
+  "tailscaleCliShimDevNote": "開発ビルドではシステム CLI シムをインストールしません。",
+  "tailscaleCliShimInstall": "インストール",
+  "tailscaleCliShimRemove": "削除",
+  "tailscaleCliShimInstalledBanner": "Tailscale CLI シムをインストールしました",
+  "tailscaleCliShimRemovedBanner": "Tailscale CLI シムを削除しました"
 }

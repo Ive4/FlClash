@@ -45,7 +45,9 @@ Widget buildManagerStack({
       ? WindowManager(
           terminateSignals: terminateSignals,
           child: TrayManager(
-            child: HotKeyManager(child: ProxyManager(child: state)),
+            child: HotKeyManager(
+              child: ProxyManager(child: TailscaleShimManager(child: state)),
+            ),
           ),
         )
       : system.isAndroid

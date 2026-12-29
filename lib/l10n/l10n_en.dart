@@ -6008,4 +6008,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tailscaleDiagPortClosed => 'Closed';
+
+  @override
+  String get tailscaleCliCompat => 'System CLI';
+
+  @override
+  String get tailscaleCliShim => 'Tailscale CLI shim';
+
+  @override
+  String get tailscaleCliShimDesc =>
+      'Lets local apps detect this tailnet via standard tailscale commands.';
+
+  @override
+  String tailscaleCliShimInstalled(String path) {
+    return 'Installed at $path';
+  }
+
+  @override
+  String tailscaleCliShimShadowed(String path) {
+    return 'Shadowed by existing Tailscale at $path';
+  }
+
+  @override
+  String tailscaleCliShimConflict(String path) {
+    return 'Existing Tailscale found at $path. Remove it first to avoid overwriting.';
+  }
+
+  @override
+  String get tailscaleCliShimDevNote =>
+      'Developer builds do not install the system CLI shim.';
+
+  @override
+  String get tailscaleCliShimInstall => 'Install';
+
+  @override
+  String get tailscaleCliShimRemove => 'Remove';
+
+  @override
+  String get tailscaleCliShimInstalledBanner => 'Tailscale CLI shim installed';
+
+  @override
+  String get tailscaleCliShimRemovedBanner => 'Tailscale CLI shim removed';
 }

@@ -1734,5 +1734,16 @@
   "tailscaleDiagPathProbe": "Prueba de ruta",
   "tailscaleDiagPortProbe": "Prueba de puerto local",
   "tailscaleDiagPortListening": "Escuchando",
-  "tailscaleDiagPortClosed": "Cerrado"
+  "tailscaleDiagPortClosed": "Cerrado",
+  "tailscaleCliCompat": "CLI del sistema",
+  "tailscaleCliShim": "Adaptador CLI de Tailscale",
+  "tailscaleCliShimDesc": "Permite que las aplicaciones locales detecten esta tailnet mediante comandos tailscale estándar.",
+  "tailscaleCliShimInstalled": "Instalado en {path}",
+  "tailscaleCliShimShadowed": "Oculto por un Tailscale existente en {path}",
+  "tailscaleCliShimConflict": "Se encontró un Tailscale existente en {path}. Elimínalo primero para evitar sobrescribirlo.",
+  "tailscaleCliShimDevNote": "Las compilaciones de desarrollo no instalan el adaptador CLI del sistema.",
+  "tailscaleCliShimInstall": "Instalar",
+  "tailscaleCliShimRemove": "Eliminar",
+  "tailscaleCliShimInstalledBanner": "Adaptador CLI de Tailscale instalado",
+  "tailscaleCliShimRemovedBanner": "Adaptador CLI de Tailscale eliminado"
 }

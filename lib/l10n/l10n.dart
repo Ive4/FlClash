@@ -10520,6 +10520,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Closed'**
   String get tailscaleDiagPortClosed;
+
+  /// No description provided for @tailscaleCliCompat.
+  ///
+  /// In en, this message translates to:
+  /// **'System CLI'**
+  String get tailscaleCliCompat;
+
+  /// No description provided for @tailscaleCliShim.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale CLI shim'**
+  String get tailscaleCliShim;
+
+  /// No description provided for @tailscaleCliShimDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets local apps detect this tailnet via standard tailscale commands.'**
+  String get tailscaleCliShimDesc;
+
+  /// No description provided for @tailscaleCliShimInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed at {path}'**
+  String tailscaleCliShimInstalled(String path);
+
+  /// No description provided for @tailscaleCliShimShadowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadowed by existing Tailscale at {path}'**
+  String tailscaleCliShimShadowed(String path);
+
+  /// No description provided for @tailscaleCliShimConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing Tailscale found at {path}. Remove it first to avoid overwriting.'**
+  String tailscaleCliShimConflict(String path);
+
+  /// No description provided for @tailscaleCliShimDevNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer builds do not install the system CLI shim.'**
+  String get tailscaleCliShimDevNote;
+
+  /// No description provided for @tailscaleCliShimInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get tailscaleCliShimInstall;
+
+  /// No description provided for @tailscaleCliShimRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get tailscaleCliShimRemove;
+
+  /// No description provided for @tailscaleCliShimInstalledBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale CLI shim installed'**
+  String get tailscaleCliShimInstalledBanner;
+
+  /// No description provided for @tailscaleCliShimRemovedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale CLI shim removed'**
+  String get tailscaleCliShimRemovedBanner;
 }
 
 class _AppLocalizationsDelegate

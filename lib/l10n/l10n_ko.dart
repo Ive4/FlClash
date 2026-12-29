@@ -5833,4 +5833,44 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tailscaleDiagPortClosed => '닫힘';
+
+  @override
+  String get tailscaleCliCompat => '시스템 CLI';
+
+  @override
+  String get tailscaleCliShim => 'Tailscale CLI 심';
+
+  @override
+  String get tailscaleCliShimDesc =>
+      '로컬 앱이 표준 tailscale 명령으로 이 tailnet을 감지할 수 있도록 합니다.';
+
+  @override
+  String tailscaleCliShimInstalled(String path) {
+    return '$path에 설치됨';
+  }
+
+  @override
+  String tailscaleCliShimShadowed(String path) {
+    return '$path의 기존 Tailscale에 가려져 있습니다';
+  }
+
+  @override
+  String tailscaleCliShimConflict(String path) {
+    return '$path에 기존 Tailscale이 있습니다. 덮어쓰지 않도록 먼저 제거하세요.';
+  }
+
+  @override
+  String get tailscaleCliShimDevNote => '개발 빌드는 시스템 CLI 심을 설치하지 않습니다.';
+
+  @override
+  String get tailscaleCliShimInstall => '설치';
+
+  @override
+  String get tailscaleCliShimRemove => '제거';
+
+  @override
+  String get tailscaleCliShimInstalledBanner => 'Tailscale CLI 심이 설치되었습니다';
+
+  @override
+  String get tailscaleCliShimRemovedBanner => 'Tailscale CLI 심이 제거되었습니다';
 }

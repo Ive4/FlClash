@@ -6071,4 +6071,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tailscaleDiagPortClosed => 'Fermé';
+
+  @override
+  String get tailscaleCliCompat => 'CLI système';
+
+  @override
+  String get tailscaleCliShim => 'Relais CLI Tailscale';
+
+  @override
+  String get tailscaleCliShimDesc =>
+      'Permet aux applications locales de détecter ce tailnet via les commandes tailscale standard.';
+
+  @override
+  String tailscaleCliShimInstalled(String path) {
+    return 'Installé dans $path';
+  }
+
+  @override
+  String tailscaleCliShimShadowed(String path) {
+    return 'Masqué par le Tailscale existant à $path';
+  }
+
+  @override
+  String tailscaleCliShimConflict(String path) {
+    return 'Un Tailscale existant a été trouvé à $path. Supprimez-le d’abord pour éviter de l’écraser.';
+  }
+
+  @override
+  String get tailscaleCliShimDevNote =>
+      'Les builds de développement n’installent pas le relais CLI système.';
+
+  @override
+  String get tailscaleCliShimInstall => 'Installer';
+
+  @override
+  String get tailscaleCliShimRemove => 'Supprimer';
+
+  @override
+  String get tailscaleCliShimInstalledBanner => 'Relais CLI Tailscale installé';
+
+  @override
+  String get tailscaleCliShimRemovedBanner => 'Relais CLI Tailscale supprimé';
 }

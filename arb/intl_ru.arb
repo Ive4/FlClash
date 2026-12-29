@@ -1734,5 +1734,16 @@
   "tailscaleDiagPathProbe": "Проверка пути",
   "tailscaleDiagPortProbe": "Проверка локального порта",
   "tailscaleDiagPortListening": "Прослушивается",
-  "tailscaleDiagPortClosed": "Закрыт"
+  "tailscaleDiagPortClosed": "Закрыт",
+  "tailscaleCliCompat": "Системный CLI",
+  "tailscaleCliShim": "CLI-прослойка Tailscale",
+  "tailscaleCliShimDesc": "Позволяет локальным приложениям находить эту сеть через стандартные команды tailscale.",
+  "tailscaleCliShimInstalled": "Установлено в {path}",
+  "tailscaleCliShimShadowed": "Перекрывается существующим Tailscale в {path}",
+  "tailscaleCliShimConflict": "В {path} найден существующий Tailscale. Сначала удалите его, чтобы избежать перезаписи.",
+  "tailscaleCliShimDevNote": "Сборки для разработчиков не устанавливают системную CLI-прослойку.",
+  "tailscaleCliShimInstall": "Установить",
+  "tailscaleCliShimRemove": "Удалить",
+  "tailscaleCliShimInstalledBanner": "CLI-прослойка Tailscale установлена",
+  "tailscaleCliShimRemovedBanner": "CLI-прослойка Tailscale удалена"
 }

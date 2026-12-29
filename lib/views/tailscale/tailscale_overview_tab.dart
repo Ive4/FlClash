@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/tailscale/tailscale_shim_installer.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/tailscale/tailscale.dart';
@@ -41,6 +44,7 @@ class TailscaleOverviewTab extends ConsumerWidget {
         ? ref.watch(vpnSettingProvider.select((s) => s.enable))
         : ref.watch(patchClashConfigProvider.select((s) => s.tun.enable));
 
+    final desktop = isAndroid == null ? system.isDesktop : !isAndroid!;
     final state = _collectState(ref, accounts);
     final accountById = {for (final a in accounts) a.id: a};
     final notes = [
@@ -73,7 +77,7 @@ class TailscaleOverviewTab extends ConsumerWidget {
         generateSection(
           title: l.tailscaleAccounts,
           footer: notes.isEmpty ? null : notes.join('\n'),
-          last: true,
+          last: !desktop,
           items: accounts.isEmpty
               ? [_emptyItem(l)]
               : [
@@ -91,6 +95,7 @@ class TailscaleOverviewTab extends ConsumerWidget {
                     ),
                 ],
         ),
+        if (desktop) const _TailscaleCliShimSection(),
       ],
     );
   }
@@ -411,6 +416,99 @@ class _AccountRow extends StatelessWidget {
         trailing: Switch(value: account.enable, onChanged: onToggleEnable),
         onTap: onOpenAccount,
       ),
+    );
+  }
+}
+
+class _TailscaleCliShimSection extends ConsumerStatefulWidget {
+  const _TailscaleCliShimSection();
+
+  @override
+  ConsumerState<_TailscaleCliShimSection> createState() =>
+      _TailscaleCliShimSectionState();
+}
+
+class _TailscaleCliShimSectionState
+    extends ConsumerState<_TailscaleCliShimSection> {
+  bool _busy = false;
+
+  Future<void> _toggle({required bool wasInstalled}) async {
+    if (_busy) return;
+    final l = context.appLocalizations;
+    setState(() => _busy = true);
+    try {
+      final notifier = ref.read(tailscaleShimStateProvider.notifier);
+      if (wasInstalled) {
+        await notifier.uninstall();
+      } else {
+        await notifier.install();
+      }
+      dialogs.showBanner(
+        wasInstalled
+            ? l.tailscaleCliShimRemovedBanner
+            : l.tailscaleCliShimInstalledBanner,
+        level: BannerLevel.info,
+      );
+    } catch (error) {
+      dialogs.showBanner(
+        userFacingErrorMessage(error, l),
+        level: BannerLevel.error,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.appLocalizations;
+    final isDevBuild = ref.watch(isDeveloperBuildProvider);
+    final check = ref.watch(tailscaleShimStateProvider).value;
+    final isInstalled = check?.isInstalled ?? false;
+    final subtitle = switch (check) {
+      TailscaleShimCheck(
+        status: TailscaleShimStatus.installed,
+        :final installedPaths,
+      )
+          when installedPaths.isNotEmpty =>
+        l.tailscaleCliShimInstalled(installedPaths.first),
+      TailscaleShimCheck(
+        status: TailscaleShimStatus.shadowedByOfficial,
+        :final conflictingPath,
+      ) =>
+        l.tailscaleCliShimShadowed(conflictingPath ?? ''),
+      TailscaleShimCheck(:final conflictingPath?) => l.tailscaleCliShimShadowed(
+        conflictingPath,
+      ),
+      _ => l.tailscaleCliShimDesc,
+    };
+    final row = ListItem(
+      leading: const GlyphIcon(AppGlyphs.code),
+      title: Text(l.tailscaleCliShim),
+      subtitle: Text(subtitle),
+      trailing: TonalButton(
+        size: TonalButtonSize.compact,
+        label: isInstalled
+            ? l.tailscaleCliShimRemove
+            : l.tailscaleCliShimInstall,
+        onPressed: isDevBuild || _busy
+            ? null
+            : () => unawaited(_toggle(wasInstalled: isInstalled)),
+      ),
+    );
+    final item = isInstalled && check != null && check.installedPaths.isNotEmpty
+        ? ContextMenuRegion(
+            menuItems: [copyMenuItem(l.copy, check.installedPaths.first)],
+            child: row,
+          )
+        : row;
+    return generateSection(
+      title: l.tailscaleCliCompat,
+      footer: isDevBuild ? l.tailscaleCliShimDevNote : null,
+      last: true,
+      items: [item],
     );
   }
 }

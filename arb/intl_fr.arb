@@ -1734,5 +1734,16 @@
   "tailscaleDiagPathProbe": "Sonde de chemin",
   "tailscaleDiagPortProbe": "Sonde de port local",
   "tailscaleDiagPortListening": "À l’écoute",
-  "tailscaleDiagPortClosed": "Fermé"
+  "tailscaleDiagPortClosed": "Fermé",
+  "tailscaleCliCompat": "CLI système",
+  "tailscaleCliShim": "Relais CLI Tailscale",
+  "tailscaleCliShimDesc": "Permet aux applications locales de détecter ce tailnet via les commandes tailscale standard.",
+  "tailscaleCliShimInstalled": "Installé dans {path}",
+  "tailscaleCliShimShadowed": "Masqué par le Tailscale existant à {path}",
+  "tailscaleCliShimConflict": "Un Tailscale existant a été trouvé à {path}. Supprimez-le d’abord pour éviter de l’écraser.",
+  "tailscaleCliShimDevNote": "Les builds de développement n’installent pas le relais CLI système.",
+  "tailscaleCliShimInstall": "Installer",
+  "tailscaleCliShimRemove": "Supprimer",
+  "tailscaleCliShimInstalledBanner": "Relais CLI Tailscale installé",
+  "tailscaleCliShimRemovedBanner": "Relais CLI Tailscale supprimé"
 }
