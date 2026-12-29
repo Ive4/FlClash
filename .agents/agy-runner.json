@@ -7,7 +7,7 @@
       "artifactPatterns": [
         "build/macos/Build/Products/Release/*.app"
       ],
-      "command": "if command -v mise >/dev/null 2>&1; then exec mise x flutter@3.50.3 go@1.27.3 -- sh -c 'if [ -f env.json ]; then exec flutter build macos --release --dart-define-from-file=env.json; else exec flutter build macos --release; fi'; fi; if [ -f env.json ]; then flutter build macos --release --dart-define-from-file=env.json; else flutter build macos --release; fi",
+      "command": "if command -v mise >/dev/null 2>&1; then exec mise x flutter@3.50.3 go@1.27.3 -- sh -c 'if [ -f env.json ]; then flutter build macos --release --dart-define-from-file=env.json; else flutter build macos --release; fi && touch -c build/macos/Build/Products/Release/*.app'; fi; (if [ -f env.json ]; then flutter build macos --release --dart-define-from-file=env.json; else flutter build macos --release; fi) && touch -c build/macos/Build/Products/Release/*.app",
       "id": "macos-app",
       "name": "macOS App",
       "notifyOnFinish": true,

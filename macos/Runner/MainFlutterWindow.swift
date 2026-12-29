@@ -53,6 +53,11 @@ final class SRGBFlutterDartProject: FlutterDartProject {
     func enableWideGamut() -> Bool {
         false
     }
+
+    @objc(ICUDataPath)
+    func icuDataPath() -> String? {
+        Bundle(for: FlutterDartProject.self).path(forResource: "icudtl.dat", ofType: nil)
+    }
 }
 
 class MainFlutterWindow: NSWindow {
