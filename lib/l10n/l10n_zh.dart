@@ -5475,4 +5475,219 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trayDisplaySpeedOnly => '仅网速';
+
+  @override
+  String get tailscaleOverview => '概览';
+
+  @override
+  String get tailscaleTunnels => '隧道';
+
+  @override
+  String get tailscaleDiagnostics => '诊断';
+
+  @override
+  String tailscaleConnectedSummary(int connected, int total) {
+    return '$connected/$total 已连接';
+  }
+
+  @override
+  String tailscaleOnlinePeersSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 台在线设备',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tailscaleActiveTunnelsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条活跃隧道',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tailscaleSuffixConflictTitle => '域名后缀存在重叠';
+
+  @override
+  String tailscaleSuffixConflictDesc(String suffix) {
+    return '后缀“$suffix”与其他账号冲突，已从路由规则中跳过。';
+  }
+
+  @override
+  String get tailscaleSuffixDriftTitle => 'MagicDNS 后缀不一致';
+
+  @override
+  String tailscaleSuffixDriftDesc(String account, String expected) {
+    return '“$account”当前的 MagicDNS 后缀为 $expected，与已配置的后缀不一致。';
+  }
+
+  @override
+  String get tailscaleFixSuffix => '修正后缀';
+
+  @override
+  String get tailscalePortConflictTitle => '本地端口冲突';
+
+  @override
+  String tailscalePortConflictDesc(int port) {
+    return '端口 $port 已被占用，已跳过对应监听或隧道。';
+  }
+
+  @override
+  String get tailscaleDevBuildListenersNote => '开发构建不会绑定本地代理监听或服务隧道。';
+
+  @override
+  String get tailscaleSuffixes => '域名后缀';
+
+  @override
+  String get tailscaleSuffixesHint => '例如 corp.ts.net, internal.example.com';
+
+  @override
+  String get tailscaleSuffixInvalid => '请输入有效的域名后缀，使用逗号或换行分隔。';
+
+  @override
+  String get tailscaleLocalProxyPort => '本地代理端口';
+
+  @override
+  String get tailscaleLocalProxyPortHint => '可选，在 127.0.0.1 开启混合代理（1024–65535）';
+
+  @override
+  String get tailscalePortInvalid => '请输入 1024 到 65535 之间的端口。';
+
+  @override
+  String tailscalePortInUse(int port) {
+    return '端口 $port 已被使用。';
+  }
+
+  @override
+  String get tailscaleAccentColor => '强调色';
+
+  @override
+  String get tailscaleInterfaceName => '网络接口名';
+
+  @override
+  String get tailscaleRoutingMark => '路由标记';
+
+  @override
+  String get tailscaleRoutingMarkInvalid => '请输入正整数。';
+
+  @override
+  String get tailscaleOutboundInvalid => '出站名称不能包含空白或控制字符。';
+
+  @override
+  String get tailscaleAllAccounts => '全部账号';
+
+  @override
+  String get tailscaleOnlineOnly => '仅在线';
+
+  @override
+  String get tailscaleExitNodesOnly => '仅出口节点';
+
+  @override
+  String get tailscaleCopySsh => '复制 SSH 命令';
+
+  @override
+  String get tailscaleForwardPort => '转发端口';
+
+  @override
+  String get tailscaleNoMatchingDevices => '没有匹配的设备';
+
+  @override
+  String get tailscaleAddTunnel => '添加隧道';
+
+  @override
+  String get tailscaleEditTunnel => '编辑隧道';
+
+  @override
+  String get tailscaleDeleteTunnel => '删除隧道';
+
+  @override
+  String tailscaleDeleteTunnelConfirm(String name) {
+    return '删除隧道“$name”？';
+  }
+
+  @override
+  String get tailscaleNoTunnels => '尚未配置本地服务隧道。';
+
+  @override
+  String get tailscaleTunnelName => '隧道名称';
+
+  @override
+  String get tailscaleTunnelProtocol => '协议';
+
+  @override
+  String get tailscaleLocalPort => '本地端口';
+
+  @override
+  String get tailscaleTargetHost => '目标主机';
+
+  @override
+  String get tailscaleTargetPort => '目标端口';
+
+  @override
+  String get tailscaleCopyEndpoint => '复制地址';
+
+  @override
+  String get tailscaleLocalProxies => '本地代理';
+
+  @override
+  String get tailscaleQuickSnippets => '快捷配置片段';
+
+  @override
+  String get tailscalePacScript => 'PAC 脚本';
+
+  @override
+  String get tailscaleSshConfig => 'SSH 配置';
+
+  @override
+  String get tailscaleShellEnv => 'Shell 代理环境变量';
+
+  @override
+  String get tailscaleDiagHostHint => '主机名、MagicDNS 域名或 Tailscale IP（可选 :端口）';
+
+  @override
+  String get tailscaleDiagRun => '测试路由';
+
+  @override
+  String get tailscaleDiagOwningAccount => '所属账号';
+
+  @override
+  String get tailscaleDiagMatchReason => '匹配原因';
+
+  @override
+  String get tailscaleDiagUnmatched => '未匹配到任何 tailnet 路由';
+
+  @override
+  String get tailscaleDiagAmbiguous => '匹配结果在多个账号间存在歧义';
+
+  @override
+  String get tailscaleDiagMatchExactPeer => '精确设备匹配';
+
+  @override
+  String get tailscaleDiagMatchSuffix => '已配置后缀匹配';
+
+  @override
+  String get tailscaleDiagMatchMagicDns => 'MagicDNS 后缀匹配';
+
+  @override
+  String get tailscaleDiagPeerVisible => '设备在账号中可见';
+
+  @override
+  String get tailscaleDiagPeerNotFound => '活跃设备列表中未找到该设备';
+
+  @override
+  String get tailscaleDiagPathProbe => '路径探测';
+
+  @override
+  String get tailscaleDiagPortProbe => '本地端口探测';
+
+  @override
+  String get tailscaleDiagPortListening => '监听中';
+
+  @override
+  String get tailscaleDiagPortClosed => '未监听';
 }

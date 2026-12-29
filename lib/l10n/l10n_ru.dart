@@ -5798,4 +5798,234 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get trayDisplaySpeedOnly => 'Только скорость';
+
+  @override
+  String get tailscaleOverview => 'Обзор';
+
+  @override
+  String get tailscaleTunnels => 'Туннели';
+
+  @override
+  String get tailscaleDiagnostics => 'Диагностика';
+
+  @override
+  String tailscaleConnectedSummary(int connected, int total) {
+    return '$connected/$total подключено';
+  }
+
+  @override
+  String tailscaleOnlinePeersSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count узлов в сети',
+      many: '$count узлов в сети',
+      few: '$count узла в сети',
+      one: '$count узел в сети',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tailscaleActiveTunnelsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count активных туннелей',
+      many: '$count активных туннелей',
+      few: '$count активных туннеля',
+      one: '$count активный туннель',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tailscaleSuffixConflictTitle => 'Пересекающиеся суффиксы доменов';
+
+  @override
+  String tailscaleSuffixConflictDesc(String suffix) {
+    return 'Суффикс «$suffix» конфликтует с другим аккаунтом и пропущен в правилах маршрутизации.';
+  }
+
+  @override
+  String get tailscaleSuffixDriftTitle => 'Несоответствие суффикса MagicDNS';
+
+  @override
+  String tailscaleSuffixDriftDesc(String account, String expected) {
+    return '«$account» сообщает суффикс MagicDNS $expected, который не совпадает с настроенными суффиксами.';
+  }
+
+  @override
+  String get tailscaleFixSuffix => 'Исправить суффикс';
+
+  @override
+  String get tailscalePortConflictTitle => 'Конфликт локального порта';
+
+  @override
+  String tailscalePortConflictDesc(int port) {
+    return 'Порт $port уже занят и пропущен для слушателя или туннеля.';
+  }
+
+  @override
+  String get tailscaleDevBuildListenersNote =>
+      'Сборки разработчика не открывают локальные слушатели и туннели.';
+
+  @override
+  String get tailscaleSuffixes => 'Суффиксы доменов';
+
+  @override
+  String get tailscaleSuffixesHint =>
+      'например, corp.ts.net, internal.example.com';
+
+  @override
+  String get tailscaleSuffixInvalid =>
+      'Введите корректные суффиксы доменов через запятую или с новой строки.';
+
+  @override
+  String get tailscaleLocalProxyPort => 'Порт локального прокси';
+
+  @override
+  String get tailscaleLocalProxyPortHint =>
+      'Необязательно: mixed-прокси на 127.0.0.1 (1024–65535)';
+
+  @override
+  String get tailscalePortInvalid => 'Введите порт от 1024 до 65535.';
+
+  @override
+  String tailscalePortInUse(int port) {
+    return 'Порт $port уже используется.';
+  }
+
+  @override
+  String get tailscaleAccentColor => 'Акцентный цвет';
+
+  @override
+  String get tailscaleInterfaceName => 'Имя интерфейса';
+
+  @override
+  String get tailscaleRoutingMark => 'Метка маршрутизации';
+
+  @override
+  String get tailscaleRoutingMarkInvalid =>
+      'Введите положительное целое число.';
+
+  @override
+  String get tailscaleOutboundInvalid =>
+      'Имя выхода не может содержать пробелы или управляющие символы.';
+
+  @override
+  String get tailscaleAllAccounts => 'Все аккаунты';
+
+  @override
+  String get tailscaleOnlineOnly => 'Только в сети';
+
+  @override
+  String get tailscaleExitNodesOnly => 'Только выходные узлы';
+
+  @override
+  String get tailscaleCopySsh => 'Копировать команду SSH';
+
+  @override
+  String get tailscaleForwardPort => 'Пробросить порт';
+
+  @override
+  String get tailscaleNoMatchingDevices => 'Нет подходящих устройств';
+
+  @override
+  String get tailscaleAddTunnel => 'Добавить туннель';
+
+  @override
+  String get tailscaleEditTunnel => 'Изменить туннель';
+
+  @override
+  String get tailscaleDeleteTunnel => 'Удалить туннель';
+
+  @override
+  String tailscaleDeleteTunnelConfirm(String name) {
+    return 'Удалить туннель «$name»?';
+  }
+
+  @override
+  String get tailscaleNoTunnels => 'Локальные туннели служб не настроены.';
+
+  @override
+  String get tailscaleTunnelName => 'Имя туннеля';
+
+  @override
+  String get tailscaleTunnelProtocol => 'Протокол';
+
+  @override
+  String get tailscaleLocalPort => 'Локальный порт';
+
+  @override
+  String get tailscaleTargetHost => 'Целевой хост';
+
+  @override
+  String get tailscaleTargetPort => 'Целевой порт';
+
+  @override
+  String get tailscaleCopyEndpoint => 'Копировать адрес';
+
+  @override
+  String get tailscaleLocalProxies => 'Локальные прокси';
+
+  @override
+  String get tailscaleQuickSnippets => 'Быстрые фрагменты';
+
+  @override
+  String get tailscalePacScript => 'PAC-скрипт';
+
+  @override
+  String get tailscaleSshConfig => 'Конфигурация SSH';
+
+  @override
+  String get tailscaleShellEnv => 'Переменные прокси shell';
+
+  @override
+  String get tailscaleDiagHostHint =>
+      'Имя хоста, MagicDNS или IP Tailscale (необязательный :порт)';
+
+  @override
+  String get tailscaleDiagRun => 'Проверить маршрут';
+
+  @override
+  String get tailscaleDiagOwningAccount => 'Целевой аккаунт';
+
+  @override
+  String get tailscaleDiagMatchReason => 'Причина совпадения';
+
+  @override
+  String get tailscaleDiagUnmatched => 'Подходящий маршрут tailnet не найден';
+
+  @override
+  String get tailscaleDiagAmbiguous =>
+      'Неоднозначное совпадение для нескольких аккаунтов';
+
+  @override
+  String get tailscaleDiagMatchExactPeer => 'Точное совпадение с узлом';
+
+  @override
+  String get tailscaleDiagMatchSuffix => 'Совпадение по заданному суффиксу';
+
+  @override
+  String get tailscaleDiagMatchMagicDns => 'Совпадение по суффиксу MagicDNS';
+
+  @override
+  String get tailscaleDiagPeerVisible => 'Узел виден в аккаунте';
+
+  @override
+  String get tailscaleDiagPeerNotFound =>
+      'Узел не найден в списке активных узлов';
+
+  @override
+  String get tailscaleDiagPathProbe => 'Проверка пути';
+
+  @override
+  String get tailscaleDiagPortProbe => 'Проверка локального порта';
+
+  @override
+  String get tailscaleDiagPortListening => 'Прослушивается';
+
+  @override
+  String get tailscaleDiagPortClosed => 'Закрыт';
 }

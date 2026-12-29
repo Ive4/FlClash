@@ -641,6 +641,24 @@ abstract class ThemeProps with _$ThemeProps {
   }
 }
 
+enum TailscaleTunnelNetwork { tcp, udp, tcpUdp }
+
+@freezed
+abstract class TailscaleTunnel with _$TailscaleTunnel {
+  const factory TailscaleTunnel({
+    required String id,
+    @Default('') String name,
+    @Default(TailscaleTunnelNetwork.tcp) TailscaleTunnelNetwork network,
+    required int localPort,
+    required String targetHost,
+    required int targetPort,
+    @Default(true) bool enable,
+  }) = _TailscaleTunnel;
+
+  factory TailscaleTunnel.fromJson(Map<String, Object?> json) =>
+      _$TailscaleTunnelFromJson(json);
+}
+
 @freezed
 abstract class TailscaleInbound with _$TailscaleInbound {
   const factory TailscaleInbound({
@@ -669,6 +687,12 @@ abstract class Tailscale with _$Tailscale {
     @Default('') String exitNode,
     @Default(false) bool exitNodeAllowLanAccess,
     @Default(TailscaleInbound()) TailscaleInbound inbound,
+    @Default(<String>[]) List<String> suffixes,
+    int? localProxyPort,
+    @Default(<TailscaleTunnel>[]) List<TailscaleTunnel> tunnels,
+    @Default(0) int colorIndex,
+    @Default('') String interfaceName,
+    int? routingMark,
   }) = _Tailscale;
 
   factory Tailscale.fromJson(Map<String, Object?> json) =>
@@ -753,8 +777,13 @@ extension TailscaleExt on Tailscale {
     return copyWith(hostname: await defaultHostname());
   }
 
-  Map<String, Object> coreJson({String? dialerProxy}) {
+  Map<String, Object> coreJson({String? dialerProxy, String? os}) {
     final trimmedDir = stateDir.trim();
+    final trimmedInterface = interfaceName.trim();
+    final allowInterface =
+        os != null && os != 'android' && os != 'ohos' && os != 'ios';
+    final allowMark = os == 'linux';
+    final mark = routingMark;
     return {
       'enable': true,
       'accept-routes': acceptRoutes,
@@ -768,13 +797,16 @@ extension TailscaleExt on Tailscale {
       if (!autoClaimIp) 'auto-claim-ip': false,
       if (dialerProxy != null && dialerProxy.isNotEmpty)
         'dialer-proxy': dialerProxy,
+      if (allowInterface && trimmedInterface.isNotEmpty)
+        'interface-name': trimmedInterface,
+      if (allowMark && mark != null && mark > 0) 'routing-mark': mark,
     };
   }
 
-  Map<String, Object> tailnetEntryJson({String? dialerProxy}) => {
+  Map<String, Object> tailnetEntryJson({String? dialerProxy, String? os}) => {
     'id': id,
     'outbound': effectiveOutbound,
-    ...coreJson(dialerProxy: dialerProxy),
+    ...coreJson(dialerProxy: dialerProxy, os: os),
     if (stateDir.trim().isEmpty) 'state-dir': effectiveStateDir,
   };
 }

@@ -10142,6 +10142,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Speed only'**
   String get trayDisplaySpeedOnly;
+
+  /// No description provided for @tailscaleOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get tailscaleOverview;
+
+  /// No description provided for @tailscaleTunnels.
+  ///
+  /// In en, this message translates to:
+  /// **'Tunnels'**
+  String get tailscaleTunnels;
+
+  /// No description provided for @tailscaleDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get tailscaleDiagnostics;
+
+  /// No description provided for @tailscaleConnectedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{connected}/{total} connected'**
+  String tailscaleConnectedSummary(int connected, int total);
+
+  /// No description provided for @tailscaleOnlinePeersSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 online peer} other{{count} online peers}}'**
+  String tailscaleOnlinePeersSummary(int count);
+
+  /// No description provided for @tailscaleActiveTunnelsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active tunnel} other{{count} active tunnels}}'**
+  String tailscaleActiveTunnelsSummary(int count);
+
+  /// No description provided for @tailscaleSuffixConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlapping domain suffixes'**
+  String get tailscaleSuffixConflictTitle;
+
+  /// No description provided for @tailscaleSuffixConflictDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Suffix “{suffix}” conflicts with another account and is skipped from routing rules.'**
+  String tailscaleSuffixConflictDesc(String suffix);
+
+  /// No description provided for @tailscaleSuffixDriftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MagicDNS suffix mismatch'**
+  String get tailscaleSuffixDriftTitle;
+
+  /// No description provided for @tailscaleSuffixDriftDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'“{account}” reports MagicDNS suffix {expected}, which does not match its configured suffixes.'**
+  String tailscaleSuffixDriftDesc(String account, String expected);
+
+  /// No description provided for @tailscaleFixSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix suffix'**
+  String get tailscaleFixSuffix;
+
+  /// No description provided for @tailscalePortConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local port conflict'**
+  String get tailscalePortConflictTitle;
+
+  /// No description provided for @tailscalePortConflictDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Port {port} is already assigned and is skipped from listeners or tunnels.'**
+  String tailscalePortConflictDesc(int port);
+
+  /// No description provided for @tailscaleDevBuildListenersNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer builds do not bind local listeners or tunnels.'**
+  String get tailscaleDevBuildListenersNote;
+
+  /// No description provided for @tailscaleSuffixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain suffixes'**
+  String get tailscaleSuffixes;
+
+  /// No description provided for @tailscaleSuffixesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. corp.ts.net, internal.example.com'**
+  String get tailscaleSuffixesHint;
+
+  /// No description provided for @tailscaleSuffixInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter valid domain suffixes separated by commas or new lines.'**
+  String get tailscaleSuffixInvalid;
+
+  /// No description provided for @tailscaleLocalProxyPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Local proxy port'**
+  String get tailscaleLocalProxyPort;
+
+  /// No description provided for @tailscaleLocalProxyPortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional loopback mixed proxy on 127.0.0.1 (1024–65535)'**
+  String get tailscaleLocalProxyPortHint;
+
+  /// No description provided for @tailscalePortInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a port from 1024 to 65535.'**
+  String get tailscalePortInvalid;
+
+  /// No description provided for @tailscalePortInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Port {port} is already in use.'**
+  String tailscalePortInUse(int port);
+
+  /// No description provided for @tailscaleAccentColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color'**
+  String get tailscaleAccentColor;
+
+  /// No description provided for @tailscaleInterfaceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface name'**
+  String get tailscaleInterfaceName;
+
+  /// No description provided for @tailscaleRoutingMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Routing mark'**
+  String get tailscaleRoutingMark;
+
+  /// No description provided for @tailscaleRoutingMarkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a positive integer.'**
+  String get tailscaleRoutingMarkInvalid;
+
+  /// No description provided for @tailscaleOutboundInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound name cannot contain whitespace or control characters.'**
+  String get tailscaleOutboundInvalid;
+
+  /// No description provided for @tailscaleAllAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts'**
+  String get tailscaleAllAccounts;
+
+  /// No description provided for @tailscaleOnlineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Online only'**
+  String get tailscaleOnlineOnly;
+
+  /// No description provided for @tailscaleExitNodesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit nodes only'**
+  String get tailscaleExitNodesOnly;
+
+  /// No description provided for @tailscaleCopySsh.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy SSH command'**
+  String get tailscaleCopySsh;
+
+  /// No description provided for @tailscaleForwardPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward port'**
+  String get tailscaleForwardPort;
+
+  /// No description provided for @tailscaleNoMatchingDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching devices'**
+  String get tailscaleNoMatchingDevices;
+
+  /// No description provided for @tailscaleAddTunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tunnel'**
+  String get tailscaleAddTunnel;
+
+  /// No description provided for @tailscaleEditTunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tunnel'**
+  String get tailscaleEditTunnel;
+
+  /// No description provided for @tailscaleDeleteTunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tunnel'**
+  String get tailscaleDeleteTunnel;
+
+  /// No description provided for @tailscaleDeleteTunnelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tunnel “{name}”?'**
+  String tailscaleDeleteTunnelConfirm(String name);
+
+  /// No description provided for @tailscaleNoTunnels.
+  ///
+  /// In en, this message translates to:
+  /// **'No local service tunnels configured.'**
+  String get tailscaleNoTunnels;
+
+  /// No description provided for @tailscaleTunnelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tunnel name'**
+  String get tailscaleTunnelName;
+
+  /// No description provided for @tailscaleTunnelProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'Protocol'**
+  String get tailscaleTunnelProtocol;
+
+  /// No description provided for @tailscaleLocalPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Local port'**
+  String get tailscaleLocalPort;
+
+  /// No description provided for @tailscaleTargetHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Target host'**
+  String get tailscaleTargetHost;
+
+  /// No description provided for @tailscaleTargetPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Target port'**
+  String get tailscaleTargetPort;
+
+  /// No description provided for @tailscaleCopyEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy endpoint'**
+  String get tailscaleCopyEndpoint;
+
+  /// No description provided for @tailscaleLocalProxies.
+  ///
+  /// In en, this message translates to:
+  /// **'Local proxies'**
+  String get tailscaleLocalProxies;
+
+  /// No description provided for @tailscaleQuickSnippets.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick snippets'**
+  String get tailscaleQuickSnippets;
+
+  /// No description provided for @tailscalePacScript.
+  ///
+  /// In en, this message translates to:
+  /// **'PAC script'**
+  String get tailscalePacScript;
+
+  /// No description provided for @tailscaleSshConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH config'**
+  String get tailscaleSshConfig;
+
+  /// No description provided for @tailscaleShellEnv.
+  ///
+  /// In en, this message translates to:
+  /// **'Shell proxy env'**
+  String get tailscaleShellEnv;
+
+  /// No description provided for @tailscaleDiagHostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hostname, MagicDNS name, or Tailscale IP (optional :port)'**
+  String get tailscaleDiagHostHint;
+
+  /// No description provided for @tailscaleDiagRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Test route'**
+  String get tailscaleDiagRun;
+
+  /// No description provided for @tailscaleDiagOwningAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Owning account'**
+  String get tailscaleDiagOwningAccount;
+
+  /// No description provided for @tailscaleDiagMatchReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Match reason'**
+  String get tailscaleDiagMatchReason;
+
+  /// No description provided for @tailscaleDiagUnmatched.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching tailnet route'**
+  String get tailscaleDiagUnmatched;
+
+  /// No description provided for @tailscaleDiagAmbiguous.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambiguous match across multiple accounts'**
+  String get tailscaleDiagAmbiguous;
+
+  /// No description provided for @tailscaleDiagMatchExactPeer.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact peer match'**
+  String get tailscaleDiagMatchExactPeer;
+
+  /// No description provided for @tailscaleDiagMatchSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured suffix match'**
+  String get tailscaleDiagMatchSuffix;
+
+  /// No description provided for @tailscaleDiagMatchMagicDns.
+  ///
+  /// In en, this message translates to:
+  /// **'MagicDNS suffix match'**
+  String get tailscaleDiagMatchMagicDns;
+
+  /// No description provided for @tailscaleDiagPeerVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Peer visible in account'**
+  String get tailscaleDiagPeerVisible;
+
+  /// No description provided for @tailscaleDiagPeerNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Peer not found in active peer list'**
+  String get tailscaleDiagPeerNotFound;
+
+  /// No description provided for @tailscaleDiagPathProbe.
+  ///
+  /// In en, this message translates to:
+  /// **'Path probe'**
+  String get tailscaleDiagPathProbe;
+
+  /// No description provided for @tailscaleDiagPortProbe.
+  ///
+  /// In en, this message translates to:
+  /// **'Local port probe'**
+  String get tailscaleDiagPortProbe;
+
+  /// No description provided for @tailscaleDiagPortListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get tailscaleDiagPortListening;
+
+  /// No description provided for @tailscaleDiagPortClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get tailscaleDiagPortClosed;
 }
 
 class _AppLocalizationsDelegate

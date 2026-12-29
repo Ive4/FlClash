@@ -125,7 +125,7 @@ void main() {
     );
   });
 
-  test('nodeSettings ignores UI-only label changes', () {
+  test('nodeSettings ignores UI/access fields and tracks routing fields', () {
     const base = Tailscale(id: 'default', enable: true, hostname: 'home');
     expect(base.copyWith(label: 'Home').nodeSettings, base.nodeSettings);
     expect(
@@ -133,9 +133,84 @@ void main() {
       base.nodeSettings,
     );
     expect(
+      base
+          .copyWith(
+            suffixes: const ['home.ts.net'],
+            localProxyPort: 10808,
+            colorIndex: 3,
+            tunnels: const [
+              TailscaleTunnel(
+                id: 't1',
+                localPort: 2222,
+                targetHost: '100.64.0.2',
+                targetPort: 22,
+              ),
+            ],
+          )
+          .nodeSettings,
+      base.nodeSettings,
+    );
+    expect(
       base.copyWith(hostname: 'office').nodeSettings,
       isNot(base.nodeSettings),
     );
+    expect(
+      base.copyWith(interfaceName: 'en0').nodeSettings,
+      isNot(base.nodeSettings),
+    );
+    expect(
+      base.copyWith(routingMark: 42).nodeSettings,
+      isNot(base.nodeSettings),
+    );
+  });
+
+  test('SetupAction access helpers mutate without touching nodeSettings', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.listen(tailscalesSettingProvider, (_, _) {});
+    const initial = Tailscale(
+      id: 'work',
+      enable: true,
+      hostname: 'mac',
+      suffixes: ['old.ts.net', 'corp.internal'],
+    );
+    container.read(tailscalesSettingProvider.notifier).value = const [initial];
+    final action = container.read(setupActionProvider.notifier);
+
+    const tunnel = TailscaleTunnel(
+      id: 't1',
+      name: 'SSH',
+      localPort: 2222,
+      targetHost: '100.64.0.2',
+      targetPort: 22,
+    );
+    action.upsertTailscaleTunnel('work', tunnel);
+    expect(container.read(tailnetAccountProvider('work'))?.tunnels, [tunnel]);
+    expect(
+      container.read(tailnetAccountProvider('work'))?.nodeSettings,
+      initial.nodeSettings,
+    );
+
+    action.toggleTailscaleTunnel('work', 't1', false);
+    expect(
+      container.read(tailnetAccountProvider('work'))?.tunnels.single.enable,
+      isFalse,
+    );
+
+    action.upsertTailscaleTunnel('work', tunnel.copyWith(localPort: 2223));
+    expect(
+      container.read(tailnetAccountProvider('work'))?.tunnels.single.localPort,
+      2223,
+    );
+
+    action.removeTailscaleTunnel('work', 't1');
+    expect(container.read(tailnetAccountProvider('work'))?.tunnels, isEmpty);
+
+    action.fixTailscaleSuffixDrift('work', 'new.ts.net');
+    expect(container.read(tailnetAccountProvider('work'))?.suffixes, [
+      'new.ts.net',
+      'corp.internal',
+    ]);
   });
 
   test('tailnetStatusFor keeps legacy watch until a 2nd account enables', () {

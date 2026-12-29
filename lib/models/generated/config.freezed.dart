@@ -4218,6 +4218,294 @@ $TextScaleCopyWith<$Res> get textScale {
 
 
 /// @nodoc
+mixin _$TailscaleTunnel {
+
+ String get id; String get name; TailscaleTunnelNetwork get network; int get localPort; String get targetHost; int get targetPort; bool get enable;
+/// Create a copy of TailscaleTunnel
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TailscaleTunnelCopyWith<TailscaleTunnel> get copyWith => _$TailscaleTunnelCopyWithImpl<TailscaleTunnel>(this as TailscaleTunnel, _$identity);
+
+  /// Serializes this TailscaleTunnel to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as TailscaleTunnel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TailscaleTunnel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.network, _this.network) || other.network == _this.network)&&(identical(other.localPort, _this.localPort) || other.localPort == _this.localPort)&&(identical(other.targetHost, _this.targetHost) || other.targetHost == _this.targetHost)&&(identical(other.targetPort, _this.targetPort) || other.targetPort == _this.targetPort)&&(identical(other.enable, _this.enable) || other.enable == _this.enable));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as TailscaleTunnel;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.network,_this.localPort,_this.targetHost,_this.targetPort,_this.enable);
+}
+
+@override
+String toString() {
+  final _this = this as TailscaleTunnel;
+  return 'TailscaleTunnel(id: ${_this.id}, name: ${_this.name}, network: ${_this.network}, localPort: ${_this.localPort}, targetHost: ${_this.targetHost}, targetPort: ${_this.targetPort}, enable: ${_this.enable})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TailscaleTunnelCopyWith<$Res>  {
+  factory $TailscaleTunnelCopyWith(TailscaleTunnel value, $Res Function(TailscaleTunnel) _then) = _$TailscaleTunnelCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, TailscaleTunnelNetwork network, int localPort, String targetHost, int targetPort, bool enable
+});
+
+
+
+
+}
+/// @nodoc
+class _$TailscaleTunnelCopyWithImpl<$Res>
+    implements $TailscaleTunnelCopyWith<$Res> {
+  _$TailscaleTunnelCopyWithImpl(this._self, this._then);
+
+  final TailscaleTunnel _self;
+  final $Res Function(TailscaleTunnel) _then;
+
+/// Create a copy of TailscaleTunnel
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? network = null,Object? localPort = null,Object? targetHost = null,Object? targetPort = null,Object? enable = null,}) {
+  return _then(TailscaleTunnel(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,network: null == network ? _self.network : network // ignore: cast_nullable_to_non_nullable
+as TailscaleTunnelNetwork,localPort: null == localPort ? _self.localPort : localPort // ignore: cast_nullable_to_non_nullable
+as int,targetHost: null == targetHost ? _self.targetHost : targetHost // ignore: cast_nullable_to_non_nullable
+as String,targetPort: null == targetPort ? _self.targetPort : targetPort // ignore: cast_nullable_to_non_nullable
+as int,enable: null == enable ? _self.enable : enable // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TailscaleTunnel].
+extension TailscaleTunnelPatterns on TailscaleTunnel {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TailscaleTunnel value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TailscaleTunnel() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TailscaleTunnel value)  $default,){
+final _that = this;
+switch (_that) {
+case _TailscaleTunnel():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TailscaleTunnel value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TailscaleTunnel() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  TailscaleTunnelNetwork network,  int localPort,  String targetHost,  int targetPort,  bool enable)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TailscaleTunnel() when $default != null:
+return $default(_that.id,_that.name,_that.network,_that.localPort,_that.targetHost,_that.targetPort,_that.enable);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  TailscaleTunnelNetwork network,  int localPort,  String targetHost,  int targetPort,  bool enable)  $default,) {final _that = this;
+switch (_that) {
+case _TailscaleTunnel():
+return $default(_that.id,_that.name,_that.network,_that.localPort,_that.targetHost,_that.targetPort,_that.enable);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  TailscaleTunnelNetwork network,  int localPort,  String targetHost,  int targetPort,  bool enable)?  $default,) {final _that = this;
+switch (_that) {
+case _TailscaleTunnel() when $default != null:
+return $default(_that.id,_that.name,_that.network,_that.localPort,_that.targetHost,_that.targetPort,_that.enable);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TailscaleTunnel implements TailscaleTunnel {
+  const _TailscaleTunnel({required this.id, this.name = '', this.network = TailscaleTunnelNetwork.tcp, required this.localPort, required this.targetHost, required this.targetPort, this.enable = true});
+  factory _TailscaleTunnel.fromJson(Map<String, dynamic> json) => _$TailscaleTunnelFromJson(json);
+
+@override final  String id;
+@override@JsonKey() final  String name;
+@override@JsonKey() final  TailscaleTunnelNetwork network;
+@override final  int localPort;
+@override final  String targetHost;
+@override final  int targetPort;
+@override@JsonKey() final  bool enable;
+
+/// Create a copy of TailscaleTunnel
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TailscaleTunnelCopyWith<_TailscaleTunnel> get copyWith => __$TailscaleTunnelCopyWithImpl<_TailscaleTunnel>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TailscaleTunnelToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TailscaleTunnel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.network, network) || other.network == network)&&(identical(other.localPort, localPort) || other.localPort == localPort)&&(identical(other.targetHost, targetHost) || other.targetHost == targetHost)&&(identical(other.targetPort, targetPort) || other.targetPort == targetPort)&&(identical(other.enable, enable) || other.enable == enable));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,network,localPort,targetHost,targetPort,enable);
+}
+
+@override
+String toString() {
+    return 'TailscaleTunnel(id: $id, name: $name, network: $network, localPort: $localPort, targetHost: $targetHost, targetPort: $targetPort, enable: $enable)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TailscaleTunnelCopyWith<$Res> implements $TailscaleTunnelCopyWith<$Res> {
+  factory _$TailscaleTunnelCopyWith(_TailscaleTunnel value, $Res Function(_TailscaleTunnel) _then) = __$TailscaleTunnelCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, TailscaleTunnelNetwork network, int localPort, String targetHost, int targetPort, bool enable
+});
+
+
+
+
+}
+/// @nodoc
+class __$TailscaleTunnelCopyWithImpl<$Res>
+    implements _$TailscaleTunnelCopyWith<$Res> {
+  __$TailscaleTunnelCopyWithImpl(this._self, this._then);
+
+  final _TailscaleTunnel _self;
+  final $Res Function(_TailscaleTunnel) _then;
+
+/// Create a copy of TailscaleTunnel
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? network = null,Object? localPort = null,Object? targetHost = null,Object? targetPort = null,Object? enable = null,}) {
+  return _then(_TailscaleTunnel(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,network: null == network ? _self.network : network // ignore: cast_nullable_to_non_nullable
+as TailscaleTunnelNetwork,localPort: null == localPort ? _self.localPort : localPort // ignore: cast_nullable_to_non_nullable
+as int,targetHost: null == targetHost ? _self.targetHost : targetHost // ignore: cast_nullable_to_non_nullable
+as String,targetPort: null == targetPort ? _self.targetPort : targetPort // ignore: cast_nullable_to_non_nullable
+as int,enable: null == enable ? _self.enable : enable // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$TailscaleInbound {
 
  List<int> get tcp; List<int> get udp;
@@ -4505,7 +4793,7 @@ as List<int>,
 /// @nodoc
 mixin _$Tailscale {
 
- String get id; String get label; String get outbound; String get stateDir; bool get autoClaimIp; bool get enable; String get hostname; String get authKey; String get controlUrl; bool get ephemeral; bool get acceptRoutes; String get exitNode; bool get exitNodeAllowLanAccess; TailscaleInbound get inbound;
+ String get id; String get label; String get outbound; String get stateDir; bool get autoClaimIp; bool get enable; String get hostname; String get authKey; String get controlUrl; bool get ephemeral; bool get acceptRoutes; String get exitNode; bool get exitNodeAllowLanAccess; TailscaleInbound get inbound; List<String> get suffixes; int? get localProxyPort; List<TailscaleTunnel> get tunnels; int get colorIndex; String get interfaceName; int? get routingMark;
 /// Create a copy of Tailscale
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4519,20 +4807,20 @@ $TailscaleCopyWith<Tailscale> get copyWith => _$TailscaleCopyWithImpl<Tailscale>
 @override
 bool operator ==(Object other) {
   final _this = this as Tailscale;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Tailscale&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.outbound, _this.outbound) || other.outbound == _this.outbound)&&(identical(other.stateDir, _this.stateDir) || other.stateDir == _this.stateDir)&&(identical(other.autoClaimIp, _this.autoClaimIp) || other.autoClaimIp == _this.autoClaimIp)&&(identical(other.enable, _this.enable) || other.enable == _this.enable)&&(identical(other.hostname, _this.hostname) || other.hostname == _this.hostname)&&(identical(other.authKey, _this.authKey) || other.authKey == _this.authKey)&&(identical(other.controlUrl, _this.controlUrl) || other.controlUrl == _this.controlUrl)&&(identical(other.ephemeral, _this.ephemeral) || other.ephemeral == _this.ephemeral)&&(identical(other.acceptRoutes, _this.acceptRoutes) || other.acceptRoutes == _this.acceptRoutes)&&(identical(other.exitNode, _this.exitNode) || other.exitNode == _this.exitNode)&&(identical(other.exitNodeAllowLanAccess, _this.exitNodeAllowLanAccess) || other.exitNodeAllowLanAccess == _this.exitNodeAllowLanAccess)&&(identical(other.inbound, _this.inbound) || other.inbound == _this.inbound));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Tailscale&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.outbound, _this.outbound) || other.outbound == _this.outbound)&&(identical(other.stateDir, _this.stateDir) || other.stateDir == _this.stateDir)&&(identical(other.autoClaimIp, _this.autoClaimIp) || other.autoClaimIp == _this.autoClaimIp)&&(identical(other.enable, _this.enable) || other.enable == _this.enable)&&(identical(other.hostname, _this.hostname) || other.hostname == _this.hostname)&&(identical(other.authKey, _this.authKey) || other.authKey == _this.authKey)&&(identical(other.controlUrl, _this.controlUrl) || other.controlUrl == _this.controlUrl)&&(identical(other.ephemeral, _this.ephemeral) || other.ephemeral == _this.ephemeral)&&(identical(other.acceptRoutes, _this.acceptRoutes) || other.acceptRoutes == _this.acceptRoutes)&&(identical(other.exitNode, _this.exitNode) || other.exitNode == _this.exitNode)&&(identical(other.exitNodeAllowLanAccess, _this.exitNodeAllowLanAccess) || other.exitNodeAllowLanAccess == _this.exitNodeAllowLanAccess)&&(identical(other.inbound, _this.inbound) || other.inbound == _this.inbound)&&const DeepCollectionEquality().equals(other.suffixes, _this.suffixes)&&(identical(other.localProxyPort, _this.localProxyPort) || other.localProxyPort == _this.localProxyPort)&&const DeepCollectionEquality().equals(other.tunnels, _this.tunnels)&&(identical(other.colorIndex, _this.colorIndex) || other.colorIndex == _this.colorIndex)&&(identical(other.interfaceName, _this.interfaceName) || other.interfaceName == _this.interfaceName)&&(identical(other.routingMark, _this.routingMark) || other.routingMark == _this.routingMark));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Tailscale;
-  return Object.hash(runtimeType,_this.id,_this.label,_this.outbound,_this.stateDir,_this.autoClaimIp,_this.enable,_this.hostname,_this.authKey,_this.controlUrl,_this.ephemeral,_this.acceptRoutes,_this.exitNode,_this.exitNodeAllowLanAccess,_this.inbound);
+  return Object.hashAll([runtimeType,_this.id,_this.label,_this.outbound,_this.stateDir,_this.autoClaimIp,_this.enable,_this.hostname,_this.authKey,_this.controlUrl,_this.ephemeral,_this.acceptRoutes,_this.exitNode,_this.exitNodeAllowLanAccess,_this.inbound,const DeepCollectionEquality().hash(_this.suffixes),_this.localProxyPort,const DeepCollectionEquality().hash(_this.tunnels),_this.colorIndex,_this.interfaceName,_this.routingMark]);
 }
 
 @override
 String toString() {
   final _this = this as Tailscale;
-  return 'Tailscale(id: ${_this.id}, label: ${_this.label}, outbound: ${_this.outbound}, stateDir: ${_this.stateDir}, autoClaimIp: ${_this.autoClaimIp}, enable: ${_this.enable}, hostname: ${_this.hostname}, authKey: ${_this.authKey}, controlUrl: ${_this.controlUrl}, ephemeral: ${_this.ephemeral}, acceptRoutes: ${_this.acceptRoutes}, exitNode: ${_this.exitNode}, exitNodeAllowLanAccess: ${_this.exitNodeAllowLanAccess}, inbound: ${_this.inbound})';
+  return 'Tailscale(id: ${_this.id}, label: ${_this.label}, outbound: ${_this.outbound}, stateDir: ${_this.stateDir}, autoClaimIp: ${_this.autoClaimIp}, enable: ${_this.enable}, hostname: ${_this.hostname}, authKey: ${_this.authKey}, controlUrl: ${_this.controlUrl}, ephemeral: ${_this.ephemeral}, acceptRoutes: ${_this.acceptRoutes}, exitNode: ${_this.exitNode}, exitNodeAllowLanAccess: ${_this.exitNodeAllowLanAccess}, inbound: ${_this.inbound}, suffixes: ${_this.suffixes}, localProxyPort: ${_this.localProxyPort}, tunnels: ${_this.tunnels}, colorIndex: ${_this.colorIndex}, interfaceName: ${_this.interfaceName}, routingMark: ${_this.routingMark})';
 }
 
 
@@ -4543,7 +4831,7 @@ abstract mixin class $TailscaleCopyWith<$Res>  {
   factory $TailscaleCopyWith(Tailscale value, $Res Function(Tailscale) _then) = _$TailscaleCopyWithImpl;
 @useResult
 $Res call({
- String id, String label, String outbound, String stateDir, bool autoClaimIp, bool enable, String hostname, String authKey, String controlUrl, bool ephemeral, bool acceptRoutes, String exitNode, bool exitNodeAllowLanAccess, TailscaleInbound inbound
+ String id, String label, String outbound, String stateDir, bool autoClaimIp, bool enable, String hostname, String authKey, String controlUrl, bool ephemeral, bool acceptRoutes, String exitNode, bool exitNodeAllowLanAccess, TailscaleInbound inbound, List<String> suffixes, int? localProxyPort, List<TailscaleTunnel> tunnels, int colorIndex, String interfaceName, int? routingMark
 });
 
 
@@ -4560,7 +4848,7 @@ class _$TailscaleCopyWithImpl<$Res>
 
 /// Create a copy of Tailscale
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? label = null,Object? outbound = null,Object? stateDir = null,Object? autoClaimIp = null,Object? enable = null,Object? hostname = null,Object? authKey = null,Object? controlUrl = null,Object? ephemeral = null,Object? acceptRoutes = null,Object? exitNode = null,Object? exitNodeAllowLanAccess = null,Object? inbound = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? label = null,Object? outbound = null,Object? stateDir = null,Object? autoClaimIp = null,Object? enable = null,Object? hostname = null,Object? authKey = null,Object? controlUrl = null,Object? ephemeral = null,Object? acceptRoutes = null,Object? exitNode = null,Object? exitNodeAllowLanAccess = null,Object? inbound = null,Object? suffixes = null,Object? localProxyPort = freezed,Object? tunnels = null,Object? colorIndex = null,Object? interfaceName = null,Object? routingMark = freezed,}) {
   return _then(Tailscale(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
@@ -4576,7 +4864,13 @@ as bool,acceptRoutes: null == acceptRoutes ? _self.acceptRoutes : acceptRoutes /
 as bool,exitNode: null == exitNode ? _self.exitNode : exitNode // ignore: cast_nullable_to_non_nullable
 as String,exitNodeAllowLanAccess: null == exitNodeAllowLanAccess ? _self.exitNodeAllowLanAccess : exitNodeAllowLanAccess // ignore: cast_nullable_to_non_nullable
 as bool,inbound: null == inbound ? _self.inbound : inbound // ignore: cast_nullable_to_non_nullable
-as TailscaleInbound,
+as TailscaleInbound,suffixes: null == suffixes ? _self.suffixes : suffixes // ignore: cast_nullable_to_non_nullable
+as List<String>,localProxyPort: freezed == localProxyPort ? _self.localProxyPort : localProxyPort // ignore: cast_nullable_to_non_nullable
+as int?,tunnels: null == tunnels ? _self.tunnels : tunnels // ignore: cast_nullable_to_non_nullable
+as List<TailscaleTunnel>,colorIndex: null == colorIndex ? _self.colorIndex : colorIndex // ignore: cast_nullable_to_non_nullable
+as int,interfaceName: null == interfaceName ? _self.interfaceName : interfaceName // ignore: cast_nullable_to_non_nullable
+as String,routingMark: freezed == routingMark ? _self.routingMark : routingMark // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 /// Create a copy of Tailscale
@@ -4670,10 +4964,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String label,  String outbound,  String stateDir,  bool autoClaimIp,  bool enable,  String hostname,  String authKey,  String controlUrl,  bool ephemeral,  bool acceptRoutes,  String exitNode,  bool exitNodeAllowLanAccess,  TailscaleInbound inbound)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String label,  String outbound,  String stateDir,  bool autoClaimIp,  bool enable,  String hostname,  String authKey,  String controlUrl,  bool ephemeral,  bool acceptRoutes,  String exitNode,  bool exitNodeAllowLanAccess,  TailscaleInbound inbound,  List<String> suffixes,  int? localProxyPort,  List<TailscaleTunnel> tunnels,  int colorIndex,  String interfaceName,  int? routingMark)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Tailscale() when $default != null:
-return $default(_that.id,_that.label,_that.outbound,_that.stateDir,_that.autoClaimIp,_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that.ephemeral,_that.acceptRoutes,_that.exitNode,_that.exitNodeAllowLanAccess,_that.inbound);case _:
+return $default(_that.id,_that.label,_that.outbound,_that.stateDir,_that.autoClaimIp,_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that.ephemeral,_that.acceptRoutes,_that.exitNode,_that.exitNodeAllowLanAccess,_that.inbound,_that.suffixes,_that.localProxyPort,_that.tunnels,_that.colorIndex,_that.interfaceName,_that.routingMark);case _:
   return orElse();
 
 }
@@ -4691,10 +4985,10 @@ return $default(_that.id,_that.label,_that.outbound,_that.stateDir,_that.autoCla
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String label,  String outbound,  String stateDir,  bool autoClaimIp,  bool enable,  String hostname,  String authKey,  String controlUrl,  bool ephemeral,  bool acceptRoutes,  String exitNode,  bool exitNodeAllowLanAccess,  TailscaleInbound inbound)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String label,  String outbound,  String stateDir,  bool autoClaimIp,  bool enable,  String hostname,  String authKey,  String controlUrl,  bool ephemeral,  bool acceptRoutes,  String exitNode,  bool exitNodeAllowLanAccess,  TailscaleInbound inbound,  List<String> suffixes,  int? localProxyPort,  List<TailscaleTunnel> tunnels,  int colorIndex,  String interfaceName,  int? routingMark)  $default,) {final _that = this;
 switch (_that) {
 case _Tailscale():
-return $default(_that.id,_that.label,_that.outbound,_that.stateDir,_that.autoClaimIp,_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that.ephemeral,_that.acceptRoutes,_that.exitNode,_that.exitNodeAllowLanAccess,_that.inbound);case _:
+return $default(_that.id,_that.label,_that.outbound,_that.stateDir,_that.autoClaimIp,_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that.ephemeral,_that.acceptRoutes,_that.exitNode,_that.exitNodeAllowLanAccess,_that.inbound,_that.suffixes,_that.localProxyPort,_that.tunnels,_that.colorIndex,_that.interfaceName,_that.routingMark);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4711,10 +5005,10 @@ return $default(_that.id,_that.label,_that.outbound,_that.stateDir,_that.autoCla
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String label,  String outbound,  String stateDir,  bool autoClaimIp,  bool enable,  String hostname,  String authKey,  String controlUrl,  bool ephemeral,  bool acceptRoutes,  String exitNode,  bool exitNodeAllowLanAccess,  TailscaleInbound inbound)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String label,  String outbound,  String stateDir,  bool autoClaimIp,  bool enable,  String hostname,  String authKey,  String controlUrl,  bool ephemeral,  bool acceptRoutes,  String exitNode,  bool exitNodeAllowLanAccess,  TailscaleInbound inbound,  List<String> suffixes,  int? localProxyPort,  List<TailscaleTunnel> tunnels,  int colorIndex,  String interfaceName,  int? routingMark)?  $default,) {final _that = this;
 switch (_that) {
 case _Tailscale() when $default != null:
-return $default(_that.id,_that.label,_that.outbound,_that.stateDir,_that.autoClaimIp,_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that.ephemeral,_that.acceptRoutes,_that.exitNode,_that.exitNodeAllowLanAccess,_that.inbound);case _:
+return $default(_that.id,_that.label,_that.outbound,_that.stateDir,_that.autoClaimIp,_that.enable,_that.hostname,_that.authKey,_that.controlUrl,_that.ephemeral,_that.acceptRoutes,_that.exitNode,_that.exitNodeAllowLanAccess,_that.inbound,_that.suffixes,_that.localProxyPort,_that.tunnels,_that.colorIndex,_that.interfaceName,_that.routingMark);case _:
   return null;
 
 }
@@ -4726,7 +5020,7 @@ return $default(_that.id,_that.label,_that.outbound,_that.stateDir,_that.autoCla
 @JsonSerializable()
 
 class _Tailscale implements Tailscale {
-  const _Tailscale({this.id = defaultTailscaleAccountId, this.label = '', this.outbound = tailscaleOutbound, this.stateDir = '', this.autoClaimIp = true, this.enable = false, this.hostname = '', this.authKey = '', this.controlUrl = '', this.ephemeral = false, this.acceptRoutes = false, this.exitNode = '', this.exitNodeAllowLanAccess = false, this.inbound = const TailscaleInbound()});
+  const _Tailscale({this.id = defaultTailscaleAccountId, this.label = '', this.outbound = tailscaleOutbound, this.stateDir = '', this.autoClaimIp = true, this.enable = false, this.hostname = '', this.authKey = '', this.controlUrl = '', this.ephemeral = false, this.acceptRoutes = false, this.exitNode = '', this.exitNodeAllowLanAccess = false, this.inbound = const TailscaleInbound(),  List<String> suffixes = const <String>[], this.localProxyPort,  List<TailscaleTunnel> tunnels = const <TailscaleTunnel>[], this.colorIndex = 0, this.interfaceName = '', this.routingMark}): _suffixes = suffixes,_tunnels = tunnels;
   factory _Tailscale.fromJson(Map<String, dynamic> json) => _$TailscaleFromJson(json);
 
 @override@JsonKey() final  String id;
@@ -4743,6 +5037,24 @@ class _Tailscale implements Tailscale {
 @override@JsonKey() final  String exitNode;
 @override@JsonKey() final  bool exitNodeAllowLanAccess;
 @override@JsonKey() final  TailscaleInbound inbound;
+ final  List<String> _suffixes;
+@override@JsonKey() List<String> get suffixes {
+  if (_suffixes is EqualUnmodifiableListView) return _suffixes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_suffixes);
+}
+
+@override final  int? localProxyPort;
+ final  List<TailscaleTunnel> _tunnels;
+@override@JsonKey() List<TailscaleTunnel> get tunnels {
+  if (_tunnels is EqualUnmodifiableListView) return _tunnels;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_tunnels);
+}
+
+@override@JsonKey() final  int colorIndex;
+@override@JsonKey() final  String interfaceName;
+@override final  int? routingMark;
 
 /// Create a copy of Tailscale
 /// with the given fields replaced by the non-null parameter values.
@@ -4757,18 +5069,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Tailscale&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.outbound, outbound) || other.outbound == outbound)&&(identical(other.stateDir, stateDir) || other.stateDir == stateDir)&&(identical(other.autoClaimIp, autoClaimIp) || other.autoClaimIp == autoClaimIp)&&(identical(other.enable, enable) || other.enable == enable)&&(identical(other.hostname, hostname) || other.hostname == hostname)&&(identical(other.authKey, authKey) || other.authKey == authKey)&&(identical(other.controlUrl, controlUrl) || other.controlUrl == controlUrl)&&(identical(other.ephemeral, ephemeral) || other.ephemeral == ephemeral)&&(identical(other.acceptRoutes, acceptRoutes) || other.acceptRoutes == acceptRoutes)&&(identical(other.exitNode, exitNode) || other.exitNode == exitNode)&&(identical(other.exitNodeAllowLanAccess, exitNodeAllowLanAccess) || other.exitNodeAllowLanAccess == exitNodeAllowLanAccess)&&(identical(other.inbound, inbound) || other.inbound == inbound));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Tailscale&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.outbound, outbound) || other.outbound == outbound)&&(identical(other.stateDir, stateDir) || other.stateDir == stateDir)&&(identical(other.autoClaimIp, autoClaimIp) || other.autoClaimIp == autoClaimIp)&&(identical(other.enable, enable) || other.enable == enable)&&(identical(other.hostname, hostname) || other.hostname == hostname)&&(identical(other.authKey, authKey) || other.authKey == authKey)&&(identical(other.controlUrl, controlUrl) || other.controlUrl == controlUrl)&&(identical(other.ephemeral, ephemeral) || other.ephemeral == ephemeral)&&(identical(other.acceptRoutes, acceptRoutes) || other.acceptRoutes == acceptRoutes)&&(identical(other.exitNode, exitNode) || other.exitNode == exitNode)&&(identical(other.exitNodeAllowLanAccess, exitNodeAllowLanAccess) || other.exitNodeAllowLanAccess == exitNodeAllowLanAccess)&&(identical(other.inbound, inbound) || other.inbound == inbound)&&const DeepCollectionEquality().equals(other.suffixes, _suffixes)&&(identical(other.localProxyPort, localProxyPort) || other.localProxyPort == localProxyPort)&&const DeepCollectionEquality().equals(other.tunnels, _tunnels)&&(identical(other.colorIndex, colorIndex) || other.colorIndex == colorIndex)&&(identical(other.interfaceName, interfaceName) || other.interfaceName == interfaceName)&&(identical(other.routingMark, routingMark) || other.routingMark == routingMark));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,label,outbound,stateDir,autoClaimIp,enable,hostname,authKey,controlUrl,ephemeral,acceptRoutes,exitNode,exitNodeAllowLanAccess,inbound);
+    return Object.hashAll([runtimeType,id,label,outbound,stateDir,autoClaimIp,enable,hostname,authKey,controlUrl,ephemeral,acceptRoutes,exitNode,exitNodeAllowLanAccess,inbound,const DeepCollectionEquality().hash(_suffixes),localProxyPort,const DeepCollectionEquality().hash(_tunnels),colorIndex,interfaceName,routingMark]);
 }
 
 @override
 String toString() {
-    return 'Tailscale(id: $id, label: $label, outbound: $outbound, stateDir: $stateDir, autoClaimIp: $autoClaimIp, enable: $enable, hostname: $hostname, authKey: $authKey, controlUrl: $controlUrl, ephemeral: $ephemeral, acceptRoutes: $acceptRoutes, exitNode: $exitNode, exitNodeAllowLanAccess: $exitNodeAllowLanAccess, inbound: $inbound)';
+    return 'Tailscale(id: $id, label: $label, outbound: $outbound, stateDir: $stateDir, autoClaimIp: $autoClaimIp, enable: $enable, hostname: $hostname, authKey: $authKey, controlUrl: $controlUrl, ephemeral: $ephemeral, acceptRoutes: $acceptRoutes, exitNode: $exitNode, exitNodeAllowLanAccess: $exitNodeAllowLanAccess, inbound: $inbound, suffixes: $suffixes, localProxyPort: $localProxyPort, tunnels: $tunnels, colorIndex: $colorIndex, interfaceName: $interfaceName, routingMark: $routingMark)';
 }
 
 
@@ -4779,7 +5091,7 @@ abstract mixin class _$TailscaleCopyWith<$Res> implements $TailscaleCopyWith<$Re
   factory _$TailscaleCopyWith(_Tailscale value, $Res Function(_Tailscale) _then) = __$TailscaleCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String label, String outbound, String stateDir, bool autoClaimIp, bool enable, String hostname, String authKey, String controlUrl, bool ephemeral, bool acceptRoutes, String exitNode, bool exitNodeAllowLanAccess, TailscaleInbound inbound
+ String id, String label, String outbound, String stateDir, bool autoClaimIp, bool enable, String hostname, String authKey, String controlUrl, bool ephemeral, bool acceptRoutes, String exitNode, bool exitNodeAllowLanAccess, TailscaleInbound inbound, List<String> suffixes, int? localProxyPort, List<TailscaleTunnel> tunnels, int colorIndex, String interfaceName, int? routingMark
 });
 
 
@@ -4796,7 +5108,7 @@ class __$TailscaleCopyWithImpl<$Res>
 
 /// Create a copy of Tailscale
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? label = null,Object? outbound = null,Object? stateDir = null,Object? autoClaimIp = null,Object? enable = null,Object? hostname = null,Object? authKey = null,Object? controlUrl = null,Object? ephemeral = null,Object? acceptRoutes = null,Object? exitNode = null,Object? exitNodeAllowLanAccess = null,Object? inbound = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? label = null,Object? outbound = null,Object? stateDir = null,Object? autoClaimIp = null,Object? enable = null,Object? hostname = null,Object? authKey = null,Object? controlUrl = null,Object? ephemeral = null,Object? acceptRoutes = null,Object? exitNode = null,Object? exitNodeAllowLanAccess = null,Object? inbound = null,Object? suffixes = null,Object? localProxyPort = freezed,Object? tunnels = null,Object? colorIndex = null,Object? interfaceName = null,Object? routingMark = freezed,}) {
   return _then(_Tailscale(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
@@ -4812,7 +5124,13 @@ as bool,acceptRoutes: null == acceptRoutes ? _self.acceptRoutes : acceptRoutes /
 as bool,exitNode: null == exitNode ? _self.exitNode : exitNode // ignore: cast_nullable_to_non_nullable
 as String,exitNodeAllowLanAccess: null == exitNodeAllowLanAccess ? _self.exitNodeAllowLanAccess : exitNodeAllowLanAccess // ignore: cast_nullable_to_non_nullable
 as bool,inbound: null == inbound ? _self.inbound : inbound // ignore: cast_nullable_to_non_nullable
-as TailscaleInbound,
+as TailscaleInbound,suffixes: null == suffixes ? _self._suffixes : suffixes // ignore: cast_nullable_to_non_nullable
+as List<String>,localProxyPort: freezed == localProxyPort ? _self.localProxyPort : localProxyPort // ignore: cast_nullable_to_non_nullable
+as int?,tunnels: null == tunnels ? _self._tunnels : tunnels // ignore: cast_nullable_to_non_nullable
+as List<TailscaleTunnel>,colorIndex: null == colorIndex ? _self.colorIndex : colorIndex // ignore: cast_nullable_to_non_nullable
+as int,interfaceName: null == interfaceName ? _self.interfaceName : interfaceName // ignore: cast_nullable_to_non_nullable
+as String,routingMark: freezed == routingMark ? _self.routingMark : routingMark // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

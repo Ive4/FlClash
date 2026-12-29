@@ -5529,4 +5529,221 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trayDisplaySpeedOnly => '速度のみ';
+
+  @override
+  String get tailscaleOverview => '概要';
+
+  @override
+  String get tailscaleTunnels => 'トンネル';
+
+  @override
+  String get tailscaleDiagnostics => '診断';
+
+  @override
+  String tailscaleConnectedSummary(int connected, int total) {
+    return '$connected/$total 接続済み';
+  }
+
+  @override
+  String tailscaleOnlinePeersSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'オンライン $count 台',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tailscaleActiveTunnelsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有効なトンネル $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tailscaleSuffixConflictTitle => 'ドメインサフィックスの重複';
+
+  @override
+  String tailscaleSuffixConflictDesc(String suffix) {
+    return 'サフィックス「$suffix」は他のアカウントと競合するため、ルーティングルールからスキップされます。';
+  }
+
+  @override
+  String get tailscaleSuffixDriftTitle => 'MagicDNS サフィックスの不一致';
+
+  @override
+  String tailscaleSuffixDriftDesc(String account, String expected) {
+    return '「$account」の MagicDNS サフィックスは $expected であり、設定済みのサフィックスと一致しません。';
+  }
+
+  @override
+  String get tailscaleFixSuffix => 'サフィックスを修正';
+
+  @override
+  String get tailscalePortConflictTitle => 'ローカルポートの競合';
+
+  @override
+  String tailscalePortConflictDesc(int port) {
+    return 'ポート $port はすでに割り当てられているため、リスナーまたはトンネルからスキップされます。';
+  }
+
+  @override
+  String get tailscaleDevBuildListenersNote => '開発ビルドではローカルリスナーやトンネルをバインドしません。';
+
+  @override
+  String get tailscaleSuffixes => 'ドメインサフィックス';
+
+  @override
+  String get tailscaleSuffixesHint => '例: corp.ts.net, internal.example.com';
+
+  @override
+  String get tailscaleSuffixInvalid => '有効なドメインサフィックスをカンマまたは改行区切りで入力してください。';
+
+  @override
+  String get tailscaleLocalProxyPort => 'ローカルプロキシポート';
+
+  @override
+  String get tailscaleLocalProxyPortHint =>
+      '任意: 127.0.0.1 の Mixed プロキシ (1024–65535)';
+
+  @override
+  String get tailscalePortInvalid => '1024 から 65535 のポートを入力してください。';
+
+  @override
+  String tailscalePortInUse(int port) {
+    return 'ポート $port は既に使用されています。';
+  }
+
+  @override
+  String get tailscaleAccentColor => 'アクセントカラー';
+
+  @override
+  String get tailscaleInterfaceName => 'インターフェース名';
+
+  @override
+  String get tailscaleRoutingMark => 'ルーティングマーク';
+
+  @override
+  String get tailscaleRoutingMarkInvalid => '正の整数を入力してください。';
+
+  @override
+  String get tailscaleOutboundInvalid => 'アウトバウンド名に空白や制御文字は使用できません。';
+
+  @override
+  String get tailscaleAllAccounts => 'すべてのアカウント';
+
+  @override
+  String get tailscaleOnlineOnly => 'オンラインのみ';
+
+  @override
+  String get tailscaleExitNodesOnly => '出口ノードのみ';
+
+  @override
+  String get tailscaleCopySsh => 'SSH コマンドをコピー';
+
+  @override
+  String get tailscaleForwardPort => 'ポートを転送';
+
+  @override
+  String get tailscaleNoMatchingDevices => '一致するデバイスがありません';
+
+  @override
+  String get tailscaleAddTunnel => 'トンネルを追加';
+
+  @override
+  String get tailscaleEditTunnel => 'トンネルを編集';
+
+  @override
+  String get tailscaleDeleteTunnel => 'トンネルを削除';
+
+  @override
+  String tailscaleDeleteTunnelConfirm(String name) {
+    return 'トンネル「$name」を削除しますか？';
+  }
+
+  @override
+  String get tailscaleNoTunnels => 'ローカルサービストンネルは設定されていません。';
+
+  @override
+  String get tailscaleTunnelName => 'トンネル名';
+
+  @override
+  String get tailscaleTunnelProtocol => 'プロトコル';
+
+  @override
+  String get tailscaleLocalPort => 'ローカルポート';
+
+  @override
+  String get tailscaleTargetHost => 'ターゲットホスト';
+
+  @override
+  String get tailscaleTargetPort => 'ターゲットポート';
+
+  @override
+  String get tailscaleCopyEndpoint => 'エンドポイントをコピー';
+
+  @override
+  String get tailscaleLocalProxies => 'ローカルプロキシ';
+
+  @override
+  String get tailscaleQuickSnippets => 'クイックスニペット';
+
+  @override
+  String get tailscalePacScript => 'PAC スクリプト';
+
+  @override
+  String get tailscaleSshConfig => 'SSH 設定';
+
+  @override
+  String get tailscaleShellEnv => 'シェルプロキシ環境変数';
+
+  @override
+  String get tailscaleDiagHostHint =>
+      'ホスト名、MagicDNS 名、または Tailscale IP（任意の :ポート）';
+
+  @override
+  String get tailscaleDiagRun => 'ルートをテスト';
+
+  @override
+  String get tailscaleDiagOwningAccount => '対象アカウント';
+
+  @override
+  String get tailscaleDiagMatchReason => '一致理由';
+
+  @override
+  String get tailscaleDiagUnmatched => '一致する tailnet ルートがありません';
+
+  @override
+  String get tailscaleDiagAmbiguous => '複数のアカウントにまたがり一致が曖昧です';
+
+  @override
+  String get tailscaleDiagMatchExactPeer => 'ピア完全一致';
+
+  @override
+  String get tailscaleDiagMatchSuffix => '設定サフィックス一致';
+
+  @override
+  String get tailscaleDiagMatchMagicDns => 'MagicDNS サフィックス一致';
+
+  @override
+  String get tailscaleDiagPeerVisible => 'アカウント内でピアを表示中';
+
+  @override
+  String get tailscaleDiagPeerNotFound => 'アクティブなピア一覧に見つかりません';
+
+  @override
+  String get tailscaleDiagPathProbe => '経路プローブ';
+
+  @override
+  String get tailscaleDiagPortProbe => 'ローカルポートプローブ';
+
+  @override
+  String get tailscaleDiagPortListening => '待受中';
+
+  @override
+  String get tailscaleDiagPortClosed => '閉じている';
 }

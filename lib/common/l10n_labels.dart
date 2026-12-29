@@ -12,6 +12,7 @@ extension PageLabelL10n on PageLabel {
       PageLabel.proxies => appLocalizations.proxies,
       PageLabel.profiles => appLocalizations.profiles,
       PageLabel.appProxy => appLocalizations.apps,
+      PageLabel.tailscale => appLocalizations.tailscale,
       PageLabel.tools => appLocalizations.tools,
       PageLabel.logs => appLocalizations.logs,
       PageLabel.requests => appLocalizations.requests,

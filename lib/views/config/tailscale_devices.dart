@@ -3,8 +3,12 @@ import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/tailscale/tailscale.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/tailscale/tailscale_identity.dart';
+import 'package:fl_clash/views/tailscale/tailscale_tunnel_sheet.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,7 +49,7 @@ class TailnetDevices extends ConsumerWidget {
     }
     final online = peers.where((p) => p.online).toList();
     final offline = peers.where((p) => !p.online).toList();
-    Widget row(MeshPeer peer) => _PeerItem(
+    Widget row(MeshPeer peer) => TailscalePeerItem(
       accountId: effectiveId,
       peer: peer,
       name: names[peer.id]!,
@@ -70,12 +74,14 @@ class TailnetDevices extends ConsumerWidget {
   }
 }
 
-class _PeerItem extends StatelessWidget {
-  const _PeerItem({
+class TailscalePeerItem extends StatelessWidget {
+  const TailscalePeerItem({
     required this.accountId,
     required this.peer,
     required this.name,
     required this.isExit,
+    this.accountName,
+    this.accountColorIndex,
     super.key,
   });
 
@@ -83,6 +89,8 @@ class _PeerItem extends StatelessWidget {
   final MeshPeer peer;
   final String name;
   final bool isExit;
+  final String? accountName;
+  final int? accountColorIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -95,10 +103,27 @@ class _PeerItem extends StatelessWidget {
         : peer.routes.isEmpty
         ? null
         : l.tailnetRouteCount(peer.routes.length);
+    final Widget? subtitle = accountName != null
+        ? Row(
+            spacing: 6,
+            children: [
+              TailscaleAccountDot(colorIndex: accountColorIndex ?? 0, size: 8),
+              Flexible(
+                child: Text(
+                  address == null ? accountName! : '$accountName · $address',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          )
+        : address == null
+        ? null
+        : Text(address);
     return ListItem(
       leading: const GlyphIcon(AppGlyphs.computer),
       title: Text(name),
-      subtitle: address == null ? null : Text(address),
+      subtitle: subtitle,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: infoSectionContentGap,
@@ -116,100 +141,153 @@ class _PeerItem extends StatelessWidget {
       onTap: () => unawaited(
         showNestedSheet<void>(
           context,
-          builder: (_) => _PeerSheet(accountId: accountId, id: peer.id),
+          builder: (_) => TailscalePeerSheet(accountId: accountId, id: peer.id),
         ),
       ),
     );
   }
 }
 
-class _PeerSheet extends ConsumerWidget {
-  const _PeerSheet({required this.accountId, required this.id});
+class TailscalePeerSheet extends ConsumerWidget {
+  const TailscalePeerSheet({
+    super.key,
+    required this.accountId,
+    required this.id,
+  });
 
   final String accountId;
   final String id;
 
+  Future<void> _forwardPort(
+    BuildContext context,
+    WidgetRef ref,
+    Tailscale account,
+    String targetHost,
+    String name,
+  ) async {
+    final accounts = ref.read(tailscalesSettingProvider);
+    final clashConfig = ref.read(patchClashConfigProvider);
+    final result = await showTailscaleTunnelSheet(
+      context,
+      accounts: accounts,
+      clashConfig: clashConfig,
+      initialAccountId: account.id,
+      initialTargetHost: targetHost.isEmpty ? null : targetHost,
+      initialName: name,
+    );
+    if (result == null || !context.mounted) return;
+    ref
+        .read(setupActionProvider.notifier)
+        .upsertTailscaleTunnel(result.accountId, result.tunnel);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
+    final l = context.appLocalizations;
     final status = ref.watch(tailnetStatusForProvider(accountId)).current;
     final peer = status?.peers.where((item) => item.id == id).firstOrNull;
     if (status == null || peer == null) {
       return DetailSheet(
-        title: appLocalizations.meshDevices,
-        child: Center(child: Text(appLocalizations.tailnetPeerGone)),
+        title: l.meshDevices,
+        child: Center(child: Text(l.tailnetPeerGone)),
       );
     }
+    final account = ref.watch(tailnetAccountProvider(accountId));
     final dnsName = peer.dnsName.endsWith('.')
         ? peer.dnsName.substring(0, peer.dnsName.length - 1)
         : peer.dnsName;
     final address = peer.addrs.firstOrNull;
     final name = status.nameOf(peer);
+    final targetHost = address == null
+        ? dnsName
+        : address.split('/').first.trim();
+    final hasActions = account != null;
+    final hasPing = peer.online && address != null;
     return DetailSheet(
       title: name,
       child: Builder(
         builder: (context) => SectionsView(
           children: [
             generateSection(
-              last: !peer.online || address == null,
+              last: !hasPing && !hasActions,
               items: [
                 DetailRow.text(
-                  title: appLocalizations.deviceName,
+                  title: l.deviceName,
                   value: name,
                   copyable: true,
                 ),
                 if (peer.exitOption || status.exitNode == id)
                   DetailRow.text(
-                    title: appLocalizations.exitNode,
+                    title: l.exitNode,
                     value: status.exitNode == id
-                        ? appLocalizations.tailnetCurrentExit
-                        : appLocalizations.tailnetExitOption,
+                        ? l.tailnetCurrentExit
+                        : l.tailnetExitOption,
                   ),
                 for (final item in peer.addrs)
-                  DetailRow.text(
-                    title: appLocalizations.address,
-                    value: item,
-                    copyable: true,
-                  ),
+                  DetailRow.text(title: l.address, value: item, copyable: true),
                 if (dnsName.isNotEmpty)
                   DetailRow.stacked(
-                    title: appLocalizations.domain,
+                    title: l.domain,
                     value: dnsName,
                     copyable: true,
                   ),
                 if (peer.os.isNotEmpty)
-                  DetailRow.text(
-                    title: appLocalizations.system,
-                    value: peer.os,
-                  ),
+                  DetailRow.text(title: l.system, value: peer.os),
                 if (peer.routes.isNotEmpty)
                   DetailRow.stacked(
-                    title: appLocalizations.subnetRoutes,
+                    title: l.subnetRoutes,
                     value: peer.routes.join('\n'),
                     copyable: true,
                   ),
                 if (!peer.online && peer.lastSeen > 0)
                   DetailRow.text(
-                    title: appLocalizations.status,
-                    value: appLocalizations.lastSeenAt(
-                      _time(peer.lastSeen).show,
-                    ),
+                    title: l.status,
+                    value: l.lastSeenAt(_time(peer.lastSeen).show),
                   ),
                 if (peer.keyExpiry > 0)
                   DetailRow.text(
-                    title: appLocalizations.keyExpiry,
+                    title: l.keyExpiry,
                     value: _time(peer.keyExpiry).show,
                   ),
               ],
             ),
-            if (peer.online && address != null)
+            if (hasPing)
               generateSection(
-                last: true,
+                last: !hasActions,
                 items: [
                   _PingItem(
                     address,
                     accountId: accountId,
                     key: ValueKey((accountId, address)),
+                  ),
+                ],
+              ),
+            if (hasActions)
+              generateSection(
+                last: true,
+                items: [
+                  ListItem(
+                    leading: const GlyphIcon(AppGlyphs.code),
+                    title: Text(l.tailscaleCopySsh),
+                    onTap: () {
+                      final mixedPort = ref.read(
+                        patchClashConfigProvider.select((s) => s.mixedPort),
+                      );
+                      final command = generatePeerSshCommand(
+                        account: account,
+                        peer: peer,
+                        status: status,
+                        fallbackMixedPort: mixedPort,
+                      );
+                      unawaited(dialogs.copy(command));
+                    },
+                  ),
+                  ListItem(
+                    leading: const GlyphIcon(AppGlyphs.swap),
+                    title: Text(l.tailscaleForwardPort),
+                    onTap: () => unawaited(
+                      _forwardPort(context, ref, account, targetHost, name),
+                    ),
                   ),
                 ],
               ),

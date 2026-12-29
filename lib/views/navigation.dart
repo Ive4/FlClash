@@ -54,6 +54,12 @@ class Navigation implements NavigationPort {
           builder: (_) => const AppProxyView(),
           modes: [NavigationItemMode.desktop],
         ),
+      NavigationItem(
+        glyph: AppGlyphs.connections,
+        label: PageLabel.tailscale,
+        builder: (_) => const TailscaleView(),
+        modes: [NavigationItemMode.desktop, NavigationItemMode.moreFull],
+      ),
       if (!capturing) requests,
       NavigationItem(
         glyph: AppGlyphs.resources,

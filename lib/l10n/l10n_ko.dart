@@ -5615,4 +5615,222 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trayDisplaySpeedOnly => '속도만';
+
+  @override
+  String get tailscaleOverview => '개요';
+
+  @override
+  String get tailscaleTunnels => '터널';
+
+  @override
+  String get tailscaleDiagnostics => '진단';
+
+  @override
+  String tailscaleConnectedSummary(int connected, int total) {
+    return '$connected/$total 연결됨';
+  }
+
+  @override
+  String tailscaleOnlinePeersSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '온라인 기기 $count대',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tailscaleActiveTunnelsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '활성 터널 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tailscaleSuffixConflictTitle => '도메인 접미사 중복';
+
+  @override
+  String tailscaleSuffixConflictDesc(String suffix) {
+    return '접미사 “$suffix”이(가) 다른 계정과 충돌하여 라우팅 규칙에서 제외됩니다.';
+  }
+
+  @override
+  String get tailscaleSuffixDriftTitle => 'MagicDNS 접미사 불일치';
+
+  @override
+  String tailscaleSuffixDriftDesc(String account, String expected) {
+    return '“$account”의 MagicDNS 접미사는 $expected이며, 설정된 접미사와 일치하지 않습니다.';
+  }
+
+  @override
+  String get tailscaleFixSuffix => '접미사 수정';
+
+  @override
+  String get tailscalePortConflictTitle => '로컬 포트 충돌';
+
+  @override
+  String tailscalePortConflictDesc(int port) {
+    return '포트 $port이(가) 이미 사용 중이므로 리스너 또는 터널에서 제외됩니다.';
+  }
+
+  @override
+  String get tailscaleDevBuildListenersNote =>
+      '개발 빌드에서는 로컬 리스너나 터널을 바인딩하지 않습니다.';
+
+  @override
+  String get tailscaleSuffixes => '도메인 접미사';
+
+  @override
+  String get tailscaleSuffixesHint => '예: corp.ts.net, internal.example.com';
+
+  @override
+  String get tailscaleSuffixInvalid => '쉼표 또는 줄바꿈으로 구분된 올바른 도메인 접미사를 입력하세요.';
+
+  @override
+  String get tailscaleLocalProxyPort => '로컬 프록시 포트';
+
+  @override
+  String get tailscaleLocalProxyPortHint =>
+      '선택 사항: 127.0.0.1 혼합 프록시 (1024–65535)';
+
+  @override
+  String get tailscalePortInvalid => '1024에서 65535 사이의 포트를 입력하세요.';
+
+  @override
+  String tailscalePortInUse(int port) {
+    return '포트 $port이(가) 이미 사용 중입니다.';
+  }
+
+  @override
+  String get tailscaleAccentColor => '강조 색상';
+
+  @override
+  String get tailscaleInterfaceName => '인터페이스 이름';
+
+  @override
+  String get tailscaleRoutingMark => '라우팅 마크';
+
+  @override
+  String get tailscaleRoutingMarkInvalid => '양의 정수를 입력하세요.';
+
+  @override
+  String get tailscaleOutboundInvalid => '아웃바운드 이름에는 공백이나 제어 문자를 포함할 수 없습니다.';
+
+  @override
+  String get tailscaleAllAccounts => '모든 계정';
+
+  @override
+  String get tailscaleOnlineOnly => '온라인만';
+
+  @override
+  String get tailscaleExitNodesOnly => '출구 노드만';
+
+  @override
+  String get tailscaleCopySsh => 'SSH 명령 복사';
+
+  @override
+  String get tailscaleForwardPort => '포트 전달';
+
+  @override
+  String get tailscaleNoMatchingDevices => '일치하는 기기가 없습니다';
+
+  @override
+  String get tailscaleAddTunnel => '터널 추가';
+
+  @override
+  String get tailscaleEditTunnel => '터널 편집';
+
+  @override
+  String get tailscaleDeleteTunnel => '터널 삭제';
+
+  @override
+  String tailscaleDeleteTunnelConfirm(String name) {
+    return '터널 “$name”을(를) 삭제할까요?';
+  }
+
+  @override
+  String get tailscaleNoTunnels => '설정된 로컬 서비스 터널이 없습니다.';
+
+  @override
+  String get tailscaleTunnelName => '터널 이름';
+
+  @override
+  String get tailscaleTunnelProtocol => '프로토콜';
+
+  @override
+  String get tailscaleLocalPort => '로컬 포트';
+
+  @override
+  String get tailscaleTargetHost => '대상 호스트';
+
+  @override
+  String get tailscaleTargetPort => '대상 포트';
+
+  @override
+  String get tailscaleCopyEndpoint => '주소 복사';
+
+  @override
+  String get tailscaleLocalProxies => '로컬 프록시';
+
+  @override
+  String get tailscaleQuickSnippets => '빠른 스니펫';
+
+  @override
+  String get tailscalePacScript => 'PAC 스크립트';
+
+  @override
+  String get tailscaleSshConfig => 'SSH 설정';
+
+  @override
+  String get tailscaleShellEnv => 'Shell 프록시 환경 변수';
+
+  @override
+  String get tailscaleDiagHostHint =>
+      '호스트 이름, MagicDNS 이름 또는 Tailscale IP(선택적 :포트)';
+
+  @override
+  String get tailscaleDiagRun => '경로 테스트';
+
+  @override
+  String get tailscaleDiagOwningAccount => '소유 계정';
+
+  @override
+  String get tailscaleDiagMatchReason => '일치 이유';
+
+  @override
+  String get tailscaleDiagUnmatched => '일치하는 tailnet 경로가 없습니다';
+
+  @override
+  String get tailscaleDiagAmbiguous => '여러 계정 간 일치 결과가 모호합니다';
+
+  @override
+  String get tailscaleDiagMatchExactPeer => '정확한 기기 일치';
+
+  @override
+  String get tailscaleDiagMatchSuffix => '설정된 접미사 일치';
+
+  @override
+  String get tailscaleDiagMatchMagicDns => 'MagicDNS 접미사 일치';
+
+  @override
+  String get tailscaleDiagPeerVisible => '계정에서 기기 표시됨';
+
+  @override
+  String get tailscaleDiagPeerNotFound => '활성 기기 목록에서 찾을 수 없습니다';
+
+  @override
+  String get tailscaleDiagPathProbe => '경로 탐색';
+
+  @override
+  String get tailscaleDiagPortProbe => '로컬 포트 탐색';
+
+  @override
+  String get tailscaleDiagPortListening => '수신 대기 중';
+
+  @override
+  String get tailscaleDiagPortClosed => '닫힘';
 }

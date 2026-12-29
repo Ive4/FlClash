@@ -426,7 +426,10 @@ void main() {
           ('me', 'work', true),
         ]) {
           await report('me', 'work', false);
-          await tester.tap(find.text(menu ? 'Exit node' : 'Sign out'));
+          final target = find.text(menu ? 'Exit node' : 'Sign out');
+          await tester.ensureVisible(target);
+          await tester.pumpAndSettle();
+          await tester.tap(target);
           await tester.pumpAndSettle();
           if (!allowed && node == 'me' && network == 'work') {
             events.add(const MeshStatus(state: MeshState.stopped));

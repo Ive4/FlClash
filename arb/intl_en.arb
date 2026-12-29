@@ -1911,5 +1911,130 @@
   "trayDisplayMode": "Menu bar display",
   "trayDisplayIconAndSpeed": "Icon and speed",
   "trayDisplayIconOnly": "Icon only",
-  "trayDisplaySpeedOnly": "Speed only"
+  "trayDisplaySpeedOnly": "Speed only",
+  "tailscaleOverview": "Overview",
+  "tailscaleTunnels": "Tunnels",
+  "tailscaleDiagnostics": "Diagnostics",
+  "tailscaleConnectedSummary": "{connected}/{total} connected",
+  "@tailscaleConnectedSummary": {
+    "placeholders": {
+      "connected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tailscaleOnlinePeersSummary": "{count, plural, =1{1 online peer} other{{count} online peers}}",
+  "@tailscaleOnlinePeersSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tailscaleActiveTunnelsSummary": "{count, plural, =1{1 active tunnel} other{{count} active tunnels}}",
+  "@tailscaleActiveTunnelsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tailscaleSuffixConflictTitle": "Overlapping domain suffixes",
+  "tailscaleSuffixConflictDesc": "Suffix “{suffix}” conflicts with another account and is skipped from routing rules.",
+  "@tailscaleSuffixConflictDesc": {
+    "placeholders": {
+      "suffix": {
+        "type": "String"
+      }
+    }
+  },
+  "tailscaleSuffixDriftTitle": "MagicDNS suffix mismatch",
+  "tailscaleSuffixDriftDesc": "“{account}” reports MagicDNS suffix {expected}, which does not match its configured suffixes.",
+  "@tailscaleSuffixDriftDesc": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "tailscaleFixSuffix": "Fix suffix",
+  "tailscalePortConflictTitle": "Local port conflict",
+  "tailscalePortConflictDesc": "Port {port} is already assigned and is skipped from listeners or tunnels.",
+  "@tailscalePortConflictDesc": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "tailscaleDevBuildListenersNote": "Developer builds do not bind local listeners or tunnels.",
+  "tailscaleSuffixes": "Domain suffixes",
+  "tailscaleSuffixesHint": "e.g. corp.ts.net, internal.example.com",
+  "tailscaleSuffixInvalid": "Enter valid domain suffixes separated by commas or new lines.",
+  "tailscaleLocalProxyPort": "Local proxy port",
+  "tailscaleLocalProxyPortHint": "Optional loopback mixed proxy on 127.0.0.1 (1024–65535)",
+  "tailscalePortInvalid": "Enter a port from 1024 to 65535.",
+  "tailscalePortInUse": "Port {port} is already in use.",
+  "@tailscalePortInUse": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "tailscaleAccentColor": "Accent color",
+  "tailscaleInterfaceName": "Interface name",
+  "tailscaleRoutingMark": "Routing mark",
+  "tailscaleRoutingMarkInvalid": "Enter a positive integer.",
+  "tailscaleOutboundInvalid": "Outbound name cannot contain whitespace or control characters.",
+  "tailscaleAllAccounts": "All accounts",
+  "tailscaleOnlineOnly": "Online only",
+  "tailscaleExitNodesOnly": "Exit nodes only",
+  "tailscaleCopySsh": "Copy SSH command",
+  "tailscaleForwardPort": "Forward port",
+  "tailscaleNoMatchingDevices": "No matching devices",
+  "tailscaleAddTunnel": "Add tunnel",
+  "tailscaleEditTunnel": "Edit tunnel",
+  "tailscaleDeleteTunnel": "Delete tunnel",
+  "tailscaleDeleteTunnelConfirm": "Delete tunnel “{name}”?",
+  "@tailscaleDeleteTunnelConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tailscaleNoTunnels": "No local service tunnels configured.",
+  "tailscaleTunnelName": "Tunnel name",
+  "tailscaleTunnelProtocol": "Protocol",
+  "tailscaleLocalPort": "Local port",
+  "tailscaleTargetHost": "Target host",
+  "tailscaleTargetPort": "Target port",
+  "tailscaleCopyEndpoint": "Copy endpoint",
+  "tailscaleLocalProxies": "Local proxies",
+  "tailscaleQuickSnippets": "Quick snippets",
+  "tailscalePacScript": "PAC script",
+  "tailscaleSshConfig": "SSH config",
+  "tailscaleShellEnv": "Shell proxy env",
+  "tailscaleDiagHostHint": "Hostname, MagicDNS name, or Tailscale IP (optional :port)",
+  "tailscaleDiagRun": "Test route",
+  "tailscaleDiagOwningAccount": "Owning account",
+  "tailscaleDiagMatchReason": "Match reason",
+  "tailscaleDiagUnmatched": "No matching tailnet route",
+  "tailscaleDiagAmbiguous": "Ambiguous match across multiple accounts",
+  "tailscaleDiagMatchExactPeer": "Exact peer match",
+  "tailscaleDiagMatchSuffix": "Configured suffix match",
+  "tailscaleDiagMatchMagicDns": "MagicDNS suffix match",
+  "tailscaleDiagPeerVisible": "Peer visible in account",
+  "tailscaleDiagPeerNotFound": "Peer not found in active peer list",
+  "tailscaleDiagPathProbe": "Path probe",
+  "tailscaleDiagPortProbe": "Local port probe",
+  "tailscaleDiagPortListening": "Listening",
+  "tailscaleDiagPortClosed": "Closed"
 }

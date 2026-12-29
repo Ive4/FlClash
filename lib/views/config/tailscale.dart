@@ -9,6 +9,13 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/widgets/tailnet_hero.dart';
+import 'package:fl_clash/views/tailscale/tailscale_devices_tab.dart';
+import 'package:fl_clash/views/tailscale/tailscale_diagnostics_tab.dart';
+import 'package:fl_clash/views/tailscale/tailscale_identity.dart';
+import 'package:fl_clash/views/tailscale/tailscale_overview_tab.dart';
+import 'package:fl_clash/views/tailscale/tailscale_routing_access.dart';
+import 'package:fl_clash/views/tailscale/tailscale_tunnel_sheet.dart';
+import 'package:fl_clash/views/tailscale/tailscale_tunnels_tab.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
@@ -30,7 +37,7 @@ bool _tunEnabled(WidgetRef ref, bool? isAndroid) =>
 Future<void> _updateTailscale(
   WidgetRef ref,
   String accountId,
-  Object Function(Tailscale) select,
+  Object? Function(Tailscale) select,
   Tailscale Function(Tailscale) update, {
   TailnetPick? pick,
 }) {
@@ -39,7 +46,7 @@ Future<void> _updateTailscale(
   return ref
       .read(setupActionProvider.notifier)
       .updateTailnet(
-        select,
+        (s) => select(s) ?? '',
         update,
         accountId: accountId,
         pick: pick,
@@ -190,179 +197,144 @@ Future<void> _confirmAndDelete(
 
 Future<void> _addAccount(BuildContext context, WidgetRef ref) async {
   final existing = ref.read(tailscalesSettingProvider);
+  final clashConfig = ref.read(patchClashConfigProvider);
   final created = await showFormSheet<Tailscale>(
     context: context,
     builder: (_) => _AddTailscaleAccountSheet(
-      existingIds: {for (final a in existing) a.id},
-      existingOutbounds: {for (final a in existing) a.effectiveOutbound},
+      existingAccounts: existing,
+      clashConfig: clashConfig,
     ),
   );
   if (created == null || !context.mounted) return;
   ref.read(tailscalesSettingProvider.notifier).addAccount(created);
 }
 
-class TailscaleEntry extends StatelessWidget {
-  const TailscaleEntry({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      title: Text(context.appLocalizations.tailscale),
-      leading: const GlyphIcon(AppGlyphs.computer),
-      widget: const TailscaleView(),
-    );
-  }
+Future<void> _addTunnel(BuildContext context, WidgetRef ref) async {
+  final accounts = ref.read(tailscalesSettingProvider);
+  if (accounts.isEmpty) return;
+  final clashConfig = ref.read(patchClashConfigProvider);
+  final result = await showTailscaleTunnelSheet(
+    context,
+    accounts: accounts,
+    clashConfig: clashConfig,
+  );
+  if (result == null || !context.mounted) return;
+  ref
+      .read(setupActionProvider.notifier)
+      .upsertTailscaleTunnel(result.accountId, result.tunnel);
 }
 
-class TailscaleView extends ConsumerWidget {
+class TailscaleView extends ConsumerStatefulWidget {
   const TailscaleView({super.key, this.isAndroid});
 
   final bool? isAndroid;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TailscaleView> createState() => _TailscaleViewState();
+}
+
+class _TailscaleViewState extends ConsumerState<TailscaleView> {
+  var _tab = TailscaleWorkbenchTab.overview;
+  var _searchQuery = '';
+
+  void _onTabChanged(TailscaleWorkbenchTab tab) {
+    if (tab == _tab) return;
+    setState(() {
+      _tab = tab;
+      if (tab != TailscaleWorkbenchTab.devices) {
+        _searchQuery = '';
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.appLocalizations;
-    final accounts = ref.watch(tailscalesSettingProvider);
-    final tun = _tunEnabled(ref, isAndroid);
-    final enabledCount = accounts.where((a) => a.enable).length;
-    final notes = [
-      if (!tun) l.meshTunOffNote,
-      if (enabledCount >= 2) l.tailscaleMultiRoutingNote,
-    ];
-    final footer = notes.isEmpty ? null : notes.join('\n');
-    return Scaffold(
-      title: l.tailscale,
-      iconActions: [
+    final hasAccounts = ref.watch(
+      tailscalesSettingProvider.select((list) => list.isNotEmpty),
+    );
+    final iconActions = switch (_tab) {
+      TailscaleWorkbenchTab.overview => [
         IconButtonData(
           glyph: AppGlyphs.addCircle,
           tooltip: l.tailscaleAddAccount,
           onPressed: () => unawaited(_addAccount(context, ref)),
         ),
       ],
-      body: SectionsView(
-        bottom: context.listInsets.margin,
-        children: [
-          generateSection(
-            title: l.tailscaleAccounts,
-            footer: footer,
-            last: true,
-            items: accounts.isEmpty
-                ? [
-                    ListItem(
-                      leading: const GlyphIcon(AppGlyphs.computer),
-                      title: Text(l.tailscaleNoAccounts),
-                      onTap: () => unawaited(_addAccount(context, ref)),
-                    ),
-                  ]
-                : [
-                    for (final account in accounts)
-                      _AccountRow(
-                        key: ValueKey(account.id),
-                        account: account,
-                        isAndroid: isAndroid,
-                      ),
-                  ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AccountRow extends ConsumerWidget {
-  const _AccountRow({super.key, required this.account, this.isAndroid});
-
-  final Tailscale account;
-  final bool? isAndroid;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.appLocalizations;
-    final phase = ref.watch(tailnetPhaseForProvider(account.id));
-    final status = ref.watch(tailnetStatusForProvider(account.id)).current;
-    final running = account.enable && status?.state == MeshState.running;
-    final subtitleParts = [
-      account.effectiveOutbound,
-      if (status != null && status.name.isNotEmpty) status.name,
-      if (account.enable) phase.label,
-    ];
-    void openSettings() => unawaited(
-      pushNestedPage<void>(
-        context,
-        TailscaleAccountView(accountId: account.id, isAndroid: isAndroid),
-      ),
-    );
-    return ContextMenuRegion(
-      menuItems: [
-        PopupMenuItem(
-          glyph: AppGlyphs.radar,
-          label: l.status,
-          onPressed: () => unawaited(
-            pushNestedPage<void>(context, TailnetView(accountId: account.id)),
-          ),
-        ),
-        PopupMenuItem(
-          glyph: AppGlyphs.settings,
-          label: l.settings,
-          onPressed: openSettings,
-        ),
-        if (running)
-          PopupMenuItem(
-            glyph: AppGlyphs.account,
-            label: l.signOut,
-            onPressed: () =>
-                unawaited(_confirmAndSignOut(context, ref, account.id)),
-          ),
-        PopupMenuItem(
-          danger: true,
-          glyph: AppGlyphs.delete,
-          label: l.delete,
-          onPressed: () => unawaited(_confirmAndDelete(context, ref, account)),
+      TailscaleWorkbenchTab.tunnels when hasAccounts => [
+        IconButtonData(
+          glyph: AppGlyphs.addCircle,
+          tooltip: l.tailscaleAddTunnel,
+          onPressed: () => unawaited(_addTunnel(context, ref)),
         ),
       ],
-      child: ListItem(
-        leading: _AccountLeading(
-          phase: phase,
-          ring: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+      _ => const <IconButtonData>[],
+    };
+    return Scaffold(
+      title: l.tailscale,
+      iconActions: iconActions,
+      searchState: _tab == TailscaleWorkbenchTab.devices
+          ? AppBarSearchState(
+              onSearch: (query) => setState(() => _searchQuery = query),
+            )
+          : null,
+      header: Padding(
+        padding: EdgeInsets.fromLTRB(
+          context.listInsets.margin,
+          segmentedControlOverhangY,
+          context.listInsets.margin,
+          segmentedControlOverhangY,
         ),
-        title: Text(account.displayName),
-        subtitle: Text(subtitleParts.join(' · ')),
-        trailing: Switch(
-          value: account.enable,
-          onChanged: (value) => unawaited(
-            _updateTailscale(
-              ref,
-              account.id,
-              (s) => s.enable,
-              (s) => s.copyWith(enable: value),
+        child: SegmentedControl<TailscaleWorkbenchTab>(
+          segments: [
+            (TailscaleWorkbenchTab.overview, l.tailscaleOverview),
+            (TailscaleWorkbenchTab.devices, l.meshDevices),
+            (TailscaleWorkbenchTab.tunnels, l.tailscaleTunnels),
+            (TailscaleWorkbenchTab.diagnostics, l.tailscaleDiagnostics),
+          ],
+          value: _tab,
+          onChanged: _onTabChanged,
+        ),
+      ),
+      body: Builder(
+        builder: (context) => switch (_tab) {
+          TailscaleWorkbenchTab.overview => TailscaleOverviewTab(
+            isAndroid: widget.isAndroid,
+            onAddAccount: () => unawaited(_addAccount(context, ref)),
+            onOpenAccount: (account) => unawaited(
+              pushNestedPage<void>(
+                context,
+                TailscaleAccountView(
+                  accountId: account.id,
+                  isAndroid: widget.isAndroid,
+                ),
+              ),
+            ),
+            onOpenStatus: (account) => unawaited(
+              pushNestedPage<void>(context, TailnetView(accountId: account.id)),
+            ),
+            onSignOut: (account) =>
+                unawaited(_confirmAndSignOut(context, ref, account.id)),
+            onDelete: (account) =>
+                unawaited(_confirmAndDelete(context, ref, account)),
+            onToggleEnable: (account, value) => unawaited(
+              _updateTailscale(
+                ref,
+                account.id,
+                (s) => s.enable,
+                (s) => s.copyWith(enable: value),
+              ),
             ),
           ),
-        ),
-        onTap: openSettings,
+          TailscaleWorkbenchTab.devices => TailscaleDevicesTab(
+            searchQuery: _searchQuery,
+          ),
+          TailscaleWorkbenchTab.tunnels => const TailscaleTunnelsTab(),
+          TailscaleWorkbenchTab.diagnostics => const TailscaleDiagnosticsTab(),
+        },
       ),
     );
   }
-}
-
-class _AccountLeading extends StatelessWidget {
-  const _AccountLeading({required this.phase, required this.ring});
-
-  final TailnetPhase phase;
-  final Color ring;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 28,
-    child: Stack(
-      clipBehavior: Clip.none,
-      children: [
-        const Center(child: GlyphIcon(AppGlyphs.computer)),
-        Positioned.fill(
-          child: TailnetBadge(phase: phase, ring: ring),
-        ),
-      ],
-    ),
-  );
 }
 
 class TailscaleAccountView extends ConsumerWidget {
@@ -455,6 +427,10 @@ class TailscaleAccountView extends ConsumerWidget {
                 update: (s, value) => s.copyWith(exitNodeAllowLanAccess: value),
               ),
             ],
+          ),
+          TailscaleRoutingAccessSection(
+            accountId: accountId,
+            onReconnectUpdate: _updateTailscale,
           ),
           _InboundPortsSection(accountId: accountId),
           generateSection(

@@ -5785,4 +5785,227 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trayDisplaySpeedOnly => 'Speed only';
+
+  @override
+  String get tailscaleOverview => 'Overview';
+
+  @override
+  String get tailscaleTunnels => 'Tunnels';
+
+  @override
+  String get tailscaleDiagnostics => 'Diagnostics';
+
+  @override
+  String tailscaleConnectedSummary(int connected, int total) {
+    return '$connected/$total connected';
+  }
+
+  @override
+  String tailscaleOnlinePeersSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count online peers',
+      one: '1 online peer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tailscaleActiveTunnelsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active tunnels',
+      one: '1 active tunnel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tailscaleSuffixConflictTitle => 'Overlapping domain suffixes';
+
+  @override
+  String tailscaleSuffixConflictDesc(String suffix) {
+    return 'Suffix “$suffix” conflicts with another account and is skipped from routing rules.';
+  }
+
+  @override
+  String get tailscaleSuffixDriftTitle => 'MagicDNS suffix mismatch';
+
+  @override
+  String tailscaleSuffixDriftDesc(String account, String expected) {
+    return '“$account” reports MagicDNS suffix $expected, which does not match its configured suffixes.';
+  }
+
+  @override
+  String get tailscaleFixSuffix => 'Fix suffix';
+
+  @override
+  String get tailscalePortConflictTitle => 'Local port conflict';
+
+  @override
+  String tailscalePortConflictDesc(int port) {
+    return 'Port $port is already assigned and is skipped from listeners or tunnels.';
+  }
+
+  @override
+  String get tailscaleDevBuildListenersNote =>
+      'Developer builds do not bind local listeners or tunnels.';
+
+  @override
+  String get tailscaleSuffixes => 'Domain suffixes';
+
+  @override
+  String get tailscaleSuffixesHint => 'e.g. corp.ts.net, internal.example.com';
+
+  @override
+  String get tailscaleSuffixInvalid =>
+      'Enter valid domain suffixes separated by commas or new lines.';
+
+  @override
+  String get tailscaleLocalProxyPort => 'Local proxy port';
+
+  @override
+  String get tailscaleLocalProxyPortHint =>
+      'Optional loopback mixed proxy on 127.0.0.1 (1024–65535)';
+
+  @override
+  String get tailscalePortInvalid => 'Enter a port from 1024 to 65535.';
+
+  @override
+  String tailscalePortInUse(int port) {
+    return 'Port $port is already in use.';
+  }
+
+  @override
+  String get tailscaleAccentColor => 'Accent color';
+
+  @override
+  String get tailscaleInterfaceName => 'Interface name';
+
+  @override
+  String get tailscaleRoutingMark => 'Routing mark';
+
+  @override
+  String get tailscaleRoutingMarkInvalid => 'Enter a positive integer.';
+
+  @override
+  String get tailscaleOutboundInvalid =>
+      'Outbound name cannot contain whitespace or control characters.';
+
+  @override
+  String get tailscaleAllAccounts => 'All accounts';
+
+  @override
+  String get tailscaleOnlineOnly => 'Online only';
+
+  @override
+  String get tailscaleExitNodesOnly => 'Exit nodes only';
+
+  @override
+  String get tailscaleCopySsh => 'Copy SSH command';
+
+  @override
+  String get tailscaleForwardPort => 'Forward port';
+
+  @override
+  String get tailscaleNoMatchingDevices => 'No matching devices';
+
+  @override
+  String get tailscaleAddTunnel => 'Add tunnel';
+
+  @override
+  String get tailscaleEditTunnel => 'Edit tunnel';
+
+  @override
+  String get tailscaleDeleteTunnel => 'Delete tunnel';
+
+  @override
+  String tailscaleDeleteTunnelConfirm(String name) {
+    return 'Delete tunnel “$name”?';
+  }
+
+  @override
+  String get tailscaleNoTunnels => 'No local service tunnels configured.';
+
+  @override
+  String get tailscaleTunnelName => 'Tunnel name';
+
+  @override
+  String get tailscaleTunnelProtocol => 'Protocol';
+
+  @override
+  String get tailscaleLocalPort => 'Local port';
+
+  @override
+  String get tailscaleTargetHost => 'Target host';
+
+  @override
+  String get tailscaleTargetPort => 'Target port';
+
+  @override
+  String get tailscaleCopyEndpoint => 'Copy endpoint';
+
+  @override
+  String get tailscaleLocalProxies => 'Local proxies';
+
+  @override
+  String get tailscaleQuickSnippets => 'Quick snippets';
+
+  @override
+  String get tailscalePacScript => 'PAC script';
+
+  @override
+  String get tailscaleSshConfig => 'SSH config';
+
+  @override
+  String get tailscaleShellEnv => 'Shell proxy env';
+
+  @override
+  String get tailscaleDiagHostHint =>
+      'Hostname, MagicDNS name, or Tailscale IP (optional :port)';
+
+  @override
+  String get tailscaleDiagRun => 'Test route';
+
+  @override
+  String get tailscaleDiagOwningAccount => 'Owning account';
+
+  @override
+  String get tailscaleDiagMatchReason => 'Match reason';
+
+  @override
+  String get tailscaleDiagUnmatched => 'No matching tailnet route';
+
+  @override
+  String get tailscaleDiagAmbiguous =>
+      'Ambiguous match across multiple accounts';
+
+  @override
+  String get tailscaleDiagMatchExactPeer => 'Exact peer match';
+
+  @override
+  String get tailscaleDiagMatchSuffix => 'Configured suffix match';
+
+  @override
+  String get tailscaleDiagMatchMagicDns => 'MagicDNS suffix match';
+
+  @override
+  String get tailscaleDiagPeerVisible => 'Peer visible in account';
+
+  @override
+  String get tailscaleDiagPeerNotFound => 'Peer not found in active peer list';
+
+  @override
+  String get tailscaleDiagPathProbe => 'Path probe';
+
+  @override
+  String get tailscaleDiagPortProbe => 'Local port probe';
+
+  @override
+  String get tailscaleDiagPortListening => 'Listening';
+
+  @override
+  String get tailscaleDiagPortClosed => 'Closed';
 }

@@ -47,6 +47,7 @@ void main() {
       PageLabel.proxies,
       PageLabel.profiles,
       PageLabel.appProxy,
+      PageLabel.tailscale,
       PageLabel.requests,
       PageLabel.logs,
       PageLabel.usage,
@@ -58,6 +59,7 @@ void main() {
       PageLabel.proxies,
       PageLabel.profiles,
       PageLabel.appProxy,
+      PageLabel.tailscale,
       PageLabel.logs,
       PageLabel.usage,
       PageLabel.tools,
@@ -74,6 +76,24 @@ void main() {
       expect(
         labelsFor(mode, isDesktop: false).contains(PageLabel.appProxy),
         isFalse,
+        reason: 'mobile host, $mode',
+      );
+    }
+  });
+
+  test('tailscale sits in the desktop sidebar and the mobile tools list', () {
+    for (final mode in NavigationItemMode.values) {
+      final expected =
+          mode == NavigationItemMode.desktop ||
+          mode == NavigationItemMode.moreFull;
+      expect(
+        labelsFor(mode).contains(PageLabel.tailscale),
+        expected,
+        reason: '$mode',
+      );
+      expect(
+        labelsFor(mode, isDesktop: false).contains(PageLabel.tailscale),
+        expected,
         reason: 'mobile host, $mode',
       );
     }

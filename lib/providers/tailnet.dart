@@ -76,7 +76,13 @@ extension TailnetNode on MeshStatus {
 
 extension TailnetConfig on Tailscale {
   (String, String, bool) get registration => (controlUrl, authKey, ephemeral);
-  Tailscale get withoutInbound => copyWith(inbound: const TailscaleInbound());
+  Tailscale get withoutInbound => copyWith(
+    inbound: const TailscaleInbound(),
+    suffixes: const <String>[],
+    localProxyPort: null,
+    tunnels: const <TailscaleTunnel>[],
+    colorIndex: 0,
+  );
   Tailscale get nodeSettings =>
       withoutInbound.copyWith(exitNode: '', label: '');
 }

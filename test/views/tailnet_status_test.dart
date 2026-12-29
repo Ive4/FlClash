@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/core/core.dart';
-import 'package:fl_clash/common/common.dart' show TailnetPhaseL10n;
-import 'package:fl_clash/enum/enum.dart' show CoreStatus, TailnetPhase;
+import 'package:fl_clash/enum/enum.dart' show CoreStatus;
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -203,21 +202,15 @@ void main() {
     );
   }
 
-  testWidgets('the settings entry opens the settings page', (tester) async {
+  testWidgets('the Tailscale view opens account settings and status', (
+    tester,
+  ) async {
     await pump(
       tester,
       const Size(390, 844),
       _connected,
-      view: const Align(
-        alignment: Alignment.topCenter,
-        child: TailscaleEntry(),
-      ),
+      view: const TailscaleView(isAndroid: true),
     );
-    for (final phase in TailnetPhase.values) {
-      expect(find.text(phase.label), findsNothing);
-    }
-    await tester.tap(find.text('Tailscale'));
-    await tester.pumpAndSettle();
     expect(find.byType(TailscaleView), findsOneWidget);
     await tester.tap(find.text(defaultTailscaleAccountId));
     await tester.pumpAndSettle();

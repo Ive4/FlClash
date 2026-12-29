@@ -17,7 +17,6 @@ import 'app_proxy/app_proxy_view.dart';
 import 'config/dns.dart';
 import 'config/mitm.dart';
 import 'config/network.dart';
-import 'config/tailscale.dart';
 import 'developer.dart';
 import 'disclaimer.dart';
 import 'theme.dart';
@@ -72,7 +71,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         const _DnsItem(),
         if (system.isDesktop) const AppProxyEntry(),
         if (system.isAndroid || system.isOhos) const _AccessItem(),
-        const TailscaleEntry(),
       ],
     );
   }

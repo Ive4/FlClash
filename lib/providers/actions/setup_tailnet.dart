@@ -178,6 +178,94 @@ mixin _SetupTailnet on _$SetupAction {
     });
   }
 
+  void updateTailscaleAccess(
+    String accountId,
+    Tailscale Function(Tailscale current) edit,
+  ) {
+    ref.read(tailscalesSettingProvider.notifier).updateAccount(accountId, (
+      current,
+    ) {
+      final next = edit(current);
+      return current.copyWith(
+        suffixes: next.suffixes,
+        localProxyPort: next.localProxyPort,
+        tunnels: next.tunnels,
+        colorIndex: next.colorIndex,
+      );
+    });
+  }
+
+  void upsertTailscaleTunnel(String accountId, TailscaleTunnel tunnel) {
+    updateTailscaleAccess(accountId, (current) {
+      final index = current.tunnels.indexWhere((t) => t.id == tunnel.id);
+      final nextTunnels = index < 0
+          ? [...current.tunnels, tunnel]
+          : [
+              for (final (i, item) in current.tunnels.indexed)
+                if (i == index) tunnel else item,
+            ];
+      return current.copyWith(tunnels: nextTunnels);
+    });
+  }
+
+  void removeTailscaleTunnel(String accountId, String tunnelId) {
+    updateTailscaleAccess(
+      accountId,
+      (current) => current.copyWith(
+        tunnels: [
+          for (final tunnel in current.tunnels)
+            if (tunnel.id != tunnelId) tunnel,
+        ],
+      ),
+    );
+  }
+
+  void toggleTailscaleTunnel(String accountId, String tunnelId, bool enable) {
+    updateTailscaleAccess(
+      accountId,
+      (current) => current.copyWith(
+        tunnels: [
+          for (final tunnel in current.tunnels)
+            if (tunnel.id == tunnelId)
+              tunnel.copyWith(enable: enable)
+            else
+              tunnel,
+        ],
+      ),
+    );
+  }
+
+  void fixTailscaleSuffixDrift(String accountId, String expectedSuffix) {
+    final normalized = normalizeTailscaleSuffix(expectedSuffix);
+    if (!isValidTailscaleSuffix(normalized)) return;
+    updateTailscaleAccess(accountId, (current) {
+      final isTsNet = normalized == 'ts.net' || normalized.endsWith('.ts.net');
+      final next = <String>[];
+      var replaced = false;
+      for (final raw in current.suffixes) {
+        final item = normalizeTailscaleSuffix(raw);
+        if (!isValidTailscaleSuffix(item)) continue;
+        if (item == normalized) {
+          if (!next.contains(normalized)) next.add(normalized);
+          replaced = true;
+          continue;
+        }
+        if (isTsNet && (item == 'ts.net' || item.endsWith('.ts.net'))) {
+          if (!replaced && !next.contains(normalized)) {
+            next.add(normalized);
+            replaced = true;
+          }
+          continue;
+        }
+        if (!next.contains(item)) next.add(item);
+      }
+      if (!replaced && !next.contains(normalized)) {
+        next.add(normalized);
+      }
+      return current.copyWith(suffixes: next);
+    });
+  }
+
   Future<bool> selectTailnetExit(MeshPeer? peer, {String? accountId}) async {
     final targetId = accountId ?? _primaryTailscaleId;
     final wanted = ref.read(tailnetAccountProvider(targetId));

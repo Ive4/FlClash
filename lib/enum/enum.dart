@@ -575,6 +575,7 @@ enum PageLabel {
   proxies,
   profiles,
   appProxy,
+  tailscale,
   tools,
   logs,
   requests,
@@ -582,6 +583,8 @@ enum PageLabel {
   dns,
   usage,
 }
+
+enum TailscaleWorkbenchTab { overview, devices, tunnels, diagnostics }
 
 enum RuleAction {
   DOMAIN('DOMAIN'),

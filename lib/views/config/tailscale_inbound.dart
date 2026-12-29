@@ -63,7 +63,6 @@ class _InboundPortsRow extends ConsumerWidget {
       keyboardType: TextInputType.phone,
       validator: (text) => switch (_parsePorts(text ?? '')) {
         null => l.tailnetInboundPortInvalid,
-        // TCP 1 is the node's PeerAPI; the Core refuses a table that lists it.
         final ports when !udp && ports.contains(1) =>
           l.tailnetInboundTcpReserved,
         _ => null,
@@ -77,7 +76,6 @@ class _InboundPortsRow extends ConsumerWidget {
             _select(current) != value) {
           return;
         }
-        // Not through _updateTailscale: the node stays up, so there is nothing to confirm.
         ref
             .read(tailscalesSettingProvider.notifier)
             .updateAccount(
@@ -113,6 +111,9 @@ String? _validateOutbound(
   AppLocalizations l,
 ) {
   final effective = raw.isEmpty ? _defaultOutboundFor(accountId) : raw;
+  if (!isDnsSafeTailscaleOutbound(effective)) {
+    return l.tailscaleOutboundInvalid;
+  }
   if (reservedTailscaleOutbounds.contains(effective.toUpperCase()) ||
       otherOutbounds.contains(effective)) {
     return l.tailscaleOutboundDuplicate;
@@ -120,16 +121,16 @@ String? _validateOutbound(
   return null;
 }
 
-enum _AccountField { id, outbound, controlUrl, hostname }
+enum _AccountField { id, outbound, controlUrl, hostname, suffixes, localPort }
 
 class _AddTailscaleAccountSheet extends StatefulWidget {
   const _AddTailscaleAccountSheet({
-    required this.existingIds,
-    required this.existingOutbounds,
+    required this.existingAccounts,
+    required this.clashConfig,
   });
 
-  final Set<String> existingIds;
-  final Set<String> existingOutbounds;
+  final List<Tailscale> existingAccounts;
+  final PatchClashConfig clashConfig;
 
   @override
   State<_AddTailscaleAccountSheet> createState() =>
@@ -143,10 +144,20 @@ class _AddTailscaleAccountSheetState extends State<_AddTailscaleAccountSheet> {
   final _controlUrlController = TextEditingController();
   final _hostnameController = TextEditingController();
   final _authKeyController = TextEditingController();
+  final _suffixesController = TextEditingController();
+  final _localPortController = TextEditingController();
   var _idTouched = false;
   var _outboundTouched = false;
   var _autoClaimIp = true;
   var _attempted = false;
+
+  Set<String> get _existingIds => {
+    for (final a in widget.existingAccounts) a.id,
+  };
+
+  Set<String> get _existingOutbounds => {
+    for (final a in widget.existingAccounts) a.effectiveOutbound,
+  };
 
   @override
   void dispose() {
@@ -156,6 +167,8 @@ class _AddTailscaleAccountSheetState extends State<_AddTailscaleAccountSheet> {
     _controlUrlController.dispose();
     _hostnameController.dispose();
     _authKeyController.dispose();
+    _suffixesController.dispose();
+    _localPortController.dispose();
     super.dispose();
   }
 
@@ -165,13 +178,13 @@ class _AddTailscaleAccountSheetState extends State<_AddTailscaleAccountSheet> {
     if (!tailscaleAccountIdPattern.hasMatch(id)) {
       return (field: _AccountField.id, message: l.tailscaleAccountIdInvalid);
     }
-    if (widget.existingIds.contains(id)) {
+    if (_existingIds.contains(id)) {
       return (field: _AccountField.id, message: l.tailscaleAccountIdDuplicate);
     }
     final outboundError = _validateOutbound(
       _outboundController.text.trim(),
       id,
-      widget.existingOutbounds,
+      _existingOutbounds,
       l,
     );
     if (outboundError != null) {
@@ -186,6 +199,27 @@ class _AddTailscaleAccountSheetState extends State<_AddTailscaleAccountSheet> {
     if (hostname.isNotEmpty) {
       final err = validateHost(hostname, l);
       if (err != null) return (field: _AccountField.hostname, message: err);
+    }
+    final suffixesText = _suffixesController.text.trim();
+    if (suffixesText.isNotEmpty) {
+      final err = validateTailscaleSuffixesForAccount(
+        suffixesText,
+        id,
+        widget.existingAccounts,
+        l,
+      );
+      if (err != null) return (field: _AccountField.suffixes, message: err);
+    }
+    final portText = _localPortController.text.trim();
+    if (portText.isNotEmpty) {
+      final err = validateTailscaleLocalProxyPort(
+        portText,
+        id,
+        widget.existingAccounts,
+        widget.clashConfig,
+        l,
+      );
+      if (err != null) return (field: _AccountField.localPort, message: err);
     }
     return null;
   }
@@ -223,6 +257,9 @@ class _AddTailscaleAccountSheetState extends State<_AddTailscaleAccountSheet> {
     }
     final id = _idController.text.trim();
     final rawOutbound = _outboundController.text.trim();
+    final suffixes =
+        parseTailscaleSuffixes(_suffixesController.text) ?? const [];
+    final localPort = parseTailscaleLocalProxyPort(_localPortController.text);
     Navigator.of(context).pop(
       Tailscale(
         id: id,
@@ -232,7 +269,142 @@ class _AddTailscaleAccountSheetState extends State<_AddTailscaleAccountSheet> {
         hostname: _hostnameController.text.trim(),
         authKey: _authKeyController.text.trim(),
         autoClaimIp: _autoClaimIp,
+        suffixes: suffixes,
+        localProxyPort: localPort != null && localPort >= 1024
+            ? localPort
+            : null,
+        colorIndex: widget.existingAccounts.length % tailscaleAccentCount,
       ),
+    );
+  }
+
+  Widget _buildIdentitySection(
+    AppLocalizations l,
+    ({_AccountField field, String message})? issue,
+  ) {
+    return generateSection(
+      items: [
+        FormRow(
+          title: l.tailscaleAccountName,
+          trailing: FormRowTextField(
+            controller: _nameController,
+            autofocus: true,
+            hintText: l.optional,
+            textInputAction: TextInputAction.next,
+            onChanged: _onNameChanged,
+          ),
+        ),
+        FormRow(
+          title: l.tailscaleAccountId,
+          invalid: issue?.field == _AccountField.id,
+          trailing: FormRowTextField(
+            controller: _idController,
+            hintText: l.tailscaleAccountIdHint,
+            autocorrect: false,
+            textInputAction: TextInputAction.next,
+            onChanged: _onIdChanged,
+          ),
+        ),
+        FormRow(
+          title: l.tailscaleOutboundName,
+          invalid: issue?.field == _AccountField.outbound,
+          trailing: FormRowTextField(
+            controller: _outboundController,
+            hintText: '$tailscaleOutbound-WORK',
+            autocorrect: false,
+            textInputAction: TextInputAction.next,
+            onChanged: (_) {
+              _outboundTouched = true;
+              if (_attempted) setState(() {});
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildConnectionSection(
+    AppLocalizations l,
+    ({_AccountField field, String message})? issue,
+  ) {
+    return generateSection(
+      footer: l.tailscaleAutoClaimIpDesc,
+      items: [
+        FormRow(
+          title: l.controlServer,
+          invalid: issue?.field == _AccountField.controlUrl,
+          trailing: FormRowTextField(
+            controller: _controlUrlController,
+            hintText: l.optionalUsesOfficialControl,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            textInputAction: TextInputAction.next,
+            onChanged: _refresh,
+          ),
+        ),
+        FormRow(
+          title: l.deviceName,
+          invalid: issue?.field == _AccountField.hostname,
+          trailing: FormRowTextField(
+            controller: _hostnameController,
+            hintText: l.optional,
+            autocorrect: false,
+            textInputAction: TextInputAction.next,
+            onChanged: _refresh,
+          ),
+        ),
+        FormRow(
+          title: l.authKey,
+          trailing: FormRowSecretTextField(
+            controller: _authKeyController,
+            hintText: l.optional,
+            textInputAction: TextInputAction.next,
+          ),
+        ),
+        FormRow(
+          title: l.tailscaleAutoClaimIp,
+          onPressed: () => setState(() => _autoClaimIp = !_autoClaimIp),
+          trailing: Switch(
+            value: _autoClaimIp,
+            onChanged: (value) => setState(() => _autoClaimIp = value),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAccessSection(
+    AppLocalizations l,
+    ({_AccountField field, String message})? issue,
+  ) {
+    return generateSection(
+      title: l.tailscaleSuffixes,
+      items: [
+        FormRow(
+          title: l.tailscaleSuffixes,
+          invalid: issue?.field == _AccountField.suffixes,
+          trailing: FormRowTextField(
+            controller: _suffixesController,
+            hintText: l.tailscaleSuffixesHint,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            textInputAction: TextInputAction.next,
+            onChanged: _refresh,
+          ),
+        ),
+        FormRow(
+          title: l.tailscaleLocalProxyPort,
+          invalid: issue?.field == _AccountField.localPort,
+          trailing: FormRowTextField(
+            controller: _localPortController,
+            hintText: l.tailscaleLocalProxyPortHint,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            onChanged: _refresh,
+            onFieldSubmitted: (_) => _submit(),
+          ),
+        ),
+      ],
     );
   }
 
@@ -245,90 +417,9 @@ class _AddTailscaleAccountSheetState extends State<_AddTailscaleAccountSheet> {
       onSave: _submit,
       error: issue?.message,
       children: [
-        generateSection(
-          items: [
-            FormRow(
-              title: l.tailscaleAccountName,
-              trailing: FormRowTextField(
-                controller: _nameController,
-                autofocus: true,
-                hintText: l.optional,
-                textInputAction: TextInputAction.next,
-                onChanged: _onNameChanged,
-              ),
-            ),
-            FormRow(
-              title: l.tailscaleAccountId,
-              invalid: issue?.field == _AccountField.id,
-              trailing: FormRowTextField(
-                controller: _idController,
-                hintText: l.tailscaleAccountIdHint,
-                autocorrect: false,
-                textInputAction: TextInputAction.next,
-                onChanged: _onIdChanged,
-              ),
-            ),
-            FormRow(
-              title: l.tailscaleOutboundName,
-              invalid: issue?.field == _AccountField.outbound,
-              trailing: FormRowTextField(
-                controller: _outboundController,
-                hintText: '$tailscaleOutbound-WORK',
-                autocorrect: false,
-                textInputAction: TextInputAction.next,
-                onChanged: (_) {
-                  _outboundTouched = true;
-                  if (_attempted) setState(() {});
-                },
-              ),
-            ),
-          ],
-        ),
-        generateSection(
-          footer: l.tailscaleAutoClaimIpDesc,
-          items: [
-            FormRow(
-              title: l.controlServer,
-              invalid: issue?.field == _AccountField.controlUrl,
-              trailing: FormRowTextField(
-                controller: _controlUrlController,
-                hintText: l.optionalUsesOfficialControl,
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                textInputAction: TextInputAction.next,
-                onChanged: _refresh,
-              ),
-            ),
-            FormRow(
-              title: l.deviceName,
-              invalid: issue?.field == _AccountField.hostname,
-              trailing: FormRowTextField(
-                controller: _hostnameController,
-                hintText: l.optional,
-                autocorrect: false,
-                textInputAction: TextInputAction.next,
-                onChanged: _refresh,
-              ),
-            ),
-            FormRow(
-              title: l.authKey,
-              trailing: FormRowSecretTextField(
-                controller: _authKeyController,
-                hintText: l.optional,
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => _submit(),
-              ),
-            ),
-            FormRow(
-              title: l.tailscaleAutoClaimIp,
-              onPressed: () => setState(() => _autoClaimIp = !_autoClaimIp),
-              trailing: Switch(
-                value: _autoClaimIp,
-                onChanged: (value) => setState(() => _autoClaimIp = value),
-              ),
-            ),
-          ],
-        ),
+        _buildIdentitySection(l, issue),
+        _buildConnectionSection(l, issue),
+        _buildAccessSection(l, issue),
       ],
     );
   }

@@ -586,6 +586,39 @@ const _$LiquidGlassModeEnumMap = {
   LiquidGlassMode.ultra: 'ultra',
 };
 
+_TailscaleTunnel _$TailscaleTunnelFromJson(Map<String, dynamic> json) =>
+    _TailscaleTunnel(
+      id: json['id'] as String,
+      name: json['name'] as String? ?? '',
+      network:
+          $enumDecodeNullable(
+            _$TailscaleTunnelNetworkEnumMap,
+            json['network'],
+          ) ??
+          TailscaleTunnelNetwork.tcp,
+      localPort: (json['localPort'] as num).toInt(),
+      targetHost: json['targetHost'] as String,
+      targetPort: (json['targetPort'] as num).toInt(),
+      enable: json['enable'] as bool? ?? true,
+    );
+
+Map<String, dynamic> _$TailscaleTunnelToJson(_TailscaleTunnel instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'network': _$TailscaleTunnelNetworkEnumMap[instance.network]!,
+      'localPort': instance.localPort,
+      'targetHost': instance.targetHost,
+      'targetPort': instance.targetPort,
+      'enable': instance.enable,
+    };
+
+const _$TailscaleTunnelNetworkEnumMap = {
+  TailscaleTunnelNetwork.tcp: 'tcp',
+  TailscaleTunnelNetwork.udp: 'udp',
+  TailscaleTunnelNetwork.tcpUdp: 'tcpUdp',
+};
+
 _TailscaleInbound _$TailscaleInboundFromJson(Map<String, dynamic> json) =>
     _TailscaleInbound(
       tcp:
@@ -620,6 +653,18 @@ _Tailscale _$TailscaleFromJson(Map<String, dynamic> json) => _Tailscale(
   inbound: json['inbound'] == null
       ? const TailscaleInbound()
       : TailscaleInbound.fromJson(json['inbound'] as Map<String, dynamic>),
+  suffixes:
+      (json['suffixes'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
+  localProxyPort: (json['localProxyPort'] as num?)?.toInt(),
+  tunnels:
+      (json['tunnels'] as List<dynamic>?)
+          ?.map((e) => TailscaleTunnel.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <TailscaleTunnel>[],
+  colorIndex: (json['colorIndex'] as num?)?.toInt() ?? 0,
+  interfaceName: json['interfaceName'] as String? ?? '',
+  routingMark: (json['routingMark'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$TailscaleToJson(_Tailscale instance) =>
@@ -638,6 +683,12 @@ Map<String, dynamic> _$TailscaleToJson(_Tailscale instance) =>
       'exitNode': instance.exitNode,
       'exitNodeAllowLanAccess': instance.exitNodeAllowLanAccess,
       'inbound': instance.inbound,
+      'suffixes': instance.suffixes,
+      'localProxyPort': instance.localProxyPort,
+      'tunnels': instance.tunnels,
+      'colorIndex': instance.colorIndex,
+      'interfaceName': instance.interfaceName,
+      'routingMark': instance.routingMark,
     };
 
 _Config _$ConfigFromJson(Map<String, dynamic> json) => _Config(

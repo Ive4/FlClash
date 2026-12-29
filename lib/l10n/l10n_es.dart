@@ -5843,4 +5843,231 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trayDisplaySpeedOnly => 'Solo velocidad';
+
+  @override
+  String get tailscaleOverview => 'Resumen';
+
+  @override
+  String get tailscaleTunnels => 'Túneles';
+
+  @override
+  String get tailscaleDiagnostics => 'Diagnóstico';
+
+  @override
+  String tailscaleConnectedSummary(int connected, int total) {
+    return '$connected/$total conectados';
+  }
+
+  @override
+  String tailscaleOnlinePeersSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dispositivos en línea',
+      one: '1 dispositivo en línea',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tailscaleActiveTunnelsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count túneles activos',
+      one: '1 túnel activo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tailscaleSuffixConflictTitle => 'Sufijos de dominio superpuestos';
+
+  @override
+  String tailscaleSuffixConflictDesc(String suffix) {
+    return 'El sufijo “$suffix” entra en conflicto con otra cuenta y se omite de las reglas de enrutamiento.';
+  }
+
+  @override
+  String get tailscaleSuffixDriftTitle => 'Sufijo MagicDNS no coincide';
+
+  @override
+  String tailscaleSuffixDriftDesc(String account, String expected) {
+    return '“$account” reporta el sufijo MagicDNS $expected, que no coincide con los sufijos configurados.';
+  }
+
+  @override
+  String get tailscaleFixSuffix => 'Corregir sufijo';
+
+  @override
+  String get tailscalePortConflictTitle => 'Conflicto de puerto local';
+
+  @override
+  String tailscalePortConflictDesc(int port) {
+    return 'El puerto $port ya está asignado y se omite de los listeners o túneles.';
+  }
+
+  @override
+  String get tailscaleDevBuildListenersNote =>
+      'Las compilaciones de desarrollo no enlazan listeners ni túneles locales.';
+
+  @override
+  String get tailscaleSuffixes => 'Sufijos de dominio';
+
+  @override
+  String get tailscaleSuffixesHint =>
+      'p. ej. corp.ts.net, internal.example.com';
+
+  @override
+  String get tailscaleSuffixInvalid =>
+      'Introduce sufijos de dominio válidos separados por comas o saltos de línea.';
+
+  @override
+  String get tailscaleLocalProxyPort => 'Puerto de proxy local';
+
+  @override
+  String get tailscaleLocalProxyPortHint =>
+      'Opcional: proxy mixto local en 127.0.0.1 (1024–65535)';
+
+  @override
+  String get tailscalePortInvalid => 'Introduce un puerto entre 1024 y 65535.';
+
+  @override
+  String tailscalePortInUse(int port) {
+    return 'El puerto $port ya está en uso.';
+  }
+
+  @override
+  String get tailscaleAccentColor => 'Color de acento';
+
+  @override
+  String get tailscaleInterfaceName => 'Nombre de interfaz';
+
+  @override
+  String get tailscaleRoutingMark => 'Marca de enrutamiento';
+
+  @override
+  String get tailscaleRoutingMarkInvalid => 'Introduce un entero positivo.';
+
+  @override
+  String get tailscaleOutboundInvalid =>
+      'El nombre de salida no puede contener espacios ni caracteres de control.';
+
+  @override
+  String get tailscaleAllAccounts => 'Todas las cuentas';
+
+  @override
+  String get tailscaleOnlineOnly => 'Solo en línea';
+
+  @override
+  String get tailscaleExitNodesOnly => 'Solo nodos de salida';
+
+  @override
+  String get tailscaleCopySsh => 'Copiar comando SSH';
+
+  @override
+  String get tailscaleForwardPort => 'Reenviar puerto';
+
+  @override
+  String get tailscaleNoMatchingDevices => 'No hay dispositivos coincidentes';
+
+  @override
+  String get tailscaleAddTunnel => 'Añadir túnel';
+
+  @override
+  String get tailscaleEditTunnel => 'Editar túnel';
+
+  @override
+  String get tailscaleDeleteTunnel => 'Eliminar túnel';
+
+  @override
+  String tailscaleDeleteTunnelConfirm(String name) {
+    return '¿Eliminar el túnel “$name”?';
+  }
+
+  @override
+  String get tailscaleNoTunnels =>
+      'No hay túneles de servicio local configurados.';
+
+  @override
+  String get tailscaleTunnelName => 'Nombre del túnel';
+
+  @override
+  String get tailscaleTunnelProtocol => 'Protocolo';
+
+  @override
+  String get tailscaleLocalPort => 'Puerto local';
+
+  @override
+  String get tailscaleTargetHost => 'Host de destino';
+
+  @override
+  String get tailscaleTargetPort => 'Puerto de destino';
+
+  @override
+  String get tailscaleCopyEndpoint => 'Copiar dirección';
+
+  @override
+  String get tailscaleLocalProxies => 'Proxies locales';
+
+  @override
+  String get tailscaleQuickSnippets => 'Fragmentos rápidos';
+
+  @override
+  String get tailscalePacScript => 'Script PAC';
+
+  @override
+  String get tailscaleSshConfig => 'Configuración SSH';
+
+  @override
+  String get tailscaleShellEnv => 'Entorno proxy de shell';
+
+  @override
+  String get tailscaleDiagHostHint =>
+      'Nombre de host, MagicDNS o IP de Tailscale (:puerto opcional)';
+
+  @override
+  String get tailscaleDiagRun => 'Probar ruta';
+
+  @override
+  String get tailscaleDiagOwningAccount => 'Cuenta propietaria';
+
+  @override
+  String get tailscaleDiagMatchReason => 'Motivo de coincidencia';
+
+  @override
+  String get tailscaleDiagUnmatched => 'Ninguna ruta de tailnet coincide';
+
+  @override
+  String get tailscaleDiagAmbiguous =>
+      'Coincidencia ambigua entre varias cuentas';
+
+  @override
+  String get tailscaleDiagMatchExactPeer =>
+      'Coincidencia exacta de dispositivo';
+
+  @override
+  String get tailscaleDiagMatchSuffix => 'Coincidencia de sufijo configurado';
+
+  @override
+  String get tailscaleDiagMatchMagicDns => 'Coincidencia de sufijo MagicDNS';
+
+  @override
+  String get tailscaleDiagPeerVisible => 'Dispositivo visible en la cuenta';
+
+  @override
+  String get tailscaleDiagPeerNotFound =>
+      'Dispositivo no encontrado en la lista activa';
+
+  @override
+  String get tailscaleDiagPathProbe => 'Prueba de ruta';
+
+  @override
+  String get tailscaleDiagPortProbe => 'Prueba de puerto local';
+
+  @override
+  String get tailscaleDiagPortListening => 'Escuchando';
+
+  @override
+  String get tailscaleDiagPortClosed => 'Cerrado';
 }

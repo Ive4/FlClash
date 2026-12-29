@@ -5,6 +5,7 @@ import 'package:fl_clash/common/mitm_module_file.dart';
 import 'package:fl_clash/common/mitm_network.dart';
 import 'package:fl_clash/common/path.dart';
 import 'package:fl_clash/common/string.dart';
+import 'package:fl_clash/common/tailscale/tailscale_routing.dart';
 import 'package:fl_clash/common/task.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -265,7 +266,8 @@ List<PatchEntry> recipePatchOf(PatchInputs data) {
       ),
     ..._dnsAndNtpEntries(data),
     ..._ruleEntries(data),
-    ..._meshEntries(data),
+    ..._meshEntries(data, os),
+    ..._tailscaleAccessEntries(data),
   ];
 }
 
@@ -458,10 +460,42 @@ Iterable<PatchEntry> _dnsAndNtpEntries(PatchInputs data) {
       nested: DnsOverrideKey.fallbackFilterSection,
     ),
     if (data.appendSystemDns && replacesServers) append,
+    ..._tailscaleDnsEntries(data),
     ..._overrideEntries(
       'ntp',
       overrides.ntp.overrideJson(overrides.ntpOverrideKeys),
     ),
+  ];
+}
+
+Set<String> _blockedTailscaleSuffixes(List<Tailscale> accounts) {
+  final blocked = <String>{};
+  for (final conflict in detectTailscaleSuffixConflicts(accounts)) {
+    blocked.add(conflict.suffix);
+    if (conflict.relatedSuffix case final related?) {
+      blocked.add(related);
+    }
+  }
+  return blocked;
+}
+
+Iterable<PatchEntry> _tailscaleDnsEntries(PatchInputs data) {
+  final accounts = data.resolvedTailscales;
+  final blocked = _blockedTailscaleSuffixes(accounts);
+  final policy = <String, Object?>{};
+  for (final account in accounts) {
+    if (!account.enable) continue;
+    final outbound = account.effectiveOutbound;
+    if (!isDnsSafeTailscaleOutbound(outbound)) continue;
+    for (final raw in account.suffixes) {
+      final suffix = normalizeTailscaleSuffix(raw);
+      if (!isValidTailscaleSuffix(suffix) || blocked.contains(suffix)) continue;
+      policy['+.$suffix'] = 'ts://$outbound';
+    }
+  }
+  return [
+    if (policy.isNotEmpty)
+      PatchEntry.merge(['dns', 'nameserver-policy'], policy),
   ];
 }
 
@@ -506,16 +540,30 @@ Iterable<PatchEntry> _ruleEntries(PatchInputs data) {
         !declaredOutbounds.contains(target);
   }
 
+  final blockedSuffixes = _blockedTailscaleSuffixes(accounts);
+  final seenSuffixes = <String>{};
+  final suffixRules = <Object>[
+    for (final account in accounts)
+      if (account.enable)
+        for (final raw in account.suffixes)
+          if (normalizeTailscaleSuffix(raw) case final suffix
+              when isValidTailscaleSuffix(suffix) &&
+                  !blockedSuffixes.contains(suffix) &&
+                  seenSuffixes.add(suffix))
+            'DOMAIN-SUFFIX,$suffix,${account.effectiveOutbound}',
+  ];
+
   final rules = [
     for (final rule in data.addedRules)
       if (keepsRule(rule)) _ruleItem(rule, data.exitTargets),
+    ...suffixRules,
   ];
   return [
     if (rules.isNotEmpty) PatchEntry.prepend(['rules'], rules),
   ];
 }
 
-Iterable<PatchEntry> _meshEntries(PatchInputs data) {
+Iterable<PatchEntry> _meshEntries(PatchInputs data, String os) {
   final enabled = [
     for (final account in data.resolvedTailscales)
       if (account.enable) account,
@@ -531,7 +579,7 @@ Iterable<PatchEntry> _meshEntries(PatchInputs data) {
     return [
       PatchEntry.replace(
         ['mesh'],
-        {'tailscale': account.coreJson(dialerProxy: dialer)},
+        {'tailscale': account.coreJson(dialerProxy: dialer, os: os)},
       ),
     ];
   }
@@ -543,9 +591,72 @@ Iterable<PatchEntry> _meshEntries(PatchInputs data) {
           for (final account in enabled)
             account.tailnetEntryJson(
               dialerProxy: data.overrides.dialerProxyFor(account.id),
+              os: os,
             ),
         ],
       },
     ),
+  ];
+}
+
+Iterable<PatchEntry> _tailscaleAccessEntries(PatchInputs data) {
+  final accounts = data.resolvedTailscales;
+  final conflictingPorts = {
+    for (final conflict in detectTailscalePortConflicts(
+      accounts,
+      data.patchConfig,
+    ))
+      conflict.port,
+  };
+  final listeners = <Object?>[];
+  final tunnels = <Object?>[];
+  for (final account in accounts) {
+    if (!account.enable) continue;
+    final outbound = account.effectiveOutbound;
+    final proxyPort = account.localProxyPort;
+    if (proxyPort != null &&
+        proxyPort >= 1 &&
+        proxyPort <= 65535 &&
+        !conflictingPorts.contains(proxyPort)) {
+      listeners.add({
+        'name': 'tailscale-proxy-${account.id}',
+        'type': 'mixed',
+        'listen': '127.0.0.1',
+        'port': proxyPort,
+        'proxy': outbound,
+      });
+    }
+    for (final tunnel in account.tunnels) {
+      if (!tunnel.enable) continue;
+      final localPort = tunnel.localPort;
+      final targetPort = tunnel.targetPort;
+      final rawHost = tunnel.targetHost.trim();
+      if (rawHost.isEmpty ||
+          localPort < 1 ||
+          localPort > 65535 ||
+          targetPort < 1 ||
+          targetPort > 65535 ||
+          conflictingPorts.contains(localPort)) {
+        continue;
+      }
+      final targetHost = rawHost.contains(':') && !rawHost.startsWith('[')
+          ? '[$rawHost]'
+          : rawHost;
+      final networks = switch (tunnel.network) {
+        TailscaleTunnelNetwork.tcp => const ['tcp'],
+        TailscaleTunnelNetwork.udp => const ['udp'],
+        TailscaleTunnelNetwork.tcpUdp => const ['tcp', 'udp'],
+      };
+      tunnels.add({
+        'network': networks,
+        'address': '127.0.0.1:$localPort',
+        'target': '$targetHost:$targetPort',
+        'proxy': outbound,
+      });
+    }
+  }
+  return [
+    if (listeners.isNotEmpty) PatchEntry.append(['listeners'], listeners),
+    if (tunnels.isNotEmpty) PatchEntry.append(['tunnels'], tunnels),
   ];
 }
