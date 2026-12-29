@@ -24,12 +24,16 @@ struct Tray {
 // platform thread; one that is not is refused rather than sent across.
 pub fn show(content: TrayContent) -> Result<Option<String>, String> {
     let mtm = MainThreadMarker::new().ok_or("called off the main thread")?;
-    let image = status::image(&content.image).ok_or_else(|| {
-        format!(
-            "none of the {} icon images decoded",
-            content.image.pngs.len()
-        )
-    })?;
+    let image = if content.image.size == 0 {
+        None
+    } else {
+        Some(status::image(&content.image).ok_or_else(|| {
+            format!(
+                "none of the {} icon images decoded",
+                content.image.pngs.len()
+            )
+        })?)
+    };
     TRAY.with(|cell| {
         let mut slot = cell
             .try_borrow_mut()
@@ -41,7 +45,8 @@ pub fn show(content: TrayContent) -> Result<Option<String>, String> {
                 menu: None,
             }),
         };
-        tray.status.set_image(&image, content.image.placement);
+        tray.status
+            .set_image(image.as_deref(), content.image.placement);
         tray.status.set_title(&content.title);
         tray.menu = Some(TrayMenu::new(mtm, &content.menu, true));
         Ok(None)

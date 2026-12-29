@@ -5463,4 +5463,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get showTrayIcon => '显示任务栏图标';
+
+  @override
+  String get trayDisplayMode => '状态栏显示';
+
+  @override
+  String get trayDisplayIconAndSpeed => '图标和网速';
+
+  @override
+  String get trayDisplayIconOnly => '仅图标';
+
+  @override
+  String get trayDisplaySpeedOnly => '仅网速';
 }

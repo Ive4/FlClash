@@ -45,6 +45,15 @@ enum GroupName { GLOBAL }
 
 enum TrafficFeed { off, everySecond, changesOnly }
 
+enum TrayDisplayMode {
+  iconAndSpeed,
+  iconOnly,
+  speedOnly;
+
+  bool get showIcon => this != speedOnly;
+  bool get showSpeed => this != iconOnly;
+}
+
 /// Why a dial failed, spelled as the Core sends it. `handshake`: the path to the
 /// target opened but the exchange over it failed.
 enum ConnectionFailureKind {

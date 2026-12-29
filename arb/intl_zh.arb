@@ -1667,5 +1667,9 @@
   "appProxyUdpDisabled": "禁用 UDP",
   "updateAllProfiles": "更新全部配置",
   "tray": "任务栏与托盘",
-  "showTrayIcon": "显示任务栏图标"
+  "showTrayIcon": "显示任务栏图标",
+  "trayDisplayMode": "状态栏显示",
+  "trayDisplayIconAndSpeed": "图标和网速",
+  "trayDisplayIconOnly": "仅图标",
+  "trayDisplaySpeedOnly": "仅网速"
 }

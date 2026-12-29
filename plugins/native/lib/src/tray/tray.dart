@@ -243,7 +243,16 @@ final class Tray {
     ]);
   }
 
-  Future<TrayImage> _resolveImage(TrayIcon icon) async {
+  Future<TrayImage> _resolveImage(TrayIcon? icon) async {
+    if (icon == null) {
+      return const TrayImage(
+        path: '',
+        pngs: [],
+        template: false,
+        size: 0,
+        placement: TrayIconPlacement.leading,
+      );
+    }
     final isMacOS = defaultTargetPlatform == TargetPlatform.macOS;
     return TrayImage(
       path: switch (defaultTargetPlatform) {

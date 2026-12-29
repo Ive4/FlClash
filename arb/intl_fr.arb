@@ -1667,5 +1667,9 @@
   "appProxyUdpDisabled": "Sans UDP",
   "updateAllProfiles": "Mettre à jour tous les profils",
   "tray": "Barre d'état",
-  "showTrayIcon": "Afficher l'icône dans la barre"
+  "showTrayIcon": "Afficher l'icône dans la barre",
+  "trayDisplayMode": "Affichage dans la barre",
+  "trayDisplayIconAndSpeed": "Icône et débit",
+  "trayDisplayIconOnly": "Icône uniquement",
+  "trayDisplaySpeedOnly": "Débit uniquement"
 }

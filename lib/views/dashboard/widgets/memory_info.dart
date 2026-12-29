@@ -1,9 +1,10 @@
+import 'dart:async' show unawaited;
 import 'dart:collection';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:clock/clock.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/memory_reclaim.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -71,7 +72,7 @@ Future<MemorySnapshot> _readSnapshot(
   StatsView view,
   bool coreInProcess,
 ) async {
-  final rss = ProcessInfo.currentRss;
+  final rss = currentAppMemoryBytes();
   final coreConnected = ref.read(coreStatusProvider) == CoreStatus.connected;
   final core = coreConnected && (view == StatsView.detail || !coreInProcess)
       ? await ref.read(coreHandlerProvider).api.getMemoryStats(view: view)

@@ -5517,4 +5517,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get showTrayIcon => 'トレイアイコンを表示';
+
+  @override
+  String get trayDisplayMode => 'メニューバー表示';
+
+  @override
+  String get trayDisplayIconAndSpeed => 'アイコンと速度';
+
+  @override
+  String get trayDisplayIconOnly => 'アイコンのみ';
+
+  @override
+  String get trayDisplaySpeedOnly => '速度のみ';
 }

@@ -227,3 +227,14 @@ extension TailnetPhaseL10n on TailnetPhase {
     };
   }
 }
+
+extension TrayDisplayModeL10n on TrayDisplayMode {
+  String get label {
+    final appLocalizations = currentAppLocalizations;
+    return switch (this) {
+      TrayDisplayMode.iconAndSpeed => appLocalizations.trayDisplayIconAndSpeed,
+      TrayDisplayMode.iconOnly => appLocalizations.trayDisplayIconOnly,
+      TrayDisplayMode.speedOnly => appLocalizations.trayDisplaySpeedOnly,
+    };
+  }
+}

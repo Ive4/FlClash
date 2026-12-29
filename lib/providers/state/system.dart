@@ -121,7 +121,7 @@ TrayState trayState(Ref ref) {
     appSettingProvider.select(
       (state) => (
         autoLaunch: state.autoLaunch,
-        showTrayTitle: state.showTrayTitle,
+        trayDisplayMode: state.trayDisplayMode,
         monochromeTrayIcon: state.monochromeTrayIcon,
         showTrayIcon: state.showTrayIcon,
       ),
@@ -150,7 +150,7 @@ TrayState trayState(Ref ref) {
       for (final group in groups)
         group.name: ?ref.watch(selectedProxyNameProvider(group.name)),
     },
-    showTrayTitle: appSetting.showTrayTitle,
+    trayDisplayMode: appSetting.trayDisplayMode,
     monochromeTrayIcon: appSetting.monochromeTrayIcon,
     showTrayIcon: appSetting.showTrayIcon,
     developerBuild: developerBuild,
@@ -253,7 +253,7 @@ TrayDelays trayDelays(Ref ref) {
 TrayTitleState trayTitleState(Ref ref) {
   final showTrayTitle = ref.watch(
     appSettingProvider.select(
-      (state) => state.showTrayIcon && state.showTrayTitle,
+      (state) => state.showTrayIcon && state.trayDisplayMode.showSpeed,
     ),
   );
   if (!showTrayTitle) {

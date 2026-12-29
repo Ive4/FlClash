@@ -5603,4 +5603,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get showTrayIcon => '트레이 아이콘 표시';
+
+  @override
+  String get trayDisplayMode => '메뉴 막대 표시';
+
+  @override
+  String get trayDisplayIconAndSpeed => '아이콘 및 속도';
+
+  @override
+  String get trayDisplayIconOnly => '아이콘만';
+
+  @override
+  String get trayDisplaySpeedOnly => '속도만';
 }

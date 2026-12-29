@@ -622,7 +622,7 @@ final class TrayStateProvider
   }
 }
 
-String _$trayStateHash() => r'202f808083f1a308b69b80d85f698ac93c7eef65';
+String _$trayStateHash() => r'52c32093371dab08225335c9a6be3131a6b79443';
 
 @ProviderFor(trayDelays)
 final trayDelaysProvider = TrayDelaysProvider._();
@@ -704,7 +704,7 @@ final class TrayTitleStateProvider
   }
 }
 
-String _$trayTitleStateHash() => r'acb2111ad96505c7739e9aa7b30e2b539392290c';
+String _$trayTitleStateHash() => r'9d9ab4f2f82748b97384b8c11c03ddeeb6c5043e';
 
 @ProviderFor(getHotKeyAction)
 final getHotKeyActionProvider = GetHotKeyActionFamily._();

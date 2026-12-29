@@ -430,5 +430,38 @@ void main() {
       expect(image.template, isTrue);
       expect(image.path, isEmpty);
     });
+
+    test('null icon sends an empty image with size zero', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+
+      await Tray.instance.show(const TraySpec(icon: null, toolTip: 'FlClash'));
+
+      expect(
+        host.lastShown!.image,
+        const TrayImage(
+          path: '',
+          pngs: [],
+          template: false,
+          size: 0,
+          placement: TrayIconPlacement.leading,
+        ),
+      );
+    });
+
+    test('switching between an icon and null triggers a new show', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      _serveAssets(
+        (message) async => ByteData.sublistView(Uint8List.fromList([1])),
+      );
+
+      await Tray.instance.show(_spec());
+      await Tray.instance.show(const TraySpec(icon: null, toolTip: 'FlClash'));
+      await Tray.instance.show(_spec());
+
+      expect(host.shown, hasLength(3));
+      expect(host.shown[0].image.size, 18);
+      expect(host.shown[1].image.size, 0);
+      expect(host.shown[2].image.size, 18);
+    });
   });
 }

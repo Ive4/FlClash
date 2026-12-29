@@ -940,7 +940,10 @@ void main() {
 
     scoped
         .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(showTrayTitle: true));
+        .update(
+          (state) =>
+              state.copyWith(trayDisplayMode: TrayDisplayMode.iconAndSpeed),
+        );
     scoped.listen(trayStateProvider, (_, _) {});
     scoped
         .read(hotKeyActionsProvider.notifier)
@@ -956,7 +959,7 @@ void main() {
 
     final tray = scoped.read(trayStateProvider);
     expect(tray.developerBuild, isTrue);
-    expect(tray.showTrayTitle, isTrue);
+    expect(tray.trayDisplayMode, TrayDisplayMode.iconAndSpeed);
     expect(tray.hotKeys.keys, [HotAction.view]);
     expect(scoped.read(trayTitleStateProvider).showTrayTitle, isTrue);
     await scoped.read(vpnOptionsProvider.future);
@@ -1267,7 +1270,9 @@ void main() {
     addTearDown(container.dispose);
     container
         .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(showTrayTitle: false));
+        .update(
+          (state) => state.copyWith(trayDisplayMode: TrayDisplayMode.iconOnly),
+        );
     var titles = 0;
     container.listen(trayTitleStateProvider, (_, _) => titles++);
 
@@ -1279,7 +1284,10 @@ void main() {
 
     container
         .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(showTrayTitle: true));
+        .update(
+          (state) =>
+              state.copyWith(trayDisplayMode: TrayDisplayMode.iconAndSpeed),
+        );
     container.read(trayTitleStateProvider);
     container
         .read(trafficsProvider.notifier)

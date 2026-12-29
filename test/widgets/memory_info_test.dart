@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/memory_reclaim.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -23,6 +24,19 @@ import 'package:mocktail/mocktail.dart';
 import '../helpers/core_mocks.dart';
 import '../helpers/test_app.dart';
 import '../helpers/host_scaffold.dart';
+
+class _CountingReclaimer implements DesktopMemoryReclaimer {
+  int releaseCount = 0;
+
+  @override
+  void shrinkWindowSurface() {}
+
+  @override
+  void restoreWindowSurface() {}
+
+  @override
+  void releaseUnusedMemory() => releaseCount++;
+}
 
 void main() {
   testWidgets('MemoryInfo refreshes only while the app is resumed', (
@@ -479,10 +493,15 @@ void main() {
       await tester.pumpAndSettle();
       verify(() => mocks.api.stats(view: StatsView.detail)).called(1);
       expect(find.text('512 B'), findsOneWidget);
+      final previousReclaimer = desktopMemoryReclaimer;
+      final reclaimer = _CountingReclaimer();
+      desktopMemoryReclaimer = reclaimer;
+      addTearDown(() => desktopMemoryReclaimer = previousReclaimer);
       await tester.tap(find.byTooltip('Release memory'));
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump();
       verify(() => mocks.api.releaseMemory()).called(1);
+      expect(reclaimer.releaseCount, 0);
       verify(() => mocks.api.stats(view: StatsView.detail)).called(1);
       verifyNever(() => mocks.api.stats(view: StatsView.summary));
       await tester.pumpWidget(const SizedBox.shrink());
@@ -2043,6 +2062,40 @@ void main() {
   });
 
   group('memory detail sheet', () {
+    testWidgets('desktop release trims UI process alongside Core', (
+      tester,
+    ) async {
+      final mocks = coreMocks();
+      when(() => mocks.api.releaseMemory()).thenAnswer((_) async {});
+      final previousReclaimer = desktopMemoryReclaimer;
+      final reclaimer = _CountingReclaimer();
+      desktopMemoryReclaimer = reclaimer;
+      addTearDown(() => desktopMemoryReclaimer = previousReclaimer);
+      final container = _containerWith(mocks.controller, CoreStatus.connected);
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            homeBuilder: _scaffoldBody,
+            child: MemoryInfo(
+              coreInProcess: false,
+              memoryReader: () async =>
+                  const MemorySnapshot(app: 120 << 20, coreTotal: 40 << 20),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(MemoryInfo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Release memory'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      verify(() => mocks.api.releaseMemory()).called(1);
+      expect(reclaimer.releaseCount, 1);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
     const goNote =
         'The Go runtime reports this Tailscale value. The system measures memory differently.';
     const stats = CoreMemoryStats(

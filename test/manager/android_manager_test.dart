@@ -194,7 +194,7 @@ void main() {
     final restored = SharedState.fromJson(
       json.decode(raw!) as Map<String, Object?>,
     );
-    expect(restored.onlyStatisticsProxy, isFalse);
+    expect(restored.onlyStatisticsProxy, isTrue);
     expect(restored.externalControllerCors, isFalse);
     expect(tester.takeException(), null);
 

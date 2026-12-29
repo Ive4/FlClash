@@ -95,6 +95,12 @@ class _MemoryDetailSheetState extends ConsumerState<MemoryDetailSheet>
     final session = ref.read(endedCoreSessionsProvider);
     final failure = context.appLocalizations.releaseMemoryFailed;
     try {
+      PaintingBinding.instance.imageCache.clear();
+      if (!widget.coreInProcess) {
+        unawaited(
+          Future<void>.value(desktopMemoryReclaimer.releaseUnusedMemory()),
+        );
+      }
       await (
         ref.read(coreHandlerProvider).api.releaseMemory(),
         Future<void>.delayed(_minReleaseFeedback),

@@ -323,7 +323,10 @@ class GeneralView extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _trayItems({required bool showTrayIcon}) {
+  List<Widget> _trayItems({
+    required bool showTrayIcon,
+    required TrayDisplayMode trayDisplayMode,
+  }) {
     return [
       _appSettingToggle(
         title: (l) => l.showTrayIcon,
@@ -331,16 +334,21 @@ class GeneralView extends ConsumerWidget {
         update: (state, value) => state.copyWith(showTrayIcon: value),
       ),
       if (showTrayIcon && system.isMacOS) ...[
-        _appSettingToggle(
-          title: (l) => l.speedStatistics,
-          select: (state) => state.showTrayTitle,
-          update: (state, value) => state.copyWith(showTrayTitle: value),
+        ConfigOptionsItem<TrayDisplayMode>(
+          title: (l) => l.trayDisplayMode,
+          options: TrayDisplayMode.values,
+          textBuilder: (value) => value.label,
+          selector: appSettingProvider.select((state) => state.trayDisplayMode),
+          onChanged: (ref, value) => ref
+              .read(appSettingProvider.notifier)
+              .update((state) => state.copyWith(trayDisplayMode: value)),
         ),
-        _appSettingToggle(
-          title: (l) => l.monochromeIcon,
-          select: (state) => state.monochromeTrayIcon,
-          update: (state, value) => state.copyWith(monochromeTrayIcon: value),
-        ),
+        if (trayDisplayMode.showIcon)
+          _appSettingToggle(
+            title: (l) => l.monochromeIcon,
+            select: (state) => state.monochromeTrayIcon,
+            update: (state, value) => state.copyWith(monochromeTrayIcon: value),
+          ),
       ],
     ];
   }
@@ -450,6 +458,9 @@ class GeneralView extends ConsumerWidget {
     final showTrayIcon = ref.watch(
       appSettingProvider.select((state) => state.showTrayIcon),
     );
+    final trayDisplayMode = ref.watch(
+      appSettingProvider.select((state) => state.trayDisplayMode),
+    );
     final authentication = ref.watch(
       networkSettingProvider.select((state) => state.authentication.enable),
     );
@@ -470,7 +481,10 @@ class GeneralView extends ConsumerWidget {
           if (system.isDesktop)
             generateSection(
               title: appLocalizations.tray,
-              items: _trayItems(showTrayIcon: showTrayIcon),
+              items: _trayItems(
+                showTrayIcon: showTrayIcon,
+                trayDisplayMode: trayDisplayMode,
+              ),
             ),
           generateSection(
             title: appLocalizations.requests,

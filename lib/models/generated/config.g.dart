@@ -29,7 +29,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
       StatusCardStyle.bloom,
   statusCardExitAddress: json['statusCardExitAddress'] as bool? ?? true,
   memoryTrend: json['memoryTrend'] as bool? ?? false,
-  onlyStatisticsProxy: json['onlyStatisticsProxy'] as bool? ?? false,
+  onlyStatisticsProxy: json['onlyStatisticsProxy'] as bool? ?? true,
   trafficStatistics: json['trafficStatistics'] as bool? ?? true,
   showNotificationStopAction:
       json['showNotificationStopAction'] as bool? ?? true,
@@ -62,7 +62,12 @@ _AppSettingProps _$AppSettingPropsFromJson(
   restoreStrategy:
       $enumDecodeNullable(_$RestoreStrategyEnumMap, json['restoreStrategy']) ??
       RestoreStrategy.compatible,
-  showTrayTitle: json['showTrayTitle'] as bool? ?? true,
+  trayDisplayMode:
+      $enumDecodeNullable(
+        _$TrayDisplayModeEnumMap,
+        _readTrayDisplayMode(json, 'trayDisplayMode'),
+      ) ??
+      TrayDisplayMode.iconAndSpeed,
   monochromeTrayIcon: json['monochromeTrayIcon'] as bool? ?? true,
   checkCertificate: json['checkCertificate'] as bool? ?? true,
   userAgents:
@@ -143,7 +148,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'hidden': instance.hidden,
       'developerMode': instance.developerMode,
       'restoreStrategy': _$RestoreStrategyEnumMap[instance.restoreStrategy]!,
-      'showTrayTitle': instance.showTrayTitle,
+      'trayDisplayMode': _$TrayDisplayModeEnumMap[instance.trayDisplayMode]!,
       'monochromeTrayIcon': instance.monochromeTrayIcon,
       'checkCertificate': instance.checkCertificate,
       'userAgents': instance.userAgents,
@@ -177,6 +182,12 @@ const _$UpdateChannelEnumMap = {
 const _$RestoreStrategyEnumMap = {
   RestoreStrategy.compatible: 'compatible',
   RestoreStrategy.override: 'override',
+};
+
+const _$TrayDisplayModeEnumMap = {
+  TrayDisplayMode.iconAndSpeed: 'iconAndSpeed',
+  TrayDisplayMode.iconOnly: 'iconOnly',
+  TrayDisplayMode.speedOnly: 'speedOnly',
 };
 
 const _$EditorFontSizeEnumMap = {

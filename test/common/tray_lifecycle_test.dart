@@ -17,7 +17,11 @@ import 'package:native/tray.dart';
 import '../helpers/fake_tray_host.dart';
 import '../helpers/test_profiles.dart';
 
-TrayState _trayState({bool isStart = false, bool showTrayIcon = true}) {
+TrayState _trayState({
+  bool isStart = false,
+  bool showTrayIcon = true,
+  TrayDisplayMode trayDisplayMode = TrayDisplayMode.iconOnly,
+}) {
   return TrayState(
     mode: Mode.rule,
     port: 7890,
@@ -27,7 +31,7 @@ TrayState _trayState({bool isStart = false, bool showTrayIcon = true}) {
     tunActive: false,
     isStart: isStart,
     groups: const [],
-    showTrayTitle: false,
+    trayDisplayMode: trayDisplayMode,
     showTrayIcon: showTrayIcon,
     developerBuild: false,
   );
@@ -156,5 +160,85 @@ void main() {
     host.clear();
     await tray.updateTitle(showTrayTitle: true, traffic: const Traffic());
     expect(host.titles, isEmpty);
+  });
+
+  test('macOS tray display modes update icon and title properly', () async {
+    final tray = AppTray.forPlatform(isMacOS: true, isWindows: false);
+    const traffic = Traffic(up: 1024, down: 2048);
+
+    await tray.update(
+      trayState: _trayState(trayDisplayMode: TrayDisplayMode.iconAndSpeed),
+      traffic: traffic,
+      read: container.read,
+    );
+    expect(host.lastShown!.image.size, 18);
+    expect(host.lastShown!.image.pngs, isNotEmpty);
+    expect(host.lastShown!.title, traffic.trayTitle);
+
+    await tray.update(
+      trayState: _trayState(trayDisplayMode: TrayDisplayMode.iconOnly),
+      traffic: traffic,
+      read: container.read,
+    );
+    expect(host.lastShown!.image.size, 18);
+    expect(host.lastShown!.image.pngs, isNotEmpty);
+    expect(host.titles.last, isEmpty);
+
+    host.clear();
+    await tray.update(
+      trayState: _trayState(trayDisplayMode: TrayDisplayMode.speedOnly),
+      traffic: traffic,
+      read: container.read,
+    );
+    expect(host.titles, [traffic.trayTitle]);
+    expect(host.lastShown!.image.size, 0);
+    expect(host.lastShown!.image.pngs, isEmpty);
+    expect(host.lastShown!.title, traffic.trayTitle);
+
+    host.clear();
+    await tray.update(
+      trayState: _trayState(trayDisplayMode: TrayDisplayMode.iconOnly),
+      traffic: traffic,
+      read: container.read,
+    );
+    expect(host.lastShown!.image.size, 18);
+    expect(host.lastShown!.image.pngs, isNotEmpty);
+    expect(host.titles, ['']);
+  });
+
+  test('non-macOS always sends the icon even in speedOnly mode', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    final tray = AppTray.forPlatform(isMacOS: false, isWindows: false);
+
+    await tray.update(
+      trayState: _trayState(trayDisplayMode: TrayDisplayMode.speedOnly),
+      traffic: const Traffic(up: 1024, down: 2048),
+      read: container.read,
+    );
+    expect(host.lastShown!.image.size, 16);
+    expect(host.lastShown!.image.path, contains('status_1.png'));
+    expect(host.titles, isEmpty);
+  });
+
+  test('AppSettingProps migrates legacy showTrayTitle values', () {
+    expect(
+      AppSettingProps.fromJson({}).trayDisplayMode,
+      TrayDisplayMode.iconAndSpeed,
+    );
+    expect(
+      AppSettingProps.fromJson({'showTrayTitle': false}).trayDisplayMode,
+      TrayDisplayMode.iconOnly,
+    );
+    expect(
+      AppSettingProps.fromJson({'showTrayTitle': true}).trayDisplayMode,
+      TrayDisplayMode.iconAndSpeed,
+    );
+    expect(
+      AppSettingProps.fromJson({
+        'showTrayTitle': false,
+        'trayDisplayMode': 'speedOnly',
+      }).trayDisplayMode,
+      TrayDisplayMode.speedOnly,
+    );
   });
 }

@@ -5831,4 +5831,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get showTrayIcon => 'Mostrar icono en la bandeja';
+
+  @override
+  String get trayDisplayMode => 'Visualización en la barra';
+
+  @override
+  String get trayDisplayIconAndSpeed => 'Icono y velocidad';
+
+  @override
+  String get trayDisplayIconOnly => 'Solo icono';
+
+  @override
+  String get trayDisplaySpeedOnly => 'Solo velocidad';
 }

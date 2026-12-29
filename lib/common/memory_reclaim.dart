@@ -4,7 +4,9 @@ import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 import 'package:fl_clash/common/constant.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 const macOSMemoryReclaimChannel = MethodChannel('$packageName/memory_reclaim');
 
@@ -47,6 +49,93 @@ typedef _MallocZonePressureReliefNative =
 typedef _MallocZonePressureRelief = int Function(Pointer<Void>, int);
 typedef _MallocTrimNative = Int32 Function(IntPtr);
 typedef _MallocTrim = int Function(int);
+typedef _MachTaskSelfNative = Uint32 Function();
+typedef _MachTaskSelf = int Function();
+typedef _TaskInfoNative =
+    Int32 Function(Uint32, Uint32, Pointer<Void>, Pointer<Uint32>);
+typedef _TaskInfo = int Function(int, int, Pointer<Void>, Pointer<Uint32>);
+
+final class _TaskVmInfoRev1 extends Struct {
+  @Uint64()
+  external int virtualSize;
+  @Int32()
+  external int regionCount;
+  @Int32()
+  external int pageSize;
+  @Uint64()
+  external int residentSize;
+  @Uint64()
+  external int residentSizePeak;
+  @Uint64()
+  external int device;
+  @Uint64()
+  external int devicePeak;
+  @Uint64()
+  external int internal;
+  @Uint64()
+  external int internalPeak;
+  @Uint64()
+  external int external_;
+  @Uint64()
+  external int externalPeak;
+  @Uint64()
+  external int reusable;
+  @Uint64()
+  external int reusablePeak;
+  @Uint64()
+  external int purgeableVolatilePmap;
+  @Uint64()
+  external int purgeableVolatileResident;
+  @Uint64()
+  external int purgeableVolatileVirtual;
+  @Uint64()
+  external int compressed;
+  @Uint64()
+  external int compressedPeak;
+  @Uint64()
+  external int compressedLifetime;
+  @Uint64()
+  external int physFootprint;
+}
+
+const _taskVmInfoFlavor = 22;
+final _taskVmInfoRev1Count = sizeOf<_TaskVmInfoRev1>() ~/ sizeOf<Uint32>();
+
+final _libSystem = Platform.isMacOS || Platform.isIOS
+    ? DynamicLibrary.open('/usr/lib/libSystem.B.dylib')
+    : null;
+final _machTaskSelf = _libSystem
+    ?.lookupFunction<_MachTaskSelfNative, _MachTaskSelf>('mach_task_self');
+final _taskInfo = _libSystem?.lookupFunction<_TaskInfoNative, _TaskInfo>(
+  'task_info',
+);
+
+int currentAppMemoryBytes() {
+  final machTaskSelf = _machTaskSelf;
+  final taskInfo = _taskInfo;
+  if (machTaskSelf != null && taskInfo != null) {
+    final info = calloc<_TaskVmInfoRev1>();
+    final count = calloc<Uint32>();
+    try {
+      count.value = _taskVmInfoRev1Count;
+      final kr = taskInfo(
+        machTaskSelf(),
+        _taskVmInfoFlavor,
+        info.cast<Void>(),
+        count,
+      );
+      final footprint = info.ref.physFootprint;
+      if (kr == 0 && count.value >= _taskVmInfoRev1Count && footprint > 0) {
+        return footprint;
+      }
+    } catch (_) {
+    } finally {
+      calloc.free(info);
+      calloc.free(count);
+    }
+  }
+  return ProcessInfo.currentRss;
+}
 
 const _heapOptimizeResources = 3;
 const _heapOptimizeResourcesVersion = 1;
@@ -217,8 +306,26 @@ class PlatformDesktopMemoryReclaimer implements DesktopMemoryReclaimer {
 
   Future<void> _releaseMacOSSurface() async {
     try {
+      final shrunk = await _macOSChannel.invokeMethod<bool>('shrinkSurface');
+      if (shrunk == true) {
+        await _pumpForcedFrame();
+      }
       await _macOSChannel.invokeMethod<void>('releaseSurface');
     } catch (_) {}
+  }
+
+  Future<void> _pumpForcedFrame() async {
+    final frameDone = Completer<void>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!frameDone.isCompleted) {
+        frameDone.complete();
+      }
+    });
+    SchedulerBinding.instance.scheduleForcedFrame();
+    await frameDone.future.timeout(
+      const Duration(milliseconds: 80),
+      onTimeout: () {},
+    );
   }
 
   Future<void> _restoreMacOSSurface() async {

@@ -17,9 +17,9 @@ final class TrayIcon {
 }
 
 final class TraySpec {
-  const TraySpec({required this.icon, this.toolTip = '', this.menu = const []});
+  const TraySpec({this.icon, this.toolTip = '', this.menu = const []});
 
-  final TrayIcon icon;
+  final TrayIcon? icon;
   final String toolTip;
   final List<TrayMenuItem> menu;
 }

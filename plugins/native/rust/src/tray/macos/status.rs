@@ -80,7 +80,7 @@ impl StatusItem {
         &self.item
     }
 
-    pub fn set_image(&self, image: &NSImage, placement: TrayIconPlacement) {
+    pub fn set_image(&self, image: Option<&NSImage>, placement: TrayIconPlacement) {
         if self.content.set_image(image, placement) {
             self.refit();
         }
@@ -204,14 +204,23 @@ impl ContentView {
         view
     }
 
-    fn set_image(&self, image: &NSImage, placement: TrayIconPlacement) -> bool {
+    fn set_image(&self, image: Option<&NSImage>, placement: TrayIconPlacement) -> bool {
         let view = &self.ivars().image;
         let was_hidden = view.isHidden();
-        let previous = view.image().map_or(NSSize::ZERO, |image| image.size());
-        view.setImage(Some(image));
-        view.setHidden(false);
-        self.apply_placement(placement);
-        was_hidden || previous != image.size()
+        match image {
+            Some(image) => {
+                let previous = view.image().map_or(NSSize::ZERO, |image| image.size());
+                view.setImage(Some(image));
+                view.setHidden(false);
+                self.apply_placement(placement);
+                was_hidden || previous != image.size()
+            }
+            None => {
+                view.setImage(None);
+                view.setHidden(true);
+                !was_hidden
+            }
+        }
     }
 
     fn apply_placement(&self, placement: TrayIconPlacement) {

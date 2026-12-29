@@ -60,7 +60,7 @@ TrayState _trayState({
   isStart: isStart,
   groups: groups,
   selectedNames: selectedNames,
-  showTrayTitle: false,
+  trayDisplayMode: TrayDisplayMode.iconOnly,
   monochromeTrayIcon: monochromeTrayIcon,
   developerBuild: developerBuild,
   hotKeys: hotKeys,

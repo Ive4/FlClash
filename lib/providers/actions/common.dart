@@ -45,7 +45,13 @@ class CommonAction extends _$CommonAction {
   void updateSpeedStatistics() {
     ref
         .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(showTrayTitle: !state.showTrayTitle));
+        .update(
+          (state) => state.copyWith(
+            trayDisplayMode: state.trayDisplayMode.showSpeed
+                ? TrayDisplayMode.iconOnly
+                : TrayDisplayMode.iconAndSpeed,
+          ),
+        );
   }
 
   void updateMonochromeTrayIcon() {

@@ -1907,5 +1907,9 @@
   "appProxyUdpDisabled": "No UDP",
   "updateAllProfiles": "Update all profiles",
   "tray": "Tray",
-  "showTrayIcon": "Show tray icon"
+  "showTrayIcon": "Show tray icon",
+  "trayDisplayMode": "Menu bar display",
+  "trayDisplayIconAndSpeed": "Icon and speed",
+  "trayDisplayIconOnly": "Icon only",
+  "trayDisplaySpeedOnly": "Speed only"
 }

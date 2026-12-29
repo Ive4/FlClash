@@ -10118,6 +10118,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show tray icon'**
   String get showTrayIcon;
+
+  /// No description provided for @trayDisplayMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu bar display'**
+  String get trayDisplayMode;
+
+  /// No description provided for @trayDisplayIconAndSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon and speed'**
+  String get trayDisplayIconAndSpeed;
+
+  /// No description provided for @trayDisplayIconOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon only'**
+  String get trayDisplayIconOnly;
+
+  /// No description provided for @trayDisplaySpeedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed only'**
+  String get trayDisplaySpeedOnly;
 }
 
 class _AppLocalizationsDelegate

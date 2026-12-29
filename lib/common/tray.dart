@@ -111,18 +111,25 @@ class AppTray implements TrayPort {
       await Tray.instance.hide();
       return;
     }
+    final showIcon = !isMacOS || trayState.trayDisplayMode.showIcon;
+    final showSpeed = isMacOS && trayState.trayDisplayMode.showSpeed;
+    if (showSpeed) {
+      await Tray.instance.setTitle(traffic.trayTitle);
+    }
     final imageMissing = await Tray.instance.show(
       TraySpec(
-        icon: TrayIcon.asset(
-          getTrayIcon(
-            isStart: trayState.isStart && !trayState.suspended,
-            tunEnable: trayState.tunActive,
-            developerBuild: trayState.developerBuild,
-            monochrome: trayState.monochromeTrayIcon,
-          ),
-          isTemplate: _isTemplate(trayState.monochromeTrayIcon),
-          size: isMacOS ? 18 : 16,
-        ),
+        icon: showIcon
+            ? TrayIcon.asset(
+                getTrayIcon(
+                  isStart: trayState.isStart && !trayState.suspended,
+                  tunEnable: trayState.tunActive,
+                  developerBuild: trayState.developerBuild,
+                  monochrome: trayState.monochromeTrayIcon,
+                ),
+                isTemplate: _isTemplate(trayState.monochromeTrayIcon),
+                size: isMacOS ? 18 : 16,
+              )
+            : null,
         toolTip: trayState.developerBuild
             ? '${appTitle(developerBuild: true)}\n'
                   '${currentAppLocalizations.developerNoSystemChanges}'
@@ -137,7 +144,9 @@ class AppTray implements TrayPort {
         logLevel: LogLevel.error,
       );
     }
-    await updateTitle(showTrayTitle: trayState.showTrayTitle, traffic: traffic);
+    if (isMacOS && !showSpeed) {
+      await updateTitle(showTrayTitle: false, traffic: traffic);
+    }
   }
 
   Future<void> updateTitle({

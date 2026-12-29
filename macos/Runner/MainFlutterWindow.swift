@@ -48,13 +48,18 @@ private func engineVoidCallback(_ userData: UnsafeMutableRawPointer?) {
     MainFlutterWindow.callbackTable.fire(UInt(bitPattern: userData))
 }
 
+final class SRGBFlutterDartProject: FlutterDartProject {
+    @objc(enableWideGamut)
+    func enableWideGamut() -> Bool {
+        false
+    }
+}
+
 class MainFlutterWindow: NSWindow {
     fileprivate static let callbackTable = EngineCallbackTable()
     private static let sendWindowMetricsProcIndex = 8
     private static let postRenderThreadTaskProcIndex = 26
     private static let notifyLowMemoryProcIndex = 32
-    private static let scheduleFrameProcIndex = 35
-    private static let setNextFrameCallbackProcIndex = 36
 
     private var hiddenAtLaunch = false
     private var metricsZeroed = false
@@ -63,7 +68,7 @@ class MainFlutterWindow: NSWindow {
     private var memoryReclaimChannel: FlutterMethodChannel?
 
     override func awakeFromNib() {
-        let flutterViewController = FlutterViewController()
+        let flutterViewController = FlutterViewController(project: SRGBFlutterDartProject())
         let windowFrame = self.frame
         self.contentViewController = flutterViewController
         self.setFrame(windowFrame, display: true)
@@ -85,16 +90,27 @@ class MainFlutterWindow: NSWindow {
                 return
             }
             switch call.method {
+            case "shrinkSurface":
+                if self.isVisible {
+                    result(false)
+                    return
+                }
+                self.reclaimGeneration &+= 1
+                self.metricsZeroed = true
+                self.sendWindowMetrics(for: flutterViewController, width: 1, height: 1)
+                result(true)
             case "releaseSurface":
                 if self.isVisible {
                     result(nil)
                     return
                 }
-                self.reclaimGeneration &+= 1
+                if !self.metricsZeroed {
+                    self.reclaimGeneration &+= 1
+                    self.metricsZeroed = true
+                    self.sendWindowMetrics(for: flutterViewController, width: 1, height: 1)
+                }
                 let generation = self.reclaimGeneration
-                self.metricsZeroed = true
-                self.sendWindowMetrics(for: flutterViewController, width: 1, height: 1)
-                Self.waitForNextEngineFrame(flutterViewController.engine) { [weak self, weak flutterViewController] in
+                let finishRelease = { [weak self, weak flutterViewController] in
                     guard let self, let flutterViewController,
                           !self.isVisible,
                           self.metricsZeroed,
@@ -125,6 +141,7 @@ class MainFlutterWindow: NSWindow {
                         result(nil)
                     }
                 }
+                Self.waitForRenderThread(flutterViewController.engine, completion: finishRelease)
             case "restoreSurface":
                 self.restoreWindowMetricsIfNeeded(for: flutterViewController)
                 result(nil)
@@ -146,8 +163,16 @@ class MainFlutterWindow: NSWindow {
                         result(nil)
                     }
                 } else {
-                    Self.reclaimMallocMemory()
-                    result(nil)
+                    Self.flushFlutterBackBuffers(for: flutterViewController)
+                    Self.notifyEngineLowMemory(flutterViewController.engine)
+                    Self.waitForRenderThread(flutterViewController.engine) { [weak self, weak flutterViewController] in
+                        if let self, let flutterViewController,
+                           self.reclaimGeneration == generation {
+                            Self.flushFlutterBackBuffers(for: flutterViewController)
+                        }
+                        Self.reclaimMallocMemory()
+                        result(nil)
+                    }
                 }
             default:
                 result(FlutterMethodNotImplemented)
@@ -205,29 +230,6 @@ class MainFlutterWindow: NSWindow {
             return nil
         }
         return procTable.advanced(by: offset).load(as: UnsafeRawPointer?.self)
-    }
-
-    private static func waitForNextEngineFrame(_ engine: FlutterEngine, completion: @escaping () -> Void) {
-        guard let (cEngine, procTable) = engineHandles(for: engine),
-              let setNextPtr = procEntry(procTable, index: setNextFrameCallbackProcIndex),
-              let schedulePtr = procEntry(procTable, index: scheduleFrameProcIndex) else {
-            DispatchQueue.main.async(execute: completion)
-            return
-        }
-        typealias SetNextFrameCallback = @convention(c) (UnsafeMutableRawPointer, EngineVoidCallback, UnsafeMutableRawPointer?) -> Int32
-        typealias ScheduleFrame = @convention(c) (UnsafeMutableRawPointer) -> Int32
-        let setNext = unsafeBitCast(setNextPtr, to: SetNextFrameCallback.self)
-        let schedule = unsafeBitCast(schedulePtr, to: ScheduleFrame.self)
-        let token = callbackTable.register(completion)
-        if setNext(cEngine, engineVoidCallback, token) != 0 {
-            if let token {
-                callbackTable.fire(UInt(bitPattern: token))
-            }
-            return
-        }
-        if schedule(cEngine) != 0, let token {
-            callbackTable.fire(UInt(bitPattern: token))
-        }
     }
 
     private static func waitForRenderThread(_ engine: FlutterEngine, completion: @escaping () -> Void) {
@@ -321,6 +323,17 @@ class MainFlutterWindow: NSWindow {
             selector,
             Unmanaged.passUnretained(argument).toOpaque()
         )
+    }
+
+    private static func flushFlutterBackBuffers(for viewController: FlutterViewController) {
+        autoreleasepool {
+            guard let flutterView = callObjectGetter(viewController, selector: "flutterView"),
+                  let surfaceManager = callObjectGetter(flutterView, selector: "surfaceManager"),
+                  let cache = callObjectGetter(surfaceManager, selector: "backBufferCache") else {
+                return
+            }
+            callVoid(cache, selector: "flush")
+        }
     }
 
     private static func flushFlutterSurfaces(for viewController: FlutterViewController) {

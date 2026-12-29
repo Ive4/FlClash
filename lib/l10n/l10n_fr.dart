@@ -5834,4 +5834,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get showTrayIcon => 'Afficher l\'icône dans la barre';
+
+  @override
+  String get trayDisplayMode => 'Affichage dans la barre';
+
+  @override
+  String get trayDisplayIconAndSpeed => 'Icône et débit';
+
+  @override
+  String get trayDisplayIconOnly => 'Icône uniquement';
+
+  @override
+  String get trayDisplaySpeedOnly => 'Débit uniquement';
 }

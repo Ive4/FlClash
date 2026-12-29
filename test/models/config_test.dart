@@ -179,7 +179,7 @@ void main() {
         () => props.toJson(),
         AppSettingProps.fromJson,
       );
-      expect(restored.onlyStatisticsProxy, false);
+      expect(restored.onlyStatisticsProxy, true);
       expect(restored.autoLaunch, false);
       expect(restored.silentLaunch, false);
       expect(restored.autoRun, false);
@@ -428,7 +428,7 @@ void main() {
     test('custom values survive round-trip', () {
       const props = AppSettingProps(
         locale: 'zh_CN',
-        onlyStatisticsProxy: true,
+        onlyStatisticsProxy: false,
         autoLaunch: true,
         closeConnections: false,
         userAgents: ['CustomUA/1.0'],
@@ -439,7 +439,7 @@ void main() {
         AppSettingProps.fromJson,
       );
       expect(restored.locale, 'zh_CN');
-      expect(restored.onlyStatisticsProxy, true);
+      expect(restored.onlyStatisticsProxy, false);
       expect(restored.autoLaunch, true);
       expect(restored.closeConnections, false);
       expect(restored.userAgents, ['CustomUA/1.0']);
@@ -502,7 +502,7 @@ void main() {
     test('safeFromJson returns default on null', () {
       final result = AppSettingProps.safeFromJson(null);
       expect(result, isA<AppSettingProps>());
-      expect(result.onlyStatisticsProxy, false);
+      expect(result.onlyStatisticsProxy, true);
     });
 
     test('safeFromJson returns default on invalid JSON', () {
@@ -1594,7 +1594,7 @@ void main() {
 
     test('realFromJson handles null', () {
       final result = Config.realFromJson(null);
-      expect(result.appSettingProps.onlyStatisticsProxy, false);
+      expect(result.appSettingProps.onlyStatisticsProxy, true);
     });
 
     test('a fresh config ships valid, distinct default hotkeys', () {

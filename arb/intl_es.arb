@@ -1667,5 +1667,9 @@
   "appProxyUdpDisabled": "Sin UDP",
   "updateAllProfiles": "Actualizar todos los perfiles",
   "tray": "Bandeja",
-  "showTrayIcon": "Mostrar icono en la bandeja"
+  "showTrayIcon": "Mostrar icono en la bandeja",
+  "trayDisplayMode": "Visualización en la barra",
+  "trayDisplayIconAndSpeed": "Icono y velocidad",
+  "trayDisplayIconOnly": "Solo icono",
+  "trayDisplaySpeedOnly": "Solo velocidad"
 }

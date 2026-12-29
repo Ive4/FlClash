@@ -270,6 +270,17 @@ Object? _readTabAnimation(Map<dynamic, dynamic> json, String key) {
   };
 }
 
+Object? _readTrayDisplayMode(Map<dynamic, dynamic> json, String key) {
+  if (json.containsKey(key)) {
+    return json[key];
+  }
+  return switch (json['showTrayTitle']) {
+    false => TrayDisplayMode.iconOnly.name,
+    true => TrayDisplayMode.iconAndSpeed.name,
+    _ => null,
+  };
+}
+
 Object? _readUserAgents(Map<dynamic, dynamic> json, String key) {
   if (json.containsKey(key)) {
     return json[key];
@@ -306,7 +317,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(StatusCardStyle.bloom) StatusCardStyle statusCardStyle,
     @Default(true) bool statusCardExitAddress,
     @Default(false) bool memoryTrend,
-    @Default(false) bool onlyStatisticsProxy,
+    @Default(true) bool onlyStatisticsProxy,
     @Default(true) bool trafficStatistics,
     @Default(true) bool showNotificationStopAction,
     @Default(false) bool autoLaunch,
@@ -330,7 +341,9 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(false) bool hidden,
     @Default(false) bool developerMode,
     @Default(RestoreStrategy.compatible) RestoreStrategy restoreStrategy,
-    @Default(true) bool showTrayTitle,
+    @Default(TrayDisplayMode.iconAndSpeed)
+    @JsonKey(readValue: _readTrayDisplayMode)
+    TrayDisplayMode trayDisplayMode,
     @Default(true) bool monochromeTrayIcon,
     @Default(true) bool checkCertificate,
     @Default(defaultUserAgents)

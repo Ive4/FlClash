@@ -7,7 +7,7 @@
       "artifactPatterns": [
         "build/macos/Build/Products/Release/*.app"
       ],
-      "command": "if [ -f env.json ]; then flutter build macos --release --dart-define-from-file=env.json; else flutter build macos --release; fi",
+      "command": "if command -v mise >/dev/null 2>&1; then exec mise x flutter@3.50.3 go@1.27.3 -- sh -c 'if [ -f env.json ]; then exec flutter build macos --release --dart-define-from-file=env.json; else exec flutter build macos --release; fi'; fi; if [ -f env.json ]; then flutter build macos --release --dart-define-from-file=env.json; else flutter build macos --release; fi",
       "id": "macos-app",
       "name": "macOS App",
       "notifyOnFinish": true,
@@ -23,7 +23,7 @@
       "artifactPatterns": [
         "dist/*.dmg"
       ],
-      "command": "bash tool/build_macos.sh",
+      "command": "if command -v mise >/dev/null 2>&1; then exec mise x flutter@3.50.3 go@1.27.3 -- bash tool/build_macos.sh; fi; bash tool/build_macos.sh",
       "id": "macos-dmg",
       "name": "macOS DMG",
       "notifyOnFinish": true,
@@ -39,7 +39,7 @@
       "artifactPatterns": [
         "dist/*.apk"
       ],
-      "command": "dart tool/package.dart android --arch arm64",
+      "command": "if command -v mise >/dev/null 2>&1; then exec mise x flutter@3.50.3 go@1.27.3 -- dart tool/package.dart android --arch arm64; fi; dart tool/package.dart android --arch arm64",
       "id": "android-apk",
       "name": "Android APK",
       "notifyOnFinish": true,

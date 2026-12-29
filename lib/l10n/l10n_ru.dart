@@ -5786,4 +5786,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get showTrayIcon => 'Показывать значок в трее';
+
+  @override
+  String get trayDisplayMode => 'Отображение в трее';
+
+  @override
+  String get trayDisplayIconAndSpeed => 'Значок и скорость';
+
+  @override
+  String get trayDisplayIconOnly => 'Только значок';
+
+  @override
+  String get trayDisplaySpeedOnly => 'Только скорость';
 }

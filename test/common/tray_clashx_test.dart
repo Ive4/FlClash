@@ -217,7 +217,7 @@ void main() {
         isStart: isStart,
         groups: groups,
         selectedNames: selectedNames,
-        showTrayTitle: false,
+        trayDisplayMode: TrayDisplayMode.iconOnly,
         developerBuild: false,
         extras: extras,
       ),

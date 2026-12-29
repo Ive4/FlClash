@@ -1667,5 +1667,9 @@
   "appProxyUdpDisabled": "UDP 無効",
   "updateAllProfiles": "すべてのプロファイルを更新",
   "tray": "トレイ",
-  "showTrayIcon": "トレイアイコンを表示"
+  "showTrayIcon": "トレイアイコンを表示",
+  "trayDisplayMode": "メニューバー表示",
+  "trayDisplayIconAndSpeed": "アイコンと速度",
+  "trayDisplayIconOnly": "アイコンのみ",
+  "trayDisplaySpeedOnly": "速度のみ"
 }

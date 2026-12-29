@@ -18,7 +18,7 @@ class RunClock extends _$RunClock {
     ref.listen(screensSeenProvider, (_, _) => _sync());
     ref.listen(
       appSettingProvider.select(
-        (state) => state.showTrayIcon && state.showTrayTitle,
+        (state) => state.showTrayIcon && state.trayDisplayMode.showSpeed,
       ),
       (_, _) => _sync(),
     );
@@ -37,7 +37,7 @@ class RunClock extends _$RunClock {
         system.isMacOS &&
         !ref.read(isDeveloperBuildProvider) &&
         appSetting.showTrayIcon &&
-        appSetting.showTrayTitle;
+        appSetting.trayDisplayMode.showSpeed;
     return titled ? TrafficFeed.changesOnly : TrafficFeed.off;
   }
 

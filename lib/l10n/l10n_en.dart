@@ -5773,4 +5773,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showTrayIcon => 'Show tray icon';
+
+  @override
+  String get trayDisplayMode => 'Menu bar display';
+
+  @override
+  String get trayDisplayIconAndSpeed => 'Icon and speed';
+
+  @override
+  String get trayDisplayIconOnly => 'Icon only';
+
+  @override
+  String get trayDisplaySpeedOnly => 'Speed only';
 }

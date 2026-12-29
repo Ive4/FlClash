@@ -1667,5 +1667,9 @@
   "appProxyUdpDisabled": "Без UDP",
   "updateAllProfiles": "Обновить все профили",
   "tray": "Трей",
-  "showTrayIcon": "Показывать значок в трее"
+  "showTrayIcon": "Показывать значок в трее",
+  "trayDisplayMode": "Отображение в трее",
+  "trayDisplayIconAndSpeed": "Значок и скорость",
+  "trayDisplayIconOnly": "Только значок",
+  "trayDisplaySpeedOnly": "Только скорость"
 }

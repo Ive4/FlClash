@@ -61,16 +61,38 @@ void main() {
   });
 
   group('CommonAction.updateSpeedStatistics', () {
-    test('toggles the tray title flag both ways', () {
+    test('toggles trayDisplayMode between iconAndSpeed and iconOnly', () {
       final container = buildContainer();
       final action = container.read(commonActionProvider.notifier);
-      final initial = container.read(appSettingProvider).showTrayTitle;
+
+      expect(
+        container.read(appSettingProvider).trayDisplayMode,
+        TrayDisplayMode.iconAndSpeed,
+      );
 
       action.updateSpeedStatistics();
-      expect(container.read(appSettingProvider).showTrayTitle, !initial);
+      expect(
+        container.read(appSettingProvider).trayDisplayMode,
+        TrayDisplayMode.iconOnly,
+      );
 
       action.updateSpeedStatistics();
-      expect(container.read(appSettingProvider).showTrayTitle, initial);
+      expect(
+        container.read(appSettingProvider).trayDisplayMode,
+        TrayDisplayMode.iconAndSpeed,
+      );
+
+      container
+          .read(appSettingProvider.notifier)
+          .update(
+            (state) =>
+                state.copyWith(trayDisplayMode: TrayDisplayMode.speedOnly),
+          );
+      action.updateSpeedStatistics();
+      expect(
+        container.read(appSettingProvider).trayDisplayMode,
+        TrayDisplayMode.iconOnly,
+      );
     });
   });
 
@@ -213,12 +235,12 @@ void main() {
 
       container
           .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(onlyStatisticsProxy: true));
+          .update((state) => state.copyWith(onlyStatisticsProxy: false));
 
       verify(
         () => mocks.api.watchTraffic(
           intervalMs: 1000,
-          onlyProxy: true,
+          onlyProxy: false,
           changesOnly: false,
         ),
       ).called(1);

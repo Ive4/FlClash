@@ -182,7 +182,27 @@ void main() {
     expect(find.widgetWithText(ListHeader, l.tray), findsOneWidget);
     expect(find.text(l.showTrayIcon), findsOneWidget);
     if (system.isMacOS) {
-      expect(find.text(l.speedStatistics), findsOneWidget);
+      expect(find.text(l.trayDisplayMode), findsOneWidget);
+      expect(find.text(l.monochromeIcon), findsOneWidget);
+
+      await tester.tap(find.text(l.trayDisplayMode));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.trayDisplaySpeedOnly));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(appSettingProvider).trayDisplayMode,
+        TrayDisplayMode.speedOnly,
+      );
+      expect(find.text(l.monochromeIcon), findsNothing);
+
+      await tester.tap(find.text(l.trayDisplayMode));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.trayDisplayIconOnly));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(appSettingProvider).trayDisplayMode,
+        TrayDisplayMode.iconOnly,
+      );
       expect(find.text(l.monochromeIcon), findsOneWidget);
     }
 
@@ -190,7 +210,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(appSettingProvider).showTrayIcon, isFalse);
     if (system.isMacOS) {
-      expect(find.text(l.speedStatistics), findsNothing);
+      expect(find.text(l.trayDisplayMode), findsNothing);
       expect(find.text(l.monochromeIcon), findsNothing);
     }
   });

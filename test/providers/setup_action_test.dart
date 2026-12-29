@@ -842,7 +842,10 @@ void main() {
       globalState.container = scoped;
       scoped
           .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(showTrayTitle: false));
+          .update(
+            (state) =>
+                state.copyWith(trayDisplayMode: TrayDisplayMode.iconOnly),
+          );
       scoped.read(initProvider.notifier).value = true;
       return scoped.read(setupActionProvider.notifier);
     }
@@ -959,7 +962,10 @@ void main() {
 
       scoped
           .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(showTrayTitle: true));
+          .update(
+            (state) =>
+                state.copyWith(trayDisplayMode: TrayDisplayMode.iconAndSpeed),
+          );
       await tester.pump(const Duration(seconds: 2));
 
       expect(
@@ -982,7 +988,10 @@ void main() {
       final setup = buildScoped();
       scoped
           .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(showTrayTitle: true));
+          .update(
+            (state) =>
+                state.copyWith(trayDisplayMode: TrayDisplayMode.iconAndSpeed),
+          );
       setVisible(false);
       await setup.setRunning(true);
       await tester.pump();
@@ -1022,7 +1031,10 @@ void main() {
       final setup = buildScoped();
       scoped
           .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(showTrayTitle: true));
+          .update(
+            (state) =>
+                state.copyWith(trayDisplayMode: TrayDisplayMode.iconAndSpeed),
+          );
       await setup.setRunning(true);
       expect(trafficFeed(), TrafficFeed.everySecond);
 
@@ -4535,7 +4547,11 @@ void main() {
       final mocks = coreMocks();
       when(() => mocks.api.resetTraffic()).thenAnswer((_) async {});
       when(
-        () => mocks.api.watchTraffic(intervalMs: any(named: 'intervalMs')),
+        () => mocks.api.watchTraffic(
+          intervalMs: any(named: 'intervalMs'),
+          onlyProxy: any(named: 'onlyProxy'),
+          changesOnly: any(named: 'changesOnly'),
+        ),
       ).thenAnswer((_) => const Stream.empty());
       const warningInfo = WarningInfo(
         level: 'warning',
@@ -4613,7 +4629,11 @@ void main() {
         final mocks = coreMocks();
         when(() => mocks.api.resetTraffic()).thenAnswer((_) async {});
         when(
-          () => mocks.api.watchTraffic(intervalMs: any(named: 'intervalMs')),
+          () => mocks.api.watchTraffic(
+            intervalMs: any(named: 'intervalMs'),
+            onlyProxy: any(named: 'onlyProxy'),
+            changesOnly: any(named: 'changesOnly'),
+          ),
         ).thenAnswer((_) => const Stream.empty());
         var rejecting = true;
         when(() => _applied(mocks.api)).thenAnswer((_) async {
@@ -7348,7 +7368,11 @@ rules:
         final mocks = coreMocks();
         when(() => mocks.api.resetTraffic()).thenAnswer((_) async {});
         when(
-          () => mocks.api.watchTraffic(intervalMs: any(named: 'intervalMs')),
+          () => mocks.api.watchTraffic(
+            intervalMs: any(named: 'intervalMs'),
+            onlyProxy: any(named: 'onlyProxy'),
+            changesOnly: any(named: 'changesOnly'),
+          ),
         ).thenAnswer((_) => const Stream.empty());
         when(() => mocks.api.lastWarnings()).thenAnswer((_) async => const []);
         when(() => _applied(mocks.api)).thenAnswer(
