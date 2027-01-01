@@ -9,9 +9,9 @@ environment:
 hooks:
   user_defines:
     setup:
-      build_assets: true
+      build_assets: false
     native:
-      build_assets: true
+      build_assets: false
 
 dependencies:
   flutter:

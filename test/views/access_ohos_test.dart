@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
@@ -116,4 +119,50 @@ void main() {
     expect(find.text('com.example.custom.app'), findsNothing);
     expect(find.text(l.accessControlSelectedCount(0)), findsOneWidget);
   });
+
+  test(
+    'built-in HarmonyOS app catalog matches querySchemes and keeps all entries',
+    () {
+      final installedAppsSource = File(
+        'ohos/entry/src/main/ets/plugins/InstalledApps.ets',
+      ).readAsStringSync();
+      final moduleJson =
+          jsonDecode(
+                File('ohos/entry/src/main/module.json5').readAsStringSync(),
+              )
+              as Map<String, Object?>;
+      final module = moduleJson['module']! as Map<String, Object?>;
+      final querySchemes = (module['querySchemes']! as List<Object?>)
+          .cast<String>();
+
+      final entryPattern = RegExp(
+        r"bundleName:\s*'([^']*)',\s*label:\s*'([^']*)',\s*scheme:\s*'([^']*)'",
+      );
+      final entries = entryPattern.allMatches(installedAppsSource).toList();
+      expect(entries, isNotEmpty);
+
+      final bundleNames = <String>{};
+      final catalogSchemes = <String>{};
+      for (final match in entries) {
+        final bundleName = match.group(1)!;
+        final label = match.group(2)!;
+        final scheme = match.group(3)!;
+        expect(bundleName, isNotEmpty);
+        expect(label, isNotEmpty);
+        expect(bundleNames.add(bundleName), isTrue, reason: bundleName);
+        if (scheme.isNotEmpty) {
+          catalogSchemes.add(scheme);
+        }
+      }
+
+      expect(querySchemes.length, lessThanOrEqualTo(50));
+      expect(querySchemes.toSet().length, querySchemes.length);
+      expect(catalogSchemes, querySchemes.toSet());
+      expect(installedAppsSource, contains('detected.concat(others)'));
+      expect(
+        installedAppsSource,
+        isNot(contains('detected.length > 0 ? detected : fallback')),
+      );
+    },
+  );
 }

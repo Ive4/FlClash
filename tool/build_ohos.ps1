@@ -253,6 +253,9 @@ $trackedEnvVars = @(
     'all_proxy',
     'ALL_PROXY',
     'CONCORD_PRODUCT_NAME',
+    'CONCORD_TSNET_REQUIRED',
+    'GO',
+    'OHOS_NDK_HOME',
     'BORING_BSSL_RUST_CPPLIB',
     'AWS_LC_SYS_NO_JITTER_ENTROPY',
     "CC_$OhosTargetEnv",
@@ -310,9 +313,28 @@ try {
             }
         }
 
-        foreach ($tool in @('cargo', 'rustup')) {
+        foreach ($tool in @('cargo', 'rustup', 'go')) {
             if (-not (Find-CommandPath $tool)) {
                 Add-Issue "Required tool not found on PATH: $tool"
+            }
+        }
+
+        $goModFile = Join-Path $repoRoot 'concord/crates/tsnet/go/go.mod'
+        if ((Test-Path -LiteralPath $goModFile) -and (Find-CommandPath 'go')) {
+            $goModContent = Get-Content -LiteralPath $goModFile -Raw
+            $goMatch = [regex]::Match($goModContent, '(?m)^toolchain\s+(go\S+)')
+            if ($goMatch.Success) {
+                $expectedGo = $goMatch.Groups[1].Value
+                $prevGoToolchain = $env:GOTOOLCHAIN
+                $env:GOTOOLCHAIN = 'local'
+                try {
+                    $actualGo = ((& go env GOVERSION 2>$null) | Out-String).Trim()
+                } finally {
+                    Restore-EnvVar -Name 'GOTOOLCHAIN' -Value $prevGoToolchain
+                }
+                if ($LASTEXITCODE -ne 0 -or $actualGo -ne $expectedGo) {
+                    Add-Issue "Go version mismatch: concord/crates/tsnet/go/go.mod requires '$expectedGo', found '$actualGo'."
+                }
             }
         }
 
@@ -409,6 +431,8 @@ try {
 
             if ($DryRun) {
                 Write-Host "  [dry-run] CONCORD_PRODUCT_NAME=$productName"
+                Write-Host '  [dry-run] CONCORD_TSNET_REQUIRED=1'
+                Write-Host "  [dry-run] OHOS_NDK_HOME=$ndkPath"
                 Write-Host '  [dry-run] BORING_BSSL_RUST_CPPLIB=c++_static'
                 Write-Host '  [dry-run] AWS_LC_SYS_NO_JITTER_ENTROPY=1'
                 Write-Host "  [dry-run] CC_$OhosTargetEnv=$ccWrapper"
@@ -416,14 +440,15 @@ try {
                 Write-Host "  [dry-run] AR_$OhosTargetEnv=$arPath"
                 Write-Host "  [dry-run] RANLIB_$OhosTargetEnv=$ranlibPath"
                 Write-Host "  [dry-run] CARGO_TARGET_${OhosTargetUpper}_LINKER=$ccWrapper"
-                Write-Host "  [dry-run] BINDGEN_EXTRA_CLANG_ARGS_$OhosTargetEnv=--sysroot=$sysrootFwd --target=aarch64-linux-ohos"
+                Write-Host "  [dry-run] BINDGEN_EXTRA_CLANG_ARGS_$OhosTargetEnv=--sysroot=`"$sysrootFwd`" --target=aarch64-linux-ohos"
                 Write-Host "  [dry-run] CFLAGS_$OhosTargetEnv=$cflags"
                 Write-Host "  [dry-run] CXXFLAGS_$OhosTargetEnv=$cxxflags"
                 if (Test-Path -LiteralPath $ohosToolchainCmake) {
                     Write-Host "  [dry-run] CMAKE_TOOLCHAIN_FILE_$OhosTargetEnv=$cmakeWrapper"
                 }
-                Write-Host "  [dry-run] (cd concord) cargo build --release --locked --target $OhosTarget -p concord-ohos"
+                Write-Host "  [dry-run] (cd concord) cargo build --release --locked --target $OhosTarget -p concord-ohos --message-format=json-render-diagnostics"
                 Write-Host "  [dry-run] stage concord/target/$OhosTarget/release/libconcord_ohos.so -> $(Join-Path $outDir 'ohos/arm64-v8a/libconcord.so')"
+                Write-Host "  [dry-run] stage concord-tsnet libconcord_tsnet.so -> $(Join-Path $outDir 'ohos/arm64-v8a/libconcord_tsnet.so')"
             } else {
                 if ($runningOnWindows) {
                     Write-Utf8NoBomFile -Path $ccWrapper -Content "@echo off`r`n`"$clangPath`" --target=aarch64-linux-ohos --sysroot=`"$sysrootFwd`" %*`r`n"
@@ -472,6 +497,8 @@ try {
                 }
 
                 $env:CONCORD_PRODUCT_NAME = $productName
+                $env:CONCORD_TSNET_REQUIRED = '1'
+                $env:OHOS_NDK_HOME = $ndkPath
                 $env:BORING_BSSL_RUST_CPPLIB = 'c++_static'
                 $env:AWS_LC_SYS_NO_JITTER_ENTROPY = '1'
                 Set-Item -Path "Env:CC_$OhosTargetEnv" -Value $ccWrapper
@@ -479,15 +506,31 @@ try {
                 Set-Item -Path "Env:AR_$OhosTargetEnv" -Value $arPath
                 Set-Item -Path "Env:RANLIB_$OhosTargetEnv" -Value $ranlibPath
                 Set-Item -Path "Env:CARGO_TARGET_${OhosTargetUpper}_LINKER" -Value $ccWrapper
-                Set-Item -Path "Env:BINDGEN_EXTRA_CLANG_ARGS_$OhosTargetEnv" -Value "--sysroot=$sysrootFwd --target=aarch64-linux-ohos"
+                Set-Item -Path "Env:BINDGEN_EXTRA_CLANG_ARGS_$OhosTargetEnv" -Value "--sysroot=`"$sysrootFwd`" --target=aarch64-linux-ohos"
                 Set-Item -Path "Env:CFLAGS_$OhosTargetEnv" -Value $cflags
                 Set-Item -Path "Env:CXXFLAGS_$OhosTargetEnv" -Value $cxxflags
 
+                $builtTsnetSo = $null
                 Push-Location -LiteralPath (Join-Path $repoRoot 'concord')
                 try {
-                    & cargo build --release --locked --target $OhosTarget -p concord-ohos
+                    $cargoLines = & cargo build --release --locked --target $OhosTarget -p concord-ohos --message-format=json-render-diagnostics
                     if ($LASTEXITCODE -ne 0) {
                         throw "cargo build concord-ohos failed with exit code $LASTEXITCODE."
+                    }
+                    foreach ($line in $cargoLines) {
+                        if (-not $line -or -not $line.StartsWith('{')) { continue }
+                        try {
+                            $msg = $line | ConvertFrom-Json
+                        } catch {
+                            continue
+                        }
+                        if ($msg.reason -eq 'build-script-executed' -and $msg.package_id -like '*#concord-tsnet@*') {
+                            foreach ($pair in $msg.env) {
+                                if ($pair.Count -ge 2 -and $pair[0] -eq 'CONCORD_TSNET_LIBRARY' -and $pair[1]) {
+                                    $builtTsnetSo = Join-Path $msg.out_dir $pair[1]
+                                }
+                            }
+                        }
                     }
                 } finally {
                     Pop-Location
@@ -497,6 +540,9 @@ try {
                 if (-not (Test-Path -LiteralPath $builtSo)) {
                     throw "Expected HarmonyOS core library not found: $builtSo"
                 }
+                if (-not $builtTsnetSo -or -not (Test-Path -LiteralPath $builtTsnetSo)) {
+                    throw "Expected HarmonyOS Tailscale library not found from concord-tsnet build output: $builtTsnetSo"
+                }
                 $stageDir = Join-Path $outDir 'ohos/arm64-v8a'
                 New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
                 $stagedSo = Join-Path $stageDir 'libconcord.so'
@@ -505,12 +551,20 @@ try {
                 Write-Utf8NoBomFile -Path (Join-Path $stageDir 'libconcord.so.sha256') -Content "$soHash  libconcord.so`n"
                 Write-Host "  staged: $stagedSo ($soHash)"
 
+                $stagedTsnetSo = Join-Path $stageDir 'libconcord_tsnet.so'
+                Copy-Item -LiteralPath $builtTsnetSo -Destination $stagedTsnetSo -Force
+                $tsnetHash = (Get-FileHash -Algorithm SHA256 -Path $stagedTsnetSo).Hash.ToLowerInvariant()
+                Write-Utf8NoBomFile -Path (Join-Path $stageDir 'libconcord_tsnet.so.sha256') -Content "$tsnetHash  libconcord_tsnet.so`n"
+                Write-Host "  staged: $stagedTsnetSo ($tsnetHash)"
+
                 $ohosEntryDir = Join-Path $repoRoot 'ohos/entry'
                 if (Test-Path -LiteralPath $ohosEntryDir) {
                     $entryLibs = Join-Path $ohosEntryDir 'libs/arm64-v8a'
                     New-Item -ItemType Directory -Path $entryLibs -Force | Out-Null
                     Copy-Item -LiteralPath $stagedSo -Destination (Join-Path $entryLibs 'libconcord.so') -Force
                     Write-Host "  copied: $(Join-Path $entryLibs 'libconcord.so')"
+                    Copy-Item -LiteralPath $stagedTsnetSo -Destination (Join-Path $entryLibs 'libconcord_tsnet.so') -Force
+                    Write-Host "  copied: $(Join-Path $entryLibs 'libconcord_tsnet.so')"
                 }
             }
         } elseif ($DryRun) {
@@ -558,14 +612,20 @@ try {
     }
 
     $stagedSo = Join-Path $outDir 'ohos/arm64-v8a/libconcord.so'
+    $stagedTsnetSo = Join-Path $outDir 'ohos/arm64-v8a/libconcord_tsnet.so'
     $entryLibs = Join-Path $repoRoot 'ohos/entry/libs/arm64-v8a'
     if (-not $DryRun) {
         if (-not (Test-Path -LiteralPath $stagedSo)) {
             throw "Expected staged HarmonyOS core library not found: $stagedSo (run without -SkipCore first)."
         }
+        if (-not (Test-Path -LiteralPath $stagedTsnetSo)) {
+            throw "Expected staged HarmonyOS Tailscale library not found: $stagedTsnetSo (run without -SkipCore first)."
+        }
         New-Item -ItemType Directory -Path $entryLibs -Force | Out-Null
         Copy-Item -LiteralPath $stagedSo -Destination (Join-Path $entryLibs 'libconcord.so') -Force
         Write-Host "  copied: $(Join-Path $entryLibs 'libconcord.so')"
+        Copy-Item -LiteralPath $stagedTsnetSo -Destination (Join-Path $entryLibs 'libconcord_tsnet.so') -Force
+        Write-Host "  copied: $(Join-Path $entryLibs 'libconcord_tsnet.so')"
 
         $buildProfilePath = Join-Path $ohosDir 'build-profile.json5'
         $buildProfileTemplate = Join-Path $ohosDir 'build-profile.template.json5'
